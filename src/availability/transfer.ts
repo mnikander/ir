@@ -2,11 +2,11 @@
 
 import { BlockState, VariableState } from "./lattices.ts";
 
-export type BlockOperations = [defined: boolean, dropped: boolean][];
+export type BlockFlags = [defined: boolean, dropped: boolean][];
 
 export function block_transfer(
   block_state: BlockState,
-  transfers: BlockOperations,
+  transfers: BlockFlags,
 ): BlockState {
   let updated: VariableState[] = [];
 

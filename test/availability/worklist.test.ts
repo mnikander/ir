@@ -1,7 +1,7 @@
 import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { Graph } from "../../src/analysis/control_flow_graph.ts";
-import { BlockOperations } from "../../src/availability/transfer.ts";
+import { BlockFlags } from "../../src/availability/transfer.ts";
 import { BlockState } from "../../src/availability/lattices.ts";
 import { fixed_point } from "../../src/availability/worklist.ts";
 
@@ -115,7 +115,7 @@ const cfg_loop: Graph = [
 
 describe("fixed-point of empty blocks", () => {
   it("one block", () => {
-    const ops: BlockOperations[] = [[]];
+    const ops: BlockFlags[] = [[]];
     const result: BlockState[] = fixed_point(cfg_one, ops);
     const expected: BlockState[] = [["Unknown"]];
     // Note that since the 'Entry' block is not allowed to have incoming edges
@@ -126,28 +126,28 @@ describe("fixed-point of empty blocks", () => {
   });
 
   it("two blocks", () => {
-    const ops: BlockOperations[] = [[], []];
+    const ops: BlockFlags[] = [[], []];
     const result: BlockState[] = fixed_point(cfg_two, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []]];
     expect(result).toEqual(expected);
   });
 
   it("three blocks", () => {
-    const ops: BlockOperations[] = [[], [], []];
+    const ops: BlockFlags[] = [[], [], []];
     const result: BlockState[] = fixed_point(cfg_three, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []], ["Known", []]];
     expect(result).toEqual(expected);
   });
 
   it("split blocks", () => {
-    const ops: BlockOperations[] = [[], [], []];
+    const ops: BlockFlags[] = [[], [], []];
     const result: BlockState[] = fixed_point(cfg_split, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []], ["Known", []]];
     expect(result).toEqual(expected);
   });
 
   it("diamond blocks", () => {
-    const ops: BlockOperations[] = [[], [], [], [], []];
+    const ops: BlockFlags[] = [[], [], [], [], []];
     const result: BlockState[] = fixed_point(cfg_diamond, ops);
     const expected: BlockState[] = [
       ["Unknown"],
@@ -160,7 +160,7 @@ describe("fixed-point of empty blocks", () => {
   });
 
   it("loop blocks", () => {
-    const ops: BlockOperations[] = [[], [], [], []];
+    const ops: BlockFlags[] = [[], [], [], []];
     const result: BlockState[] = fixed_point(cfg_loop, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []], ["Known", []], [
       "Known",
@@ -172,7 +172,7 @@ describe("fixed-point of empty blocks", () => {
 
 describe("fixed-point of blocks with variables", () => {
   it("two blocks", () => {
-    const ops: BlockOperations[] = [[
+    const ops: BlockFlags[] = [[
       [false, false],
       [false, true],
       [true, false],
@@ -194,7 +194,7 @@ describe("fixed-point of blocks with variables", () => {
   });
 
   it("three blocks", () => {
-    const ops: BlockOperations[] = [
+    const ops: BlockFlags[] = [
       [ // first block
         [true, true],
         [true, false],
@@ -265,7 +265,7 @@ describe("fixed-point of blocks with variables", () => {
   });
 
   it("split blocks", () => {
-    const ops: BlockOperations[] = [[
+    const ops: BlockFlags[] = [[
       [false, false],
       [false, true],
       [true, false],
@@ -310,7 +310,7 @@ describe("fixed-point of blocks with variables", () => {
     // a variable can be defined in blocks 0, 1, 2, 3, or never -- that's 5 possibilities
     // a variable can be dropped in blocks 0, 1, 2, 3, or never -- that's 5 possibilities
     // that means a total of 5x5=25 variables are needed to exhaustively test the options
-    const ops: BlockOperations[] = [[
+    const ops: BlockFlags[] = [[
       // transfers which happen in block 0:
       // variables which are defined in block 0:
       [true, true],
@@ -613,7 +613,7 @@ describe("fixed-point of blocks with variables", () => {
   });
 
   it("loop blocks", () => {
-    const ops: BlockOperations[] = [[
+    const ops: BlockFlags[] = [[
       // block 0
       // variables which are defined in block 0:
       [true, true],

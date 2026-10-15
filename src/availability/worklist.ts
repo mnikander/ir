@@ -3,9 +3,9 @@
 import { Graph } from "../analysis/control_flow_graph.ts";
 import * as MIR from "../middle/middle_grammar.ts";
 import { BlockState, is_equal, join_block } from "./lattices.ts";
-import { block_transfer, BlockOperations } from "./transfer.ts";
+import { block_transfer, BlockFlags } from "./transfer.ts";
 
-export function fixed_point(cfg: Graph, ops: BlockOperations[]): BlockState[] {
+export function fixed_point(cfg: Graph, ops: BlockFlags[]): BlockState[] {
   if (cfg.length !== ops.length) {
     throw Error(
       `Control flow graph and block operations must have the same number of entries (${cfg.length} vs. ${ops.length}).`,

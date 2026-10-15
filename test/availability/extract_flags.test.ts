@@ -3,16 +3,16 @@ import { expect } from "@std/expect";
 import { is_ok, Result } from "../../src/availability/result.ts";
 import { Block } from "../../src/middle/middle_grammar.ts";
 import {
-  BlockOperations,
-  extract_transfers,
-} from "../../src/availability/extract_transfer.ts";
+  BlockFlags,
+  extract_flags,
+} from "../../src/availability/extract_flags.ts";
 import { is_failure } from "../../src/availability/result.ts";
 
 const empty_block: Block = ["block", ["bindings"], ["instructions"]];
 
 describe("extraction of variable-transfer tables", () => {
   it("must accept empty input", () => {
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       empty_block,
       0,
     );
@@ -27,7 +27,7 @@ describe("extraction of variable-transfer tables", () => {
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
     expect(() =>
-      extract_transfers(
+      extract_flags(
         code,
         0,
       )
@@ -40,7 +40,7 @@ describe("extraction of variable-transfer tables", () => {
       ["let", "%0", ["identity", ["constant", 42]]],
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       code,
       1,
     );
@@ -56,7 +56,7 @@ describe("extraction of variable-transfer tables", () => {
       ["drop", "%0"],
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       code,
       1,
     );
@@ -72,7 +72,7 @@ describe("extraction of variable-transfer tables", () => {
       ["let", "%0", ["identity", ["constant", 42]]],
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       code,
       1,
     );
@@ -90,7 +90,7 @@ describe("extraction of variable-transfer tables", () => {
       ["drop", "%3"],
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       code,
       4,
     );
@@ -109,7 +109,7 @@ describe("extraction of variable-transfer tables", () => {
       ["let", "%1", ["identity", ["move", "%0"]]],
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       code,
       2,
     );
@@ -126,7 +126,7 @@ describe("extraction of variable-transfer tables", () => {
       ["let", "%2", ["add", ["peek", "%0"], ["move", "%1"]]],
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
-    const result: Result<BlockOperations> = extract_transfers(
+    const result: Result<BlockFlags> = extract_flags(
       code,
       3,
     );
