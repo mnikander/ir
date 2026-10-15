@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Marco Nikander
 
-import { Graph } from "./graph.ts";
+import { Graph } from "../analysis/control_flow_graph.ts";
+import * as MIR from "../middle/middle_grammar.ts";
 import { BlockState, is_equal, join_block } from "./lattices.ts";
 import { block_transfer, BlockOperations } from "./transfer.ts";
 
@@ -20,26 +21,28 @@ export function fixed_point(cfg: Graph, ops: BlockOperations[]): BlockState[] {
 
   const states: BlockState[] = new Array(cfg.length);
   states.fill(["Unknown"]);
-  const worklist: Array<number> = Array.from(
+  const worklist: Array<MIR.BlockId> = Array.from(
     { length: cfg.length },
-    (_, i) => i,
+    (_, i) => MIR.block_id(i),
   );
-  const workset: Set<number> = new Set(worklist); // helps avoid enqueing stuff which is already in the worklist
+  const workset: Set<MIR.BlockId> = new Set(worklist); // helps avoid enqueing stuff which is already in the worklist
 
-  for (const current of worklist) {
-    workset.delete(current);
+  for (const w of worklist) {
+    workset.delete(w);
+    const current: number = MIR.to_index(w);
     const out_state_of_current: BlockState = block_transfer(
       states[current],
       ops[current],
     );
-    for (const successor of cfg[current].succ) {
+    for (const s of cfg[current].succ) {
+      const successor: number = MIR.to_index(s);
       const in_state_of_successor: BlockState = join_block(
         states[successor],
         out_state_of_current,
       );
       if (!is_equal(states[successor], in_state_of_successor)) { // did the input-state of the successor-block change?
         states[successor] = in_state_of_successor;
-        enqueue(successor, worklist, workset);
+        enqueue(s, worklist, workset);
       }
     }
   }
@@ -48,9 +51,9 @@ export function fixed_point(cfg: Graph, ops: BlockOperations[]): BlockState[] {
 
 // iff the worklist/workset do NOT contain the 'element', then add the element to the worklist and workset
 function enqueue(
-  element: number,
-  worklist: Array<number>,
-  workset: Set<number>,
+  element: MIR.BlockId,
+  worklist: Array<MIR.BlockId>,
+  workset: Set<MIR.BlockId>,
 ) {
   if (!workset.has(element)) {
     worklist.push(element);

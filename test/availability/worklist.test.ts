@@ -1,6 +1,6 @@
 import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
-import { Graph } from "../../src/availability/graph.ts";
+import { Graph } from "../../src/analysis/control_flow_graph.ts";
 import { BlockOperations } from "../../src/availability/transfer.ts";
 import { BlockState } from "../../src/availability/lattices.ts";
 import { fixed_point } from "../../src/availability/worklist.ts";
@@ -17,11 +17,11 @@ const cfg_two: Graph = [
   {
     // @entry:
     pred: [],
-    succ: [1],
+    succ: ["^1"],
   },
   {
     // @final:
-    pred: [0],
+    pred: ["^0"],
     succ: [],
   },
 ];
@@ -30,16 +30,16 @@ const cfg_three: Graph = [
   {
     // @entry:
     pred: [],
-    succ: [1],
+    succ: ["^1"],
   },
   {
     // @middle:
-    pred: [0],
-    succ: [2],
+    pred: ["^0"],
+    succ: ["^2"],
   },
   {
     // @final:
-    pred: [1],
+    pred: ["^1"],
     succ: [],
   },
 ];
@@ -48,16 +48,16 @@ const cfg_split: Graph = [
   {
     // @entry:
     pred: [],
-    succ: [1, 2],
+    succ: ["^1", "^2"],
   },
   {
     // @left:
-    pred: [0],
+    pred: ["^0"],
     succ: [],
   },
   {
     // @right:
-    pred: [0],
+    pred: ["^0"],
     succ: [],
   },
 ];
@@ -66,26 +66,26 @@ const cfg_diamond: Graph = [
   {
     // @entry:
     pred: [],
-    succ: [1, 2],
+    succ: ["^1", "^2"],
   },
   {
     // @left:
-    pred: [0],
-    succ: [3],
+    pred: ["^0"],
+    succ: ["^3"],
   },
   {
     // @right:
-    pred: [0],
-    succ: [3],
+    pred: ["^0"],
+    succ: ["^3"],
   },
   {
     // @merge:
-    pred: [1, 2],
-    succ: [4],
+    pred: ["^1", "^2"],
+    succ: ["^4"],
   },
   {
     // @final:
-    pred: [3],
+    pred: ["^3"],
     succ: [],
   },
 ];
@@ -94,21 +94,21 @@ const cfg_loop: Graph = [
   {
     // @entry:
     pred: [],
-    succ: [1],
+    succ: ["^1"],
   },
   {
     // @loop:
-    pred: [0, 1],
-    succ: [1, 2],
+    pred: ["^0", "^1"],
+    succ: ["^1", "^2"],
   },
   {
     // @after:
-    pred: [1],
-    succ: [3],
+    pred: ["^1"],
+    succ: ["^3"],
   },
   {
     // @final:
-    pred: [2],
+    pred: ["^2"],
     succ: [],
   },
 ];
