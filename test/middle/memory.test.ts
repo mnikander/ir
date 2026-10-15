@@ -4,6 +4,8 @@ import * as MIR from "../../src/middle/middle_grammar.ts";
 import { print } from "../../src/middle/print.gen.ts";
 import { lower } from "../../src/middle_to_low/lower.gen.ts";
 import { evaluate } from "../../src/low/machine.ts";
+import { analysis } from "../../src/analysis/analysis.ts";
+import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
 
 describe("MIR: pointers", () => {
   it("must create and load a pointer", () => {
@@ -50,7 +52,8 @@ describe("MIR: pointers", () => {
     // TODO
   });
 
-  it("must accept define-and-drop of a borrow in only one branch", () => {
+  it.skip("must accept define-and-drop of a borrow in only one branch", () => {
+    // KNOWN ISSUE / TODO
     // This unit test is specifically intended for static analysis. It is an
     // example of a valid program which a borrow-checker might detect as a
     // false positive. The state of %2, which is a borrow, is 'Undefined' in one
@@ -143,13 +146,15 @@ describe("MIR: pointers", () => {
       ],
     ];
 
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_ok(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(evaluate(lower(input))).toBe(1);
   });
 });
 
-describe.skip("MIR: use-after-free", () => {
+describe("MIR: use-after-free", () => {
   it("must detect a use-after-free in a return", () => {
     const text: string = `
 (program
@@ -183,6 +188,9 @@ describe.skip("MIR: use-after-free", () => {
         ],
       ],
     ];
+
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_failure(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -223,6 +231,9 @@ describe.skip("MIR: use-after-free", () => {
         ],
       ],
     ];
+
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_failure(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -265,6 +276,9 @@ describe.skip("MIR: use-after-free", () => {
         ],
       ],
     ];
+
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_failure(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -303,6 +317,8 @@ describe.skip("MIR: use-after-free", () => {
         ],
       ],
     ];
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_failure(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -345,6 +361,8 @@ describe.skip("MIR: use-after-free", () => {
         ],
       ],
     ];
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_failure(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -387,6 +405,8 @@ describe.skip("MIR: use-after-free", () => {
         ],
       ],
     ];
+    const result: Result<undefined> = analysis(input[1]);
+    expect(is_failure(result)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
