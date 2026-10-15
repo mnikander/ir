@@ -5,7 +5,11 @@ import * as MIR from "../middle/middle_grammar.ts";
 import { BlockState, is_equal, join_block } from "./lattices.ts";
 import { block_transfer, BlockFlags } from "./transfer.ts";
 
-export function fixed_point(cfg: Graph, ops: BlockFlags[]): BlockState[] {
+export function fixed_point(
+  cfg: Graph,
+  ops: BlockFlags[],
+  entry_state: BlockState = ["Unknown"],
+): BlockState[] {
   if (cfg.length !== ops.length) {
     throw Error(
       `Control flow graph and block operations must have the same number of entries (${cfg.length} vs. ${ops.length}).`,
@@ -21,6 +25,9 @@ export function fixed_point(cfg: Graph, ops: BlockFlags[]): BlockState[] {
 
   const states: BlockState[] = new Array(cfg.length);
   states.fill(["Unknown"]);
+  if (cfg.length >= 1) {
+    states[0] = entry_state;
+  }
   const worklist: Array<MIR.BlockId> = Array.from(
     { length: cfg.length },
     (_, i) => MIR.block_id(i),
