@@ -1,0 +1,216 @@
+// Copyright (c) 2026 Marco Nikander
+
+import * as MIR from "../middle/middle_grammar.ts";
+import { VariableState } from "./lattices.ts";
+import { Define, Op, Use } from "./dsl_grammar.ts";
+
+export function translate(
+  line: MIR.Line,
+  points_to_set: MIR.ResourceId[][],
+  state: VariableState[],
+): Op[] {
+  switch (line[0]) {
+    case "let":
+      return sort_ops(translate_let(line, points_to_set));
+    case "drop":
+      return sort_ops(translate_drop(line, points_to_set));
+    case "jump":
+      return sort_ops(translate_jump(line, points_to_set));
+    case "branch":
+      return sort_ops(translate_branch(line, points_to_set));
+    case "return":
+      return sort_ops(translate_return(line, points_to_set, state));
+    default: {
+      const _l: never = line;
+      return [];
+    }
+  }
+}
+
+function translate_let(line: MIR.Let, points_to_set: MIR.ResourceId[][]): Op[] {
+  const lhs: Define[] = [["define", line[1]]];
+  const rhs: Op[] = translate_operation(line[2], points_to_set);
+  return [...rhs, ...lhs]; // we evaluate the right hand side BEFORE we define the variable on the left hand side
+}
+
+function translate_drop(
+  line: MIR.Drop,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  return [...use_pointees(line[1], points_to_set), ["drop", line[1]]];
+}
+
+function translate_jump(
+  line: MIR.Jump,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  const args: MIR.Arguments = line[1][2];
+  return [
+    ...translate_arguments(args, points_to_set),
+  ];
+}
+
+function translate_branch(
+  line: MIR.Branch,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  const cond: MIR.Operand = line[1];
+  const left_args: MIR.Arguments = line[2][2];
+  const right_args: MIR.Arguments = line[3][2];
+  return [
+    ...translate_operand(cond, points_to_set),
+    // TODO: The following code is incorrect, since only one of the two argument translations is ever actually executed. These transfers do not happen as part of this CFG block, they happen along the edge to the successor block or upon entry into the successor block.
+    ...translate_arguments(left_args, points_to_set),
+    ...translate_arguments(right_args, points_to_set),
+  ];
+}
+
+// Currently does not actually 'drop' the variables, because computing a valid
+// destruction order is non-trivial. The state of the variables after a return
+// is always 'dropped'. Since 'return' is always a leaf-node in the control flow
+// graph, we don't need this information for our analyses. It is sufficient to
+// 'use' the entMIRe points-to set of any borrows which are still available.
+function translate_return(
+  line: MIR.Return,
+  points_to_set: MIR.ResourceId[][],
+  state: VariableState[],
+): Op[] {
+  type Triplet = [number, VariableState, MIR.ResourceId[]];
+  const zipped: Triplet[] = state.map((
+    _,
+    i,
+  ) => [i, state[i], points_to_set[i]]);
+  const non_destroyed: Triplet[] = zipped.filter((t) =>
+    t[1] === "Available" || t[1] === "Ambiguous"
+  );
+
+  // for all pointer-type variables which are not "Destroyed":
+  // 'use' each variable in theMIR points-to set
+  // note that only pointer-type variables, have a non-empty points-to-set
+  const use_available_borrows: Op[][] = non_destroyed.map((t) =>
+    t[2].map((pointee) => ["use", pointee])
+  );
+  const borrow_ops: Op[] = use_available_borrows.flat(1);
+
+  // for the return value's points-to-set: 'use'
+  const result_triplet: Triplet = zipped[MIR.to_index(line[1])];
+  const result_points_to_set_ops: Op[] = result_triplet[2].map(
+    (pointee) => ["use", pointee],
+  );
+
+  // for the return value: 'use'
+  const result_ops: Op = ["use", line[1]];
+
+  return [...borrow_ops, ...result_points_to_set_ops, result_ops];
+}
+
+function translate_operation(
+  rhs: MIR.Operation,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  switch (rhs[0]) {
+    case "call":
+      return translate_call(rhs, points_to_set);
+    case "borrow":
+      return translate_operand(rhs[1], points_to_set);
+    case "load":
+      return translate_load(rhs, points_to_set);
+    case "identity":
+    case "negate":
+      return translate_operand(rhs[1], points_to_set);
+    case "add":
+    case "subtract":
+    case "multiply":
+    case "divide":
+    case "remainder":
+    case "minimum":
+    case "maximum":
+    case "equal":
+    case "unequal":
+    case "less":
+    case "less_equal":
+    case "greater":
+    case "greater_equal":
+      return [
+        ...translate_operand(rhs[1], points_to_set),
+        ...translate_operand(rhs[2], points_to_set),
+      ];
+    default: {
+      const _n: never = rhs;
+      return [];
+    }
+  }
+}
+
+function translate_call(
+  call: MIR.Call,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  const [, ...o] = call[2];
+  const operands: MIR.Operand[] = o; // type check
+  const variables: (MIR.Peek | MIR.Move)[] = operands.filter((o) =>
+    o[0] !== "constant"
+  );
+  const pointee_uses: Op[][] = variables.map((v) =>
+    use_pointees(v[1], points_to_set)
+  );
+
+  return [
+    ...pointee_uses.flat(1),
+    ...translate_arguments(call[2], points_to_set),
+  ];
+}
+
+function translate_arguments(
+  args: MIR.Arguments,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  const os: MIR.Operand[] = [...args.slice(1)] as MIR.Operand[];
+  const ops: Op[][] = os.map((x) => translate_operand(x, points_to_set));
+  return ops.flat(1);
+}
+
+function translate_operand(
+  o: MIR.Operand,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  switch (o[0]) {
+    case "peek":
+      return [...use_pointees(o[1], points_to_set), ["use", o[1]]];
+    case "move":
+      return [...use_pointees(o[1], points_to_set), ["drop", o[1]]];
+    case "constant":
+      return [];
+    default: {
+      const _o: never = o[0];
+      return [];
+    }
+  }
+}
+
+function translate_load(
+  load: MIR.Load,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  const pointer: MIR.Operand = load[1];
+  const pointer_ops: Op[] = translate_operand(pointer, points_to_set);
+  const pointee_ops: Op[] = use_pointees(pointer[1], points_to_set);
+  return [...pointer_ops, ...pointee_ops];
+}
+
+// 'drop' of a variable MUST trigger a 'use' on the entMIRe points-to set of that variable
+function use_pointees(
+  variable: MIR.ResourceId,
+  points_to_set: MIR.ResourceId[][],
+): Op[] {
+  const index = MIR.to_index(variable);
+  const pointee_uses: Use[] = points_to_set[index].map((p) => ["use", p]);
+  return pointee_uses;
+}
+
+function sort_ops(ops: Op[]): Op[] {
+  const o_define: Define[] = ops.filter((o) => (o[0] === "define"));
+  const o_use: Use[] = ops.filter((o) => (o[0] === "use"));
+  const o_drop: MIR.Drop[] = ops.filter((o) => (o[0] === "drop"));
+  return [...o_drop, ...o_use, ...o_define];
+}
