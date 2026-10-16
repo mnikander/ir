@@ -16,10 +16,11 @@ export function fixed_point(
     );
   }
 
-  const variable_count: number = ops[0].length;
-  if (ops.find((o) => o.length !== variable_count) !== undefined) {
+  if (ops.find((o) => o.length !== ops[0].length) !== undefined) {
     throw Error(
-      `Not all blocks contain ${variable_count} booleans to describe the operations on variables`,
+      `Not all blocks contain ${
+        ops[0].length
+      } booleans to describe the operations on variables`,
     );
   }
 

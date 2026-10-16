@@ -4,6 +4,8 @@ import * as MIR from "../../src/middle/middle_grammar.ts";
 import { print } from "../../src/middle/print.gen.ts";
 import { lower } from "../../src/middle_to_low/lower.gen.ts";
 import { evaluate } from "../../src/low/machine.ts";
+import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
+import { analyze } from "../../src/analysis/analyze.ts";
 
 describe("MIR: literals and exit", () => {
   it("must evaluate assignment and return of a constant", () => {
@@ -39,6 +41,8 @@ describe("MIR: literals and exit", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
   });
 
@@ -77,6 +81,8 @@ describe("MIR: literals and exit", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
   });
 
@@ -99,6 +105,8 @@ describe("MIR: literals and exit", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
   });
 
@@ -137,6 +145,8 @@ describe("MIR: literals and exit", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
   });
 });
@@ -177,6 +187,8 @@ describe("MIR: copying of registers", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
   });
 });
@@ -217,6 +229,8 @@ describe("MIR: moving of registers", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
   });
 
@@ -257,6 +271,8 @@ describe("MIR: moving of registers", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11 + 13);
   });
 
@@ -303,6 +319,8 @@ describe("MIR: arithmetic operations", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11 + 13);
   });
 
@@ -341,6 +359,8 @@ describe("MIR: arithmetic operations", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11 + 13);
   });
 });
