@@ -4,6 +4,8 @@ import * as MIR from "../../src/middle/middle_grammar.ts";
 import { print } from "../../src/middle/print.gen.ts";
 import { lower } from "../../src/middle_to_low/lower.gen.ts";
 import { evaluate } from "../../src/low/machine.ts";
+import { is_ok, Result } from "../../src/availability/result.ts";
+import { analyze } from "../../src/analysis/analyze.ts";
 
 describe("MIR: function call", () => {
   it("must support calling the identity function", () => {
@@ -65,6 +67,10 @@ describe("MIR: function call", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis_0: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis_0)).toBe(true);
+    const analysis_1: Result<undefined> = analyze(input[2]);
+    expect(is_ok(analysis_1)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
   });
 
@@ -130,6 +136,10 @@ describe("MIR: function call", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis_0: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis_0)).toBe(true);
+    const analysis_1: Result<undefined> = analyze(input[2]);
+    expect(is_ok(analysis_1)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
   });
 
@@ -244,6 +254,10 @@ describe("MIR: function call", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
+    const analysis_0: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis_0)).toBe(true);
+    const analysis_1: Result<undefined> = analyze(input[2]);
+    expect(is_ok(analysis_1)).toBe(true);
     expect(evaluate(lower(input))).toBe(120);
   });
 });
