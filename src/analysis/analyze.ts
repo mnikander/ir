@@ -9,7 +9,7 @@ import { fixed_point } from "../availability/worklist.ts";
 import { linewise_availability } from "../availability/linewise_availability.ts";
 import { points_to_set } from "./points_to_set.ts";
 
-export function analysis(fun: MIR.Function): Result<undefined> {
+export function analyze(fun: MIR.Function): Result<undefined> {
   const [, p, l, , ...blocks] = fun;
   const [, ...parameters] = p;
   const [, ...locals] = l;

@@ -4,7 +4,7 @@ import * as MIR from "../../src/middle/middle_grammar.ts";
 import { print } from "../../src/middle/print.gen.ts";
 import { lower } from "../../src/middle_to_low/lower.gen.ts";
 import { evaluate } from "../../src/low/machine.ts";
-import { analysis } from "../../src/analysis/analysis.ts";
+import { analyze } from "../../src/analysis/analyze.ts";
 import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
 
 describe("MIR: pointers", () => {
@@ -146,8 +146,8 @@ describe("MIR: pointers", () => {
       ],
     ];
 
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_ok(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(evaluate(lower(input))).toBe(1);
@@ -189,8 +189,8 @@ describe("MIR: use-after-free", () => {
       ],
     ];
 
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_failure(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -232,8 +232,8 @@ describe("MIR: use-after-free", () => {
       ],
     ];
 
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_failure(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -277,8 +277,8 @@ describe("MIR: use-after-free", () => {
       ],
     ];
 
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_failure(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -317,8 +317,8 @@ describe("MIR: use-after-free", () => {
         ],
       ],
     ];
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_failure(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -361,8 +361,8 @@ describe("MIR: use-after-free", () => {
         ],
       ],
     ];
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_failure(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
@@ -405,8 +405,8 @@ describe("MIR: use-after-free", () => {
         ],
       ],
     ];
-    const result: Result<undefined> = analysis(input[1]);
-    expect(is_failure(result)).toBe(true);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
