@@ -69,7 +69,7 @@ function translate_branch(
 // destruction order is non-trivial. The state of the variables after a return
 // is always 'dropped'. Since 'return' is always a leaf-node in the control flow
 // graph, we don't need this information for our analyses. It is sufficient to
-// 'use' the entMIRe points-to set of any borrows which are still available.
+// 'use' the entire points-to set of any borrows which are still available.
 function translate_return(
   line: MIR.Return,
   points_to_set: MIR.ResourceId[][],
@@ -85,7 +85,7 @@ function translate_return(
   );
 
   // for all pointer-type variables which are not "Destroyed":
-  // 'use' each variable in theMIR points-to set
+  // 'use' each variable in their points-to set
   // note that only pointer-type variables, have a non-empty points-to-set
   const use_available_borrows: Op[][] = non_destroyed.map((t) =>
     t[2].map((pointee) => ["use", pointee])
@@ -198,7 +198,7 @@ function translate_load(
   return [...pointer_ops, ...pointee_ops];
 }
 
-// 'drop' of a variable MUST trigger a 'use' on the entMIRe points-to set of that variable
+// 'drop' of a variable MUST trigger a 'use' on the entire points-to set of that variable
 function use_pointees(
   variable: MIR.ResourceId,
   points_to_set: MIR.ResourceId[][],
