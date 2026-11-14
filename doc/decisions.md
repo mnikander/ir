@@ -61,4 +61,5 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-09-09 | #014 | doc     | delete invariants.md                                | Completely outdated. By design, MIR satisfies all but one of those documented invariants. More thorough documentation will be created elsewhere.|
 | 2026-10-01 | #8f9 | MIR     | remove `Own` pointer type                           | Not needed. A resource always has the same semantics: a unique owning handle to data. How/if it is stored in memory is determined by lifetime requirements and qualifiers.|
 | 2026-10-13 | #ff5 | MIR     | block parameters inspired by MLIR                   | Simplifies availability analysis. Analysis is almost identical to function calls. Easier to reason about and explain to other people than phi nodes.|
+| 2026-11-14 | #f40 | analysis| do availability analysis only for reachable blocks  | Clear semantics. Input BlockState can be computed for those blocks. For unreachable blocks, an 'Unknown' BlockState is better than guessing what the programmer intended.|
 |            |        |         |                                                     | |

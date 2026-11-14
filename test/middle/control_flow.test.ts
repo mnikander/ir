@@ -7,13 +7,8 @@ import { evaluate } from "../../src/low/machine.ts";
 import { analyze } from "../../src/analysis/analyze.ts";
 import { is_ok, Result } from "../../src/availability/result.ts";
 
-describe.skip("MIR: jump", () => {
+describe("MIR: jump", () => {
   it("must execute the correct line of code after an unconditional jump", () => {
-    // TODO: fix issues and reactivate this test. It probably fails because
-    //       block 1 is unreachable from the entry block (0), and thus block ^1
-    //       remains in the 'Unknown' state. Only block ^0 is explicitly patched
-    //       to be something valid before starting the fixed point computation.
-
     // line CFG
     const text: string = `
 (program
@@ -380,8 +375,7 @@ describe("MIR: branch", () => {
 });
 
 describe("MIR: block parameters (control flow join)", () => {
-  it.skip("block bindings must assign from the correct register after an unconditional jump", () => {
-    // TODO: fix issues and reactivate this test. It probably fails because block 1 is unreachable.
+  it("block bindings must assign from the correct register after an unconditional jump", () => {
     const text: string = `
 (program
   (function
