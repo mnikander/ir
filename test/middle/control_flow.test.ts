@@ -9,6 +9,11 @@ import { is_ok, Result } from "../../src/availability/result.ts";
 
 describe.skip("MIR: jump", () => {
   it("must execute the correct line of code after an unconditional jump", () => {
+    // TODO: fix issues and reactivate this test. It probably fails because
+    //       block 1 is unreachable from the entry block (0), and thus block ^1
+    //       remains in the 'Unknown' state. Only block ^0 is explicitly patched
+    //       to be something valid before starting the fixed point computation.
+
     // line CFG
     const text: string = `
 (program
@@ -68,9 +73,6 @@ describe.skip("MIR: jump", () => {
     ];
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
-    // TODO: presumably this test fails because block 1 is unreachable from the entry block (0),
-    //       and thus block ^1 remains in the 'Unknown' state. Only block ^0 is explicitly patched
-    //       to be something valid before starting the fixed point computation.
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
@@ -379,6 +381,7 @@ describe("MIR: branch", () => {
 
 describe("MIR: block parameters (control flow join)", () => {
   it.skip("block bindings must assign from the correct register after an unconditional jump", () => {
+    // TODO: fix issues and reactivate this test. It probably fails because block 1 is unreachable.
     const text: string = `
 (program
   (function
@@ -455,6 +458,10 @@ describe("MIR: block parameters (control flow join)", () => {
   });
 
   it.skip("block bindings must assign from the correct register when executing a loop", () => {
+    // TODO: fix issues to reactivate this test.
+    //       Note that all basic blocks in this test are reachable.
+    //       The analysis of this test fails for some other reason.
+
     // C-style:
     //
     // int i = 0;
