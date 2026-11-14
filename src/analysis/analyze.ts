@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Marco Nikander
 
+import { assert } from "@std/assert";
 import * as MIR from "../middle/middle_grammar.ts";
-import { BlockState, VariableState } from "../availability/lattices.ts";
+import { BlockState, Known, VariableState } from "../availability/lattices.ts";
 import { is_failure, is_ok, ok, Result } from "../availability/result.ts";
 import { Graph, make_cfg } from "./control_flow_graph.ts";
 import { BlockFlags, extract_flags } from "../availability/extract_flags.ts";
@@ -38,24 +39,18 @@ export function analyze(fun: MIR.Function): Result<undefined> {
     locals.length,
   );
 
-  const cfg_states: BlockState[] = fixed_point(cfg, flags, entry_state);
-  //   const initial_states: BlockState[] = [...Array(block_count)].map((
-  //     _,
-  //   ) => ["Unknown"]);
+  const cs: BlockState[] = fixed_point(cfg, flags, entry_state);
+  const cfg_states: Known[] = assert_all_blocks_known(cs);
 
   for (let b = 0; b < blocks.length; b++) {
-    const state: BlockState = cfg_states[b];
-    if (state[0] === "Unknown") {
-      throw Error(`Bug: Unknown state for block ${b}`);
-    } else {
-      const linewise: Result<VariableState[]> = linewise_availability(
-        blocks[b],
-        pt,
-        structuredClone(state[1]),
-      );
-      if (is_failure(linewise)) {
-        return linewise;
-      }
+    const state: Known = cfg_states[b];
+    const linewise: Result<VariableState[]> = linewise_availability(
+      blocks[b],
+      pt,
+      structuredClone(state[1]),
+    );
+    if (is_failure(linewise)) {
+      return linewise;
     }
   }
   return ok(undefined);
@@ -72,4 +67,11 @@ function construct_entry_state(
     (_) => "Undefined",
   );
   return ["Known", [...parameter_states, ...local_states]];
+}
+
+function assert_all_blocks_known(cfg_states: BlockState[]): Known[] {
+  cfg_states.forEach((c, i) => {
+    assert(c[0] === "Known", `Bug: 'Unknown' state for block ${i}`);
+  });
+  return cfg_states as Known[];
 }

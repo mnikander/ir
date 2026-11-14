@@ -9,8 +9,8 @@ import { assert } from "@std/assert";
 //              Unknown
 //
 export type BlockState = Unknown | Known;
-type Unknown = ["Unknown"];
-type Known = ["Known", VariableState[]];
+export type Unknown = ["Unknown"];
+export type Known = ["Known", VariableState[]];
 
 function is_bottom(b: BlockState): b is Unknown {
   return b[0] === "Unknown";
