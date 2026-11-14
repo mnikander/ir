@@ -3,7 +3,7 @@
 import { assert } from "@std/assert";
 import { VariableState } from "./lattices.ts";
 import { to_index } from "../middle/middle_grammar.ts";
-import { is_ok, Result } from "./result.ts";
+import { fail, is_ok, ok, Result } from "./result.ts";
 import { Op } from "./dsl_grammar.ts";
 
 export function update(
@@ -34,14 +34,14 @@ export function update(
         break;
       default: {
         const _o: never = op;
-        return ["fail", "unknown operation on variable state"];
+        return fail("unknown operation on variable state");
       }
     }
 
     if (is_ok(result)) {
       state[i] = result[1];
     } else {
-      return ["fail", op[1] + ": " + result[1]];
+      return fail(`Line ${op[2]}, ${op[1]}: ${result[1]}`);
     }
   }
   return ["ok", state];
@@ -56,7 +56,7 @@ function apply_define(state: VariableState): Result<VariableState> {
     case "Destroyed":
     case "Available":
     case "Undefined":
-      return ["ok", "Available"];
+      return ok<VariableState>("Available");
     default:
       throw Error("Bug: invalid variable state in 'apply_define'");
   }
@@ -68,13 +68,13 @@ function apply_use(state: VariableState): Result<VariableState> {
   // Thus, we just treat 'define' as a reset of the variable item.
   switch (state) {
     case "Ambiguous":
-      return ["fail", "unsafe use"];
+      return fail("unsafe use");
     case "Destroyed":
-      return ["fail", "use-after-drop"];
+      return fail("use-after-drop");
     case "Available":
-      return ["ok", "Available"];
+      return ok<VariableState>("Available");
     case "Undefined":
-      return ["fail", "use-before-define"];
+      return fail("use-before-define");
     default:
       throw Error("Bug: invalid variable state in 'apply_define'");
   }
@@ -83,13 +83,13 @@ function apply_use(state: VariableState): Result<VariableState> {
 function apply_drop(state: VariableState): Result<VariableState> {
   switch (state) {
     case "Ambiguous":
-      return ["fail", "unsafe drop"];
+      return fail("unsafe drop");
     case "Destroyed":
-      return ["fail", "double-drop"];
+      return fail("double-drop");
     case "Available":
-      return ["ok", "Destroyed"];
+      return ok<VariableState>("Destroyed");
     case "Undefined":
-      return ["fail", "drop-before-define"];
+      return fail("drop-before-define");
     default:
       throw Error("Bug: invalid variable state in 'apply_drop'");
   }

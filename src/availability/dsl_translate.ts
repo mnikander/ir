@@ -8,18 +8,19 @@ export function translate(
   line: MIR.Line,
   points_to_set: MIR.ResourceId[][],
   state: VariableState[],
+  position: number,
 ): Op[] {
   switch (line[0]) {
     case "let":
-      return sort_ops(translate_let(line, points_to_set));
+      return sort_ops(translate_let(line, points_to_set, position));
     case "drop":
-      return sort_ops(translate_drop(line, points_to_set));
+      return sort_ops(translate_drop(line, points_to_set, position));
     case "jump":
-      return sort_ops(translate_jump(line, points_to_set));
+      return sort_ops(translate_jump(line, points_to_set, position));
     case "branch":
-      return sort_ops(translate_branch(line, points_to_set));
+      return sort_ops(translate_branch(line, points_to_set, position));
     case "return":
-      return sort_ops(translate_return(line, points_to_set, state));
+      return sort_ops(translate_return(line, points_to_set, state, position));
     default: {
       const _l: never = line;
       return [];
@@ -27,41 +28,52 @@ export function translate(
   }
 }
 
-function translate_let(line: MIR.Let, points_to_set: MIR.ResourceId[][]): Op[] {
-  const lhs: Define[] = [["define", line[1]]];
-  const rhs: Op[] = translate_operation(line[2], points_to_set);
+function translate_let(
+  line: MIR.Let,
+  points_to_set: MIR.ResourceId[][],
+  position: number,
+): Op[] {
+  const lhs: Define[] = [["define", line[1], position]];
+  const rhs: Op[] = translate_operation(line[2], points_to_set, position);
   return [...rhs, ...lhs]; // we evaluate the right hand side BEFORE we define the variable on the left hand side
 }
 
 function translate_drop(
   line: MIR.Drop,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
-  return [...use_pointees(line[1], points_to_set), ["drop", line[1]]];
+  return [...use_pointees(line[1], points_to_set, position), [
+    "drop",
+    line[1],
+    position,
+  ]];
 }
 
 function translate_jump(
   line: MIR.Jump,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   const args: MIR.Arguments = line[1][2];
   return [
-    ...translate_arguments(args, points_to_set),
+    ...translate_arguments(args, points_to_set, position),
   ];
 }
 
 function translate_branch(
   line: MIR.Branch,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   const cond: MIR.Operand = line[1];
   const left_args: MIR.Arguments = line[2][2];
   const right_args: MIR.Arguments = line[3][2];
   return [
-    ...translate_operand(cond, points_to_set),
+    ...translate_operand(cond, points_to_set, position),
     // TODO: The following code is incorrect, since only one of the two argument translations is ever actually executed. These transfers do not happen as part of this CFG block, they happen along the edge to the successor block or upon entry into the successor block.
-    ...translate_arguments(left_args, points_to_set),
-    ...translate_arguments(right_args, points_to_set),
+    ...translate_arguments(left_args, points_to_set, position),
+    ...translate_arguments(right_args, points_to_set, position),
   ];
 }
 
@@ -74,6 +86,7 @@ function translate_return(
   line: MIR.Return,
   points_to_set: MIR.ResourceId[][],
   state: VariableState[],
+  position: number,
 ): Op[] {
   type Triplet = [number, VariableState, MIR.ResourceId[]];
   const zipped: Triplet[] = state.map((
@@ -88,18 +101,18 @@ function translate_return(
   // 'use' each variable in their points-to set
   // note that only pointer-type variables, have a non-empty points-to-set
   const use_available_borrows: Op[][] = non_destroyed.map((t) =>
-    t[2].map((pointee) => ["use", pointee])
+    t[2].map((pointee) => ["use", pointee, position])
   );
   const borrow_ops: Op[] = use_available_borrows.flat(1);
 
   // for the return value's points-to-set: 'use'
   const result_triplet: Triplet = zipped[MIR.to_index(line[1])];
   const result_points_to_set_ops: Op[] = result_triplet[2].map(
-    (pointee) => ["use", pointee],
+    (pointee) => ["use", pointee, position],
   );
 
   // for the return value: 'use'
-  const result_ops: Op = ["use", line[1]];
+  const result_ops: Op = ["use", line[1], position];
 
   return [...borrow_ops, ...result_points_to_set_ops, result_ops];
 }
@@ -107,17 +120,18 @@ function translate_return(
 function translate_operation(
   rhs: MIR.Operation,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   switch (rhs[0]) {
     case "call":
-      return translate_call(rhs, points_to_set);
+      return translate_call(rhs, points_to_set, position);
     case "borrow":
-      return translate_operand(rhs[1], points_to_set);
+      return translate_operand(rhs[1], points_to_set, position);
     case "load":
-      return translate_load(rhs, points_to_set);
+      return translate_load(rhs, points_to_set, position);
     case "identity":
     case "negate":
-      return translate_operand(rhs[1], points_to_set);
+      return translate_operand(rhs[1], points_to_set, position);
     case "add":
     case "subtract":
     case "multiply":
@@ -132,8 +146,8 @@ function translate_operation(
     case "greater":
     case "greater_equal":
       return [
-        ...translate_operand(rhs[1], points_to_set),
-        ...translate_operand(rhs[2], points_to_set),
+        ...translate_operand(rhs[1], points_to_set, position),
+        ...translate_operand(rhs[2], points_to_set, position),
       ];
     default: {
       const _n: never = rhs;
@@ -145,6 +159,7 @@ function translate_operation(
 function translate_call(
   call: MIR.Call,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   const [, ...o] = call[2];
   const operands: MIR.Operand[] = o; // type check
@@ -152,33 +167,45 @@ function translate_call(
     o[0] !== "constant"
   );
   const pointee_uses: Op[][] = variables.map((v) =>
-    use_pointees(v[1], points_to_set)
+    use_pointees(v[1], points_to_set, position)
   );
 
   return [
     ...pointee_uses.flat(1),
-    ...translate_arguments(call[2], points_to_set),
+    ...translate_arguments(call[2], points_to_set, position),
   ];
 }
 
 function translate_arguments(
   args: MIR.Arguments,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   const os: MIR.Operand[] = [...args.slice(1)] as MIR.Operand[];
-  const ops: Op[][] = os.map((x) => translate_operand(x, points_to_set));
+  const ops: Op[][] = os.map((x) =>
+    translate_operand(x, points_to_set, position)
+  );
   return ops.flat(1);
 }
 
 function translate_operand(
   o: MIR.Operand,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   switch (o[0]) {
     case "peek":
-      return [...use_pointees(o[1], points_to_set), ["use", o[1]]];
+      return [...use_pointees(o[1], points_to_set, position), [
+        "use",
+        o[1],
+        position,
+      ]];
     case "move":
-      return [...use_pointees(o[1], points_to_set), ["drop", o[1]]];
+      return [...use_pointees(o[1], points_to_set, position), [
+        "drop",
+        o[1],
+        position,
+      ]];
     case "constant":
       return [];
     default: {
@@ -191,10 +218,11 @@ function translate_operand(
 function translate_load(
   load: MIR.Load,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   const pointer: MIR.Operand = load[1];
-  const pointer_ops: Op[] = translate_operand(pointer, points_to_set);
-  const pointee_ops: Op[] = use_pointees(pointer[1], points_to_set);
+  const pointer_ops: Op[] = translate_operand(pointer, points_to_set, position);
+  const pointee_ops: Op[] = use_pointees(pointer[1], points_to_set, position);
   return [...pointer_ops, ...pointee_ops];
 }
 
@@ -202,9 +230,12 @@ function translate_load(
 function use_pointees(
   variable: MIR.ResourceId,
   points_to_set: MIR.ResourceId[][],
+  position: number,
 ): Op[] {
   const index = MIR.to_index(variable);
-  const pointee_uses: Use[] = points_to_set[index].map((p) => ["use", p]);
+  const pointee_uses: Use[] = points_to_set[index].map((
+    p,
+  ) => ["use", p, position]);
   return pointee_uses;
 }
 

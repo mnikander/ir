@@ -3,7 +3,7 @@
 import { assert } from "@std/assert";
 import * as MIR from "../middle/middle_grammar.ts";
 import { BlockState, Known, VariableState } from "../availability/lattices.ts";
-import { is_failure, is_ok, ok, Result } from "../availability/result.ts";
+import { fail, is_failure, is_ok, ok, Result } from "../availability/result.ts";
 import { Graph, make_cfg } from "./control_flow_graph.ts";
 import { BlockFlags, extract_flags } from "../availability/extract_flags.ts";
 import { cfg_availability } from "../availability/cfg_availability.ts";
@@ -30,7 +30,7 @@ export function analyze(fun: MIR.Function): Result<undefined> {
     if (is_ok(tr)) {
       flags[b] = tr[1];
     } else {
-      return tr;
+      return fail(`Block ${b}, ${tr[1]}`);
     }
   }
 
@@ -75,7 +75,7 @@ function blockwise_availability(
         structuredClone(state[1]),
       );
       if (is_failure(linewise)) {
-        return linewise;
+        return fail(`Block ${b}, ${linewise[1]}`);
       }
     }
   }

@@ -3,6 +3,6 @@
 import * as MIR from "../middle/middle_grammar.ts";
 
 export type Op = Use | Define | Drop;
-export type Define = ["define", MIR.ResourceId];
-export type Use = ["use", MIR.ResourceId];
-export type Drop = ["drop", MIR.ResourceId];
+export type Define = ["define", MIR.ResourceId, position: number];
+export type Use = ["use", MIR.ResourceId, position: number];
+export type Drop = ["drop", MIR.ResourceId, position: number];

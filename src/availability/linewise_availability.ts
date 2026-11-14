@@ -2,7 +2,7 @@
 
 import { assert } from "@std/assert";
 import { VariableState } from "./lattices.ts";
-import { Block, ResourceId, to_index } from "../middle/middle_grammar.ts";
+import { Block, Line, ResourceId, to_index } from "../middle/middle_grammar.ts";
 import { is_ok, Result } from "./result.ts";
 import * as DSL from "./dsl_grammar.ts";
 import { update } from "./dsl_evaluator.ts";
@@ -22,9 +22,9 @@ export function linewise_availability(
   const [, ...lines] = tagged_instructions;
 
   bindings.forEach((b) => (state[to_index(b)] = "Available"));
-
-  for (const l of lines) {
-    const ops: DSL.Op[] = translate(l, points_to_set, state);
+  for (let line_number: number = 0; line_number < lines.length; ++line_number) {
+    const line: Line = lines[line_number];
+    const ops: DSL.Op[] = translate(line, points_to_set, state, line_number);
     const result: Result<VariableState[]> = update(
       state,
       ops,

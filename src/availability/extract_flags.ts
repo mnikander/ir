@@ -29,8 +29,9 @@ export function extract_flags(
     () => "Undefined",
   );
 
-  for (const l of lines) {
-    const ops: Op[] = translate(l, points_to_set, state); // re-use translate() from the line-by-line analysis
+  for (let line_number: number = 0; line_number < lines.length; ++line_number) {
+    const line: MIR.Line = lines[line_number];
+    const ops: Op[] = translate(line, points_to_set, state, line_number); // re-use translate() from the line-by-line analysis
     for (const o of ops) {
       const id: MIR.ResourceId = o[1];
       const index: number = MIR.to_index(id);
@@ -43,7 +44,7 @@ export function extract_flags(
       if (o[0] === "define") {
         // when we encounter a define, check if we've already dropped that variable in this block:
         if (result[index][1] === true) {
-          return fail(o[1] + ": drop-before-define");
+          return fail(`Line ${o[2]}, ${o[1]}: drop-before-define`);
         }
         result[index][0] = true;
       } else if (o[0] === "drop") {
