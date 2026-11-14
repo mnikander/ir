@@ -3,7 +3,7 @@ import { expect } from "@std/expect";
 import { Graph } from "../../src/analysis/control_flow_graph.ts";
 import { BlockFlags } from "../../src/availability/transfer.ts";
 import { BlockState } from "../../src/availability/lattices.ts";
-import { fixed_point } from "../../src/availability/worklist.ts";
+import { cfg_availability } from "../../src/availability/worklist.ts";
 
 const cfg_one: Graph = [
   {
@@ -116,7 +116,7 @@ const cfg_loop: Graph = [
 describe("fixed-point of empty blocks", () => {
   it("one block", () => {
     const ops: BlockFlags[] = [[]];
-    const result: BlockState[] = fixed_point(cfg_one, ops);
+    const result: BlockState[] = cfg_availability(cfg_one, ops);
     const expected: BlockState[] = [["Unknown"]];
     // Note that since the 'Entry' block is not allowed to have incoming edges
     // in static single-assigment (SSA) form, the input block state of the entry
@@ -127,28 +127,28 @@ describe("fixed-point of empty blocks", () => {
 
   it("two blocks", () => {
     const ops: BlockFlags[] = [[], []];
-    const result: BlockState[] = fixed_point(cfg_two, ops);
+    const result: BlockState[] = cfg_availability(cfg_two, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []]];
     expect(result).toEqual(expected);
   });
 
   it("three blocks", () => {
     const ops: BlockFlags[] = [[], [], []];
-    const result: BlockState[] = fixed_point(cfg_three, ops);
+    const result: BlockState[] = cfg_availability(cfg_three, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []], ["Known", []]];
     expect(result).toEqual(expected);
   });
 
   it("split blocks", () => {
     const ops: BlockFlags[] = [[], [], []];
-    const result: BlockState[] = fixed_point(cfg_split, ops);
+    const result: BlockState[] = cfg_availability(cfg_split, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []], ["Known", []]];
     expect(result).toEqual(expected);
   });
 
   it("diamond blocks", () => {
     const ops: BlockFlags[] = [[], [], [], [], []];
-    const result: BlockState[] = fixed_point(cfg_diamond, ops);
+    const result: BlockState[] = cfg_availability(cfg_diamond, ops);
     const expected: BlockState[] = [
       ["Unknown"],
       ["Known", []],
@@ -161,7 +161,7 @@ describe("fixed-point of empty blocks", () => {
 
   it("loop blocks", () => {
     const ops: BlockFlags[] = [[], [], [], []];
-    const result: BlockState[] = fixed_point(cfg_loop, ops);
+    const result: BlockState[] = cfg_availability(cfg_loop, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", []], ["Known", []], [
       "Known",
       [],
@@ -183,7 +183,7 @@ describe("fixed-point of blocks with variables", () => {
       [false, true], // should do nothing to the test result
       [false, true], // should do nothing to the test result
     ]];
-    const result: BlockState[] = fixed_point(cfg_two, ops);
+    const result: BlockState[] = cfg_availability(cfg_two, ops);
     const expected: BlockState[] = [["Unknown"], ["Known", [
       "Undefined",
       "Ambiguous",
@@ -229,7 +229,7 @@ describe("fixed-point of blocks with variables", () => {
         [false, false],
       ],
     ];
-    const result: BlockState[] = fixed_point(cfg_three, ops);
+    const result: BlockState[] = cfg_availability(cfg_three, ops);
     const expected: BlockState[] = [
       ["Unknown"],
       [
@@ -281,7 +281,7 @@ describe("fixed-point of blocks with variables", () => {
       [false, true],
       [false, true],
     ]];
-    const result: BlockState[] = fixed_point(cfg_split, ops);
+    const result: BlockState[] = cfg_availability(cfg_split, ops);
     const expected: BlockState[] = [
       ["Unknown"],
       [
@@ -471,7 +471,7 @@ describe("fixed-point of blocks with variables", () => {
       [false, false],
       [false, false],
     ]];
-    const result: BlockState[] = fixed_point(cfg_diamond, ops);
+    const result: BlockState[] = cfg_availability(cfg_diamond, ops);
     const expected: BlockState[] = [["Unknown"], [
       "Known",
       [ // variable states at BEFORE entering block 1:
@@ -702,7 +702,7 @@ describe("fixed-point of blocks with variables", () => {
       [false, false],
       [false, false],
     ]];
-    const result: BlockState[] = fixed_point(cfg_loop, ops);
+    const result: BlockState[] = cfg_availability(cfg_loop, ops);
     const expected: BlockState[] = [
       // block 0, in-set:
       ["Unknown"],

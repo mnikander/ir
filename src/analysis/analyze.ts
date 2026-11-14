@@ -6,7 +6,7 @@ import { BlockState, Known, VariableState } from "../availability/lattices.ts";
 import { is_failure, is_ok, ok, Result } from "../availability/result.ts";
 import { Graph, make_cfg } from "./control_flow_graph.ts";
 import { BlockFlags, extract_flags } from "../availability/extract_flags.ts";
-import { fixed_point } from "../availability/worklist.ts";
+import { cfg_availability } from "../availability/worklist.ts";
 import { linewise_availability } from "../availability/linewise_availability.ts";
 import { points_to_set } from "./points_to_set.ts";
 
@@ -39,7 +39,7 @@ export function analyze(fun: MIR.Function): Result<undefined> {
     locals.length,
   );
 
-  const cs: BlockState[] = fixed_point(cfg, flags, entry_state);
+  const cs: BlockState[] = cfg_availability(cfg, flags, entry_state);
   const cfg_states: Known[] = assert_all_blocks_known(cs);
 
   for (let b = 0; b < blocks.length; b++) {

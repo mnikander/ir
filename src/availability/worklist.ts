@@ -5,7 +5,7 @@ import * as MIR from "../middle/middle_grammar.ts";
 import { BlockState, is_equal, join_block } from "./lattices.ts";
 import { block_transfer, BlockFlags } from "./transfer.ts";
 
-export function fixed_point(
+export function cfg_availability(
   cfg: Graph,
   ops: BlockFlags[],
   entry_state: BlockState = ["Unknown"],
