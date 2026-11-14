@@ -2,7 +2,7 @@
 
 import * as MIR from "../middle/middle_grammar.ts";
 import { VariableState } from "./lattices.ts";
-import { Define, Op, Use } from "./dsl_grammar.ts";
+import { Define, Drop, Op, Use } from "./dsl_grammar.ts";
 
 export function translate(
   line: MIR.Line,
@@ -211,6 +211,6 @@ function use_pointees(
 function sort_ops(ops: Op[]): Op[] {
   const o_define: Define[] = ops.filter((o) => (o[0] === "define"));
   const o_use: Use[] = ops.filter((o) => (o[0] === "use"));
-  const o_drop: MIR.Drop[] = ops.filter((o) => (o[0] === "drop"));
+  const o_drop: Drop[] = ops.filter((o) => (o[0] === "drop"));
   return [...o_drop, ...o_use, ...o_define];
 }
