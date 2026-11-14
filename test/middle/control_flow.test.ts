@@ -77,7 +77,7 @@ describe.skip("MIR: jump", () => {
   });
 });
 
-describe.skip("MIR: branch", () => {
+describe("MIR: branch", () => {
   it("must execute first branch if the condition is true", () => {
     // split CFG
     const text: string = `
@@ -377,8 +377,8 @@ describe.skip("MIR: branch", () => {
   });
 });
 
-describe.skip("MIR: block parameters (control flow join)", () => {
-  it("block bindings must assign from the correct register after an unconditional jump", () => {
+describe("MIR: block parameters (control flow join)", () => {
+  it.skip("block bindings must assign from the correct register after an unconditional jump", () => {
     const text: string = `
 (program
   (function
@@ -454,7 +454,7 @@ describe.skip("MIR: block parameters (control flow join)", () => {
     expect(evaluate(lower(input))).toBe(13);
   });
 
-  it("block bindings must assign from the correct register when executing a loop", () => {
+  it.skip("block bindings must assign from the correct register when executing a loop", () => {
     // C-style:
     //
     // int i = 0;
