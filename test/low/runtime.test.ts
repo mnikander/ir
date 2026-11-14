@@ -9,13 +9,13 @@ const large: number = 13;
 const huge: number = 281;
 
 describe("constants and exit", () => {
-  it.skip("must throw error on empty input", () => {
+  it("must throw error on empty input", () => {
     // (empty program)
     const input: LOW.Program = [];
     expect(() => evaluate(input)).toThrow();
   });
 
-  it.skip("must throw error if there is no Exit instruction", () => {
+  it("must throw error if there is no 'return' instruction", () => {
     // function @main []:
     // block @entry
     // %0 = constant 11
