@@ -3,7 +3,7 @@ import { expect } from "@std/expect";
 import { Graph } from "../../src/analysis/control_flow_graph.ts";
 import { BlockFlags } from "../../src/availability/transfer.ts";
 import { BlockState } from "../../src/availability/lattices.ts";
-import { cfg_availability } from "../../src/availability/worklist.ts";
+import { cfg_availability } from "../../src/availability/cfg_availability.ts";
 
 const cfg_one: Graph = [
   {

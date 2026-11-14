@@ -6,7 +6,7 @@ import { BlockState, Known, VariableState } from "../availability/lattices.ts";
 import { is_failure, is_ok, ok, Result } from "../availability/result.ts";
 import { Graph, make_cfg } from "./control_flow_graph.ts";
 import { BlockFlags, extract_flags } from "../availability/extract_flags.ts";
-import { cfg_availability } from "../availability/worklist.ts";
+import { cfg_availability } from "../availability/cfg_availability.ts";
 import { linewise_availability } from "../availability/linewise_availability.ts";
 import { points_to_set } from "./points_to_set.ts";
 
