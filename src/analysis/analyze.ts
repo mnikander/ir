@@ -41,19 +41,12 @@ export function analyze(fun: MIR.Function): Result<undefined> {
 
   const cs: BlockState[] = cfg_availability(cfg, flags, entry_state);
   const cfg_states: Known[] = assert_all_blocks_known(cs);
-
-  for (let b = 0; b < blocks.length; b++) {
-    const state: Known = cfg_states[b];
-    const linewise: Result<VariableState[]> = linewise_availability(
-      blocks[b],
-      pt,
-      structuredClone(state[1]),
-    );
-    if (is_failure(linewise)) {
-      return linewise;
-    }
-  }
-  return ok(undefined);
+  const blockwise_result: Result<undefined> = blockwise_availability(
+    blocks,
+    cfg_states,
+    pt,
+  );
+  return blockwise_result;
 }
 
 function construct_entry_state(
@@ -74,4 +67,23 @@ function assert_all_blocks_known(cfg_states: BlockState[]): Known[] {
     assert(c[0] === "Known", `Bug: 'Unknown' state for block ${i}`);
   });
   return cfg_states as Known[];
+}
+
+function blockwise_availability(
+  blocks: MIR.Block[],
+  cfg_states: Known[],
+  pt_set: MIR.ResourceId[][],
+): Result<undefined> {
+  for (let b = 0; b < blocks.length; b++) {
+    const state: Known = cfg_states[b];
+    const linewise: Result<VariableState[]> = linewise_availability(
+      blocks[b],
+      pt_set,
+      structuredClone(state[1]),
+    );
+    if (is_failure(linewise)) {
+      return linewise;
+    }
+  }
+  return ok(undefined);
 }
