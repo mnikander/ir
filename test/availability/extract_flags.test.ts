@@ -10,7 +10,7 @@ import { is_failure } from "../../src/availability/result.ts";
 
 const empty_block: Block = ["block", ["bindings"], ["instructions"]];
 
-describe("extraction of variable-transfer tables", () => {
+describe("extraction of block flags", () => {
   it("must accept empty input", () => {
     const result: Result<BlockFlags> = extract_flags(
       empty_block,
@@ -38,6 +38,20 @@ describe("extraction of variable-transfer tables", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
+      ["jump", ["target", "^1", ["arguments"]]],
+    ]];
+    const result: Result<BlockFlags> = extract_flags(
+      code,
+      1,
+    );
+    expect(is_ok(result)).toBe(true);
+    expect(result[1].length).toEqual(1);
+    expect(result[1][0]).toEqual([true, false]);
+  });
+
+  it("must extract binding of a block parameter", () => {
+    const code: Block = ["block", ["bindings", "%0"], [
+      "instructions",
       ["jump", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(

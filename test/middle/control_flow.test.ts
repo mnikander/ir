@@ -451,7 +451,7 @@ describe("MIR: block parameters (control flow join)", () => {
     expect(evaluate(lower(input))).toBe(13);
   });
 
-  it.skip("block bindings must assign from the correct register when executing a loop", () => {
+  it("block bindings must assign from the correct register when executing a loop", () => {
     // TODO: fix issues to reactivate this test.
     //       Note that all basic blocks in this test are reachable.
     //       The analysis of this test fails for some other reason.

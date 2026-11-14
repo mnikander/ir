@@ -29,6 +29,13 @@ export function extract_flags(
     () => "Undefined",
   );
 
+  // flag all defines via block parameter bindings
+  const [, ...bindings] = block[1];
+  const binding_indices: number[] = bindings.map(MIR.to_index);
+  binding_indices.forEach((v) => {
+    result[v][0] = true;
+  });
+
   for (let line_number: number = 0; line_number < lines.length; ++line_number) {
     const line: MIR.Line = lines[line_number];
     const ops: Op[] = translate(line, points_to_set, state, line_number); // re-use translate() from the line-by-line analysis
