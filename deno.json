@@ -6,8 +6,8 @@
   },
   "fmt": {
     "exclude": [
-      "*/*grammar.ts",
-      "*/*/*grammar.ts",
+      "**/*.svg",
+      "**/*grammar.ts",
       "src/evaluate.ts",
       "src/low/machine.ts",
       "doc/*.md"
