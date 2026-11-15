@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Marco Nikander
 
-import { assert } from "@std/assert";
 import * as MIR from "../middle/middle_grammar.ts";
-import { BlockState, Known, VariableState } from "../availability/lattices.ts";
+import { BlockState, VariableState } from "../availability/lattices.ts";
 import { fail, is_failure, is_ok, ok, Result } from "../availability/result.ts";
 import { Graph, make_cfg } from "./control_flow_graph.ts";
 import { BlockFlags, extract_flags } from "../availability/extract_flags.ts";
