@@ -494,7 +494,8 @@ Variables are immutable, and their values can be transferred from one variable t
 ## Destructive Update
 
 Since variables are in static single assignment form, their value cannot be changed.
-It would be easy to conclude that this is bad for runtime performance, especially for large datastructures which are very expensive to copy or for loop counters.
+It would be easy to conclude that this is bad for runtime performance, especially for large datastructures which are very expensive to copy. 
+This could also be bad for the performance of a loop counter.
 Each time a value is changed, a new variable is needed.
 This does _not_ mean that a new storage location is needed though.
 Consider:
@@ -502,7 +503,7 @@ Consider:
 // old_counter is some value from the previous iteration
 new_counter = old_counter + 1
 ```
-In the above example, memory may need to be provided to materialize both `old_counter` and `new_counter`.
+In the above example, memory may need to be provided to materialize both the `old_counter` and `new_counter` variables.
 The following example opens the door to a more efficient solution though:
 ```
 new_counter = (move old_counter) + 1
@@ -510,9 +511,9 @@ new_counter = (move old_counter) + 1
 Since the `old_counter` is moved, it is no longer needed after the `move`.
 This code says:
 - load the value of the `old_counter`
-- the variable called `old_counter` is not needed anymore
+- the variable called `old_counter` is never needed again
 - create a new variable called `new_counter`
-- store the old value plus one into the `new_counter`
+- store the value plus one into the `new_counter`
 
 What this means, is that the storage location of `old_counter` can be safely recycled for the `new_counter`.
 The value can be updated _in place_.
