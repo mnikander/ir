@@ -20,6 +20,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
 
 - [A Few Ideas](#ideas)
 - [A Language and a Machine](#language)
+- [Moving Somewhere Else](#move)
 - [The Lifecycle of a Variable](#lifecycle)
 - [A Thinly Veiled Reference](#references)
 - [The Function Boundary](#functions)
@@ -27,13 +28,13 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Moving a Variable and its Reference](#simultaneous)
     - [Returning from a Function](#return)
     - [Lifetime Annotations and 'No Escape'](#lifetime)
-- [Moving Somewhere Else](#move)
-- [Destructive Update](#update)
-- [Materializing a Variable](#materialization)
-- [Type Qualifiers for Fine-Grained Control](#qualifiers)
 - [Future Work](#future)
 - [Conclusion](#conclusion)
 - [Further Reading](#resources)
+- [Appendix](#appendix)
+    - [Destructive Update](#update)
+    - [Materializing a Variable](#materialization)
+    - [Type Qualifiers for Fine-Grained Control](#qualifiers)
 
 ## A Few Ideas
 <a id="ideas"></a>
@@ -136,6 +137,29 @@ functionId  = "@"1*(ALPHA | DIGIT)            ; @foo is a function id
 ```
 This grammar is in [augmented Backus-Naur form (ABNF)](https://en.wikipedia.org/wiki/Augmented_Backus%E2%80%93Naur_form), though whitespace with the 'WSP' keyword has been omitted for clarity.
 The implementation uses [symbolic expressions](https://en.wikipedia.org/wiki/S-expression) with approximately the above keywords and structure.
+
+## Moving Somewhere Else
+<a id="move"></a>
+
+To `move` a variable, effectively means that the value is transfered from one name to another.
+For example:
+
+```
+x = 42
+y = move x
+```
+After this code has run, `y` has the value `42` and `x` is Dropped, i.e. `x` cannot be accessed anymore.
+Something very similar happens when an argument is moved into a function call:
+```
+x = 42
+y = call foo (move x)
+```
+Suppose the function `foo` takes one parameter, called `arg`.
+Then during the execution of `foo` that `arg` is `42`.
+As soon as the function is called, `x` is no longer Available outside the function.
+
+Under the hood, a compiler can use `move` semantices to perform [destructive updates](#update).
+This allows the runtime performance of mutable data, while maintaining the semantics immutable data.
 
 ## The Lifecycle of a Variable
 <a id="lifecycle"></a>
@@ -501,30 +525,60 @@ Any arguments which are `no_escape` cannot be returned, and are not part of the 
 Such an annotation is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
 This is the main limitation of an approach which does not use lifetime annotations.
 
-## Moving Somewhere Else
-<a id="move"></a>
+## Future Work
+<a id="future"></a>
+The list of future work is enormous, on both the conceptual and implementation levels.
+Essential features which are absent from this concept:
 
-To `move` a variable, effectively means that the value is transfered from one name to another.
-For example:
+- tuples
+- tagged unions
+- recursive datatypes
+- arrays with compile-time or runtime bounds checking
+- function pointers
+- side effects such as file IO
+- direct control over memory allocation and lifetimes
+- ... and many more
 
-```
-x = 42
-y = move x
-```
-After this code has run, `y` has the value `42` and `x` is Dropped, i.e. `x` cannot be accessed anymore.
-Something very similar happens when an argument is moved into a function call:
-```
-x = 42
-y = call foo (move x)
-```
-Suppose the function `foo` takes one parameter, called `arg`.
-Then during the execution of `foo` that `arg` is `42`.
-As soon as the function is called, `x` is no longer Available outside the function.
+## Conclusion
+<a id="conclusion"></a>
 
-Under the hood, a compiler can use `move` semantices to perform [destructive updates](#update).
-This allows the runtime performance of mutable data, while maintaining the semantics immutable data.
+This concept outlines an intermediate representation for memory safety, based on several ideas.
 
-## Destructive Update
+- static single assignment form, i.e. immutable data
+- single ownership and resource acquisition is initialization (RAII)
+- non-owning references, i.e. no `move` / `drop` of the underlying variable via a reference
+- reference semantics tied to a variable, not the memory location
+- references are required to be valid while they are Available (as opposed to live, as in Rust)
+- references are immutable like all other variables (which implies that the points-to graph is a DAG)
+
+There is a great deal of future work, and it is uncertain if the proposed concept is sound with regard to memory-safety.
+Formal investigation as well as prototyping with very heavy testing, is needed to explore the correctness and practicality of this approach.
+The proposed IR makes several tradeoffs in expressiveness.
+Notably a doubly-linked list cannot be directly constructed using references.
+The IR features all control-flow mechanisms needed for structured programming.
+Once fundamental data-structures such as tuples and arrays are added, which must also be memory-safe, the IR becomes Turing-complete.
+If in-depth investigation demonstrates that the proposed model is sound, it could serve as the basis for a memory-safe programming language.
+
+# Further Reading
+<a id="resources"></a>
+
+| Source | Details | Remarks |
+| :----- | :------ | :------ |
+| Lively linear Lisp: "look ma, no garbage!"    | Henry Baker, 1992 | Demonstrates Lisp with linear types, and a heap allocator which works a bit like a free-list. One of the inspirations behind this IR. |
+| Rust: ['Polonius' borrow-checker](https://rust-lang.github.io/polonius/what_is_polonius.html) | ? | An explanation of Rust's state-of-the-art 'Polonius' borrow-checker. In development for seven years before being shipped in August 2026. One of the inspirations behind this IR. |
+| [Single Ownership and Memory Safety without Borrow Checking, Reference Counting, or Garbage Collection](https://verdagon.dev/blog/single-ownership-without-borrow-checking-rc-gc) | Ovadia, 2023 | An interesting blogpost with several similar ideas, from the creator of the 'Valen' language. |
+| Static Program Analysis                       | Møller, 2012  | Good source for dataflow analysis, pointer analysis, and basics of static analysis. |
+| SSA is Functional Programming                 | Appel, 1998   | Excellent simple introduction to SSA form and its parallels to functional programming. |
+| Efficiently Computing Static Single Assignment Form and the Control Dependence Graph | Cytron, 1991 | Foundational paper on SSA and how it can be computed. |
+| Introduction to Compilers and Language Design | Thain, 2016   | _Excellent_ introductory text to compilers. |
+| [Locks and Keys](https://en.wikipedia.org/wiki/Locks-and-keys_(computing))| Wikipedia | A simple technique to avoid dangling references via runtime checks. Hurts performance, but is simple and safe. Used for diagnostics in an experimental interpreter for this IR. |
+
+## Appendix
+<a id="appendix"></a>
+
+The appendix dives into more detail on several language features and their semantics.
+
+### Destructive Update
 <a id="update"></a>
 
 Since variables are in static single assignment form, their value cannot be changed.
@@ -575,7 +629,7 @@ This takes the value of the `old_array`, discards the variable, sets position 0 
 Destructive updates are essential for the runtime performance of both loops and when working with large data-structures.
 The IR allows this safely and explicitly via `move`.
 
-## Materializing a Variable
+### Materializing a Variable
 <a id="materialization"></a>
 
 It is up to the compiler to decide how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions.
@@ -629,7 +683,7 @@ An erased, inlined, or register value cannot have its address taken.
 Thus `x` must be materialized, so it's options #4, #5, or #6.
 Since `x` is not the return value, it cannot be #4, so it must be option #5 or #6.
 
-## Type Qualifiers for Fine-Grained Control
+### Type Qualifiers for Fine-Grained Control
 <a id="qualifiers"></a>
 
 A 'type qualifier' modifies the semantics of a variable, using the type system.
@@ -666,54 +720,6 @@ When returning a tuple, every entry in that tuple gets the same lifetime require
 Function parameters which are `no_escape` cannot be part of that return value, but are also not included in the lifetime requirement of the return value.
 
 > **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
-
-## Future Work
-<a id="future"></a>
-The list of future work is enormous, on both the conceptual and implementation levels.
-Essential features which are absent from this concept:
-
-- tuples
-- tagged unions
-- recursive datatypes
-- arrays with compile-time or runtime bounds checking
-- function pointers
-- side effects such as file IO
-- direct control over memory allocation and lifetimes
-- ... and many more
-
-## Conclusion
-<a id="conclusion"></a>
-
-This concept outlines an intermediate representation for memory safety, based on several ideas.
-
-- static single assignment form, i.e. immutable data
-- single ownership and resource acquisition is initialization (RAII)
-- non-owning references, i.e. no `move` / `drop` of the underlying variable via a reference
-- reference semantics tied to a variable, not the memory location
-- references are required to be valid while they are Available (as opposed to live, as in Rust)
-- references are immutable like all other variables (which implies that the points-to graph is a DAG)
-
-There is a great deal of future work, and it is uncertain if the proposed concept is sound with regard to memory-safety.
-Formal investigation as well as prototyping with very heavy testing, is needed to explore the correctness and practicality of this approach.
-The proposed IR makes several tradeoffs in expressiveness.
-Notably a doubly-linked list cannot be directly constructed using references.
-The IR features all control-flow mechanisms needed for structured programming.
-Once fundamental data-structures such as tuples and arrays are added, which must also be memory-safe, the IR becomes Turing-complete.
-If in-depth investigation demonstrates that the proposed model is sound, it could serve as the basis for a memory-safe programming language.
-
-# Further Reading
-<a id="resources"></a>
-
-| Source | Details | Remarks |
-| :----- | :------ | :------ |
-| Lively linear Lisp: "look ma, no garbage!"    | Henry Baker, 1992 | Demonstrates Lisp with linear types, and a heap allocator which works a bit like a free-list. One of the inspirations behind this IR. |
-| Rust: ['Polonius' borrow-checker](https://rust-lang.github.io/polonius/what_is_polonius.html) | ? | An explanation of Rust's state-of-the-art 'Polonius' borrow-checker. In development for seven years before being shipped in August 2026. One of the inspirations behind this IR. |
-| [Single Ownership and Memory Safety without Borrow Checking, Reference Counting, or Garbage Collection](https://verdagon.dev/blog/single-ownership-without-borrow-checking-rc-gc) | Ovadia, 2023 | An interesting blogpost with several similar ideas, from the creator of the 'Valen' language. |
-| Static Program Analysis                       | Møller, 2012  | Good source for dataflow analysis, pointer analysis, and basics of static analysis. |
-| SSA is Functional Programming                 | Appel, 1998   | Excellent simple introduction to SSA form and its parallels to functional programming. |
-| Efficiently Computing Static Single Assignment Form and the Control Dependence Graph | Cytron, 1991 | Foundational paper on SSA and how it can be computed. |
-| Introduction to Compilers and Language Design | Thain, 2016   | _Excellent_ introductory text to compilers. |
-| [Locks and Keys](https://en.wikipedia.org/wiki/Locks-and-keys_(computing))| Wikipedia | A simple technique to avoid dangling references via runtime checks. Hurts performance, but is simple and safe. Used for diagnostics in an experimental interpreter for this IR. |
 
 ---
 **Copyright (c) 2026 Marco Nikander**
