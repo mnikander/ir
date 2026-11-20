@@ -491,59 +491,6 @@ Then during the execution of `foo` that `arg` is `42`.
 After the function call returns, `x` is no longer Available.
 Variables are immutable, and their values can be transferred from one variable to another using `move`.
 
-## Materializing a Variable
-<a id="materialization"></a>
-
-It is up to the compiler how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions and in memory.
-Consider the following example:
-```
-x = 42
-y = move x
-z = call foo (move y)
-```
-Assume this code fragment, and the entire function it is part of, is valid IR code.
-Since the IR is in static single assignment form, there is only one place in the code where `x` is defined: right here.
-The variable `x` is used in exactly one place, to define `y`.
-Since `x` is moved in the process, it cannot be used anywhere later in the function.
-Thus, the following program has exactly the same meaning:
-```
-y = 42
-z = call foo (move y)
-```
-Since `y` is only used in one place, and is also moved, the same simplification can be applied again.
-The following program is semantically equivalent:
-```
-z = call foo 42
-```
-
-The variables `x` and `y` _exist_ in the original program.
-In the compiled binary, they may or may not have a location in memory.
-In this example, they could be safely erased and have no memory location at all.
-In general, there are six possibilities for how a variable can be materialized:
-
-1. erased, i.e. not materialized at all, as in the example
-2. inlined into the source code
-3. stored in a CPU register
-4. if it is a return-value: stored on the call stack, but directly in the caller's stack frame (this is the [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
-5. stored on the call stack as a local variable
-6. stored on the heap via an `alloc()`, in which case the compiler emits a `free()` where that variable is dropped
-
-If, when, and how a variable is materialized in the compiled binary, is up to the compiler.
-The compiler's task is to materialize the variables as required by _semantics_ of the program.
-The compiler should choose a valid option and, ideally, the least expensive one.
-Consider the following snippet:
-```
-x = 42
-r = reference x
-y = call foo (peek r)
-return y
-```
-In this case, a reference must be taken of variable `x`.
-That means that variable `x` must have a memory location whose address can be taken.
-An erased, inlined, or register value cannot have its address taken.
-Thus `x` must be materialized, so it's options #4, #5, or #6.
-Since `x` is not the return value, it cannot be #4, so it must be option #5 or #6.
-
 ## Destructive Update
 
 Since variables are in static single assignment form, their value cannot be changed.
@@ -592,6 +539,60 @@ This takes the value of the `old_array`, discards the variable, sets position 0 
 
 Destructive updates are essential for the runtime performance of both loops and when working with large data-structures.
 The IR allows this safely and explicitly via `move`.
+
+## Materializing a Variable
+<a id="materialization"></a>
+
+It is up to the compiler to decide how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions.
+It is also up to the compiler to decide which variables are actually created in memory, and how.
+Consider the following example:
+```
+x = 42
+y = move x
+z = call foo (move y)
+```
+Assume this is part of a valid function written in this IR.
+Since the IR is in static single assignment form, there is only one place in the code where `x` is defined: right here.
+The variable `x` is used in exactly one place, to define `y`.
+Since `x` is moved in the process, it cannot be used anywhere later in the code.
+Thus, the following program has exactly the same meaning:
+```
+y = 42
+z = call foo (move y)
+```
+Since `y` is only used in one place, and is also moved, the same simplification can be applied again.
+The following program is semantically equivalent to both prior ones:
+```
+z = call foo 42
+```
+
+The variables `x` and `y` _exist_ in the original program.
+In the compiled binary, they may or may not have a location in memory.
+In this example, they could be safely erased and have no memory location at all.
+In general, there are six possibilities for how a variable can be materialized:
+
+1. erased (not materialized at all), as in this example
+2. inlined into the source code
+3. stored in a CPU register
+4. if it is a return-value: stored in the stack frame of the caller (this is the [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
+5. stored in the current stack frame
+6. stored on the heap via an `alloc()`, in which case the compiler emits a `free()` where that variable is dropped
+
+If, when, and how a variable is materialized in the compiled binary, is up to the compiler.
+The compiler's task is to materialize the variables as required by _semantics_ of the program.
+The compiler should choose a valid option and, ideally, the least expensive one.
+Consider the following snippet:
+```
+x = 42
+r = reference x
+y = call foo (peek r)
+return y
+```
+In this case, a reference must be taken of variable `x`.
+That means that variable `x` must have a memory location whose address can be taken.
+An erased, inlined, or register value cannot have its address taken.
+Thus `x` must be materialized, so it's options #4, #5, or #6.
+Since `x` is not the return value, it cannot be #4, so it must be option #5 or #6.
 
 ## Type Qualifiers for Fine-Grained Control
 
