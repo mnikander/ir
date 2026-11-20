@@ -16,7 +16,27 @@ Several type-qualifiers can be used to express linear/affine types, and exert fi
 The present formulation supports only integers, references, expressions, and control flow.
 Future work includes tuples, unions, arrays, function-pointers, and side-effects.
 
+## Table of Contents
+
+- [A Few Ideas](#ideas)
+- [A Language and a Machine](#language)
+- [The Lifecycle of a Variable](#lifecycle)
+- [A Thinly Veiled Reference](#references)
+- [The Function Boundary](#functions)
+    - [Pointer Aliasing](#aliasing)
+    - [Moving a Variable and its Reference](#simultaneous)
+    - [Returning from a Function](#return)
+    - [Lifetime Annotations and 'No Escape'](#lifetime)
+- [Moving Somewhere Else](#move)
+- [Destructive Update](#update)
+- [Materializing a Variable](#materialization)
+- [Type Qualifiers for Fine-Grained Control](#qualifiers)
+- [Future Work](#future)
+- [Conclusion](#conclusion)
+- [Further Reading](#resources)
+
 ## A Few Ideas
+<a id="ideas"></a>
 
 [**Static single-assignment (SSA) form**](https://en.wikipedia.org/wiki/Static_single-assignment_form) is a form of code where each variable is assigned-to only once.
 Languages which allow the mutation of values can be translated into SSA by _versioning_ variables.
@@ -54,6 +74,7 @@ This refers to the definition of a variable, and its subsequent uses in computat
 To model ownership, moving, dropping, and also references, a richer set of primitives is needed, than just SSA provides.
 
 ## A Language and a Machine
+<a id="language"></a>
 
 The workings of single assignment and ownership can be explained using a small integer-only language and a machine which runs it.
 **When this fictional machine is running, it calls functions, computes values, creates and destroys variables, jumps from block to block, and returns from functions.**
@@ -117,6 +138,7 @@ This grammar is in [augmented Backus-Naur form (ABNF)](https://en.wikipedia.org/
 The implementation uses [symbolic expressions](https://en.wikipedia.org/wiki/S-expression) with approximately the above keywords and structure.
 
 ## The Lifecycle of a Variable
+<a id="lifecycle"></a>
 
 Using a variable before it is defined is a programming error.
 Consider the following pseudocode:
@@ -174,6 +196,7 @@ More information of control flow joins in SSA, specifically phi-nodes and block 
 <!-- TODO: add a link, once the analysis concept is written. -->
 
 ## A Thinly Veiled Reference
+<a id="references"></a>
 <!-- TODO:
 - explain borrows
 - explain heap-allocated resources, and why they are not treated as 'pointers'
@@ -274,6 +297,7 @@ This will be covered in detail in the analysis concept.
 <!-- TODO: add a link, once the analysis concept is written. -->
 
 ## The Function Boundary
+<a id="functions"></a>
 
 A function can call other functions, pass arguments, and return to its caller.
 Several invariants must be checked, especially when references are passed or returned.
@@ -285,6 +309,7 @@ One of the goals of this IR is to avoid the need for those lifetime annotations.
 This comes at the cost of a more conservative analysis (more false-positives), but with the benefit of a simpler language.
 
 ### Pointer Aliasing
+<a id="aliasing"></a>
 
 A common problem in static analysis is pointer aliasing: can pointer `p` and pointer `q` point at the same thing?
 In general, this is an undecidable problem; it is related to the halting problem.
@@ -340,6 +365,7 @@ This ensures that inside the function, we do not need information about what the
 This is one of several important enablers for analyzing each function individually, without having to resort to program-wide analysis.
 
 ### Moving a Variable and its Reference
+<a id="simultaneous"></a>
 
 Consider this pseudo-code snippet:
 ```
@@ -364,6 +390,7 @@ The actual implementation of the analysis must account for these _simultaneous_ 
 Practically speaking: if a function _needs_ the original variable _and_ a reference to it, `move` the variable into the function and create a `reference` to the variable once it is inside the function.
 
 ### Returning from a Function
+<a id="return"></a>
 
 Function returns are more complex, and there is a number of pitfalls to account in [escape analysis](https://en.wikipedia.org/wiki/Escape_analysis).
 Semantically, the `return` instruction does several things _simultaneously_:
@@ -408,6 +435,7 @@ This avoids what would otherwise be a host of special-cases in the analysis.
 It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of the memory location.
 
 ### Lifetime Annotations and 'No Escape'
+<a id="lifetime"></a>
 
 A function can take multiple references as arguments.
 Those references could also be located in a tuple, which is passed to the function.
@@ -473,6 +501,7 @@ Such an annotation is simpler than mandating full lifetime annotations on all ar
 This is the main limitation of an approach which does not use lifetime annotations.
 
 ## Moving Somewhere Else
+<a id="move"></a>
 
 To `move` a variable, effectively means that the value is transfered from one name to another.
 For example:
@@ -493,6 +522,7 @@ After the function call returns, `x` is no longer Available.
 Variables are immutable, and their values can be transferred from one variable to another using `move`.
 
 ## Destructive Update
+<a id="update"></a>
 
 Since variables are in static single assignment form, their value cannot be changed.
 It would be easy to conclude that this is bad for runtime performance, especially for large datastructures which are very expensive to copy. 
@@ -597,6 +627,7 @@ Thus `x` must be materialized, so it's options #4, #5, or #6.
 Since `x` is not the return value, it cannot be #4, so it must be option #5 or #6.
 
 ## Type Qualifiers for Fine-Grained Control
+<a id="qualifiers"></a>
 
 A 'type qualifier' modifies the semantics of a variable, using the type system.
 In C/C++ a common example is `int x = 42;` versus `const int x = 42;` where the `const` is a type qualifier.
@@ -633,6 +664,7 @@ Function parameters which are `no_escape` cannot be part of that return value, b
 > **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
 
 ## Future Work
+<a id="future"></a>
 The list of future work is enormous, on both the conceptual and implementation levels.
 Essential features which are absent from this concept:
 
@@ -646,6 +678,7 @@ Essential features which are absent from this concept:
 - ... and many more
 
 ## Conclusion
+<a id="conclusion"></a>
 
 This concept outlines an intermediate representation for memory safety, based on several ideas.
 
@@ -665,6 +698,7 @@ Once fundamental data-structures such as tuples and arrays are added, which must
 If in-depth investigation demonstrates that the proposed model is sound, it could serve as the basis for a memory-safe programming language.
 
 # Further Reading
+<a id="resources"></a>
 
 | Source | Details | Remarks |
 | :----- | :------ | :------ |
