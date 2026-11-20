@@ -12,6 +12,7 @@ The pointer-graph is a directed acyclic graph, by construction.
 Certain programming constructs, such as doubly-linked lists, cannot be expressed directly.
 The semantics semantics of the IR allow a number of performance optimizations including: compiler-chosen memory allocation strategies and destructive updates.
 The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible, which enables better code optimization.
+Several type-qualifiers can be used to express linear/affine types, and exert fine-grained control over the semantics and performance of the generated code.
 The present formulation supports only integers, references, expressions, and control flow.
 Future work includes tuples, unions, arrays, function-pointers, and side-effects.
 
@@ -491,6 +492,7 @@ After the function call returns, `x` is no longer Available.
 Variables are immutable, and their values can be transferred from one variable to another using `move`.
 
 ## Materializing a Variable
+<a id="materialization"></a>
 
 It is up to the compiler how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions and in memory.
 Consider the following example:
@@ -590,6 +592,42 @@ This takes the value of the `old_array`, discards the variable, sets position 0 
 
 Destructive updates are essential for the runtime performance of both loops and when working with large data-structures.
 The IR allows this safely and explicitly via `move`.
+
+## Type Qualifiers for Fine-Grained Control
+
+A 'type qualifier' modifies the semantics of a variable, using the type system.
+In C/C++ a common example is `int x = 42;` versus `const int x = 42;` where the `const` is a type qualifier.
+It changes the integer type to be read-only.
+In this IR, everything is read-only, but there are several other useful qualifiers.
+
+|             | Possible values                     | Comments |
+| :--         | :--                                 | :-- | 
+| Duplication | `{can_copy, no_copy}`               | Is it allowed to copy this variable? |
+| Cleanup     | `{must_drop, can_drop}`             | Does this variable have a `drop` function, a destructor, which must be run when the variable is destroyed? |
+| Allocation  | `{must_alloc, can_alloc, no_alloc}` | Is the compiler allowed to, or perhaps even forced to, allocate this variable on the heap? |
+| Scope       | `{can_escape, no_escape}`           | Is the return value of the function allowed to contain this variable, or something which depends on this variable? Useful for references which are passed into a function as arguments. |
+
+A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_type_systems) is just a type which has the `no_copy` and `must_drop` qualifiers.
+An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
+
+The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control over heap allocations.
+In [Materializing a Variable](#materialization), the compiler is free to choose whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
+The compiler is essentially free to materialize the variable in the cheapest way it can.
+This choice is restricted by certain requirements, however.
+The set of possible requirements is:
+| #  | Requirement | Implication |
+| -- | -- | -- |
+|  1 | A reference to the variable is created                  | variable must be on the stack or heap | 
+|  2 | The variable is part of a datastructure of dynamic size | variable must be on the heap |
+|  3 | The variable type has the `must_alloc` qualifier        | variable must be on the heap |
+|  4 | The variable type has the `no_alloc` qualifier          | variable is not allowed to be stored on the heap |
+
+The `can_escape` and `no_escape` qualifiers on function parameters are similar to lifetime annotations in Rust.
+The difference with this IR is that the return-value has a single lifetime for the entire return value.
+When returning a tuple, every entry in that tuple gets the same lifetime requirement.
+Function parameters which are `no_escape` cannot be part of that return value, but are also not included in the lifetime requirement of the return value.
+
+> **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
 
 ## Future Work
 The list of future work is enormous, on both the conceptual and implementation levels.
