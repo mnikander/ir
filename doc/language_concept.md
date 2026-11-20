@@ -658,8 +658,8 @@ Function parameters which are `no_escape` cannot be part of that return value, b
 <a id="lifetime"></a>
 
 A function can take multiple references as arguments.
-Those references could also be located in a tuple, which is passed to the function.
-Functions which take multiple references, and return one of those references are problematic with regard to lifetimes.
+A function could also take an argument which is an aggregate type containing several references.
+Functions which take multiple references, and return one of those references complicate the reasoning about lifetimes.
 The following example is valid in Go, but presents a problem for this IR:
 
 ```go
@@ -694,7 +694,7 @@ In Go this is fine, because escape analysis will promote `bob` to be a heap-allo
 The IR won't promote a variable to the heap though.
 So how can static analysis detect that `return y` is unsafe?
 One possibility is to introduce lifetime annotations.
-This is exactly the reason why Rust has lifetime annotations.
+This is the reason why Rust has lifetime annotations.
 Another possibility is to estimate the lifetime conservatively.
 
 Without looking at the implementation of `reference_compare`, only the function signature, the following can be deduced:
@@ -703,7 +703,7 @@ Without looking at the implementation of `reference_compare`, only the function 
 - static analysis of `reference_compare` will ensure that the return value is valid, provided the arguments are valid
 - the only way the result of `reference_compare` can be a valid reference, is if the returned reference depends on either `a` or `b`
 
-A conservative approximation is that the returned reference, i.e. `parent_result` depends on _both_ `a` AND `b`.
+A conservative approximation is that the returned reference, i.e. `parent_result` depends on _both_ `a` _and_ `b`.
 This means that the points-to set of `y` is the _union_ of the points-to set of `a` and the points-to set of `b`.
 The return of `y` will check that all variables in the points-to set of `y` are Available, and this will fail because `bob` will be dropped during the `return y`.
 The static analysis can thus detect the unsafe return.
@@ -712,14 +712,13 @@ The rule which makes this possible is:
 For a function which returns a reference, that returned reference has a points-to set which is the _union_ of the points-to sets all function arguments.
 This forces the programmer to keep all of the involved variables Available, or design the function in another way.
 
-For some classes of functions, the issue could be mitigated somewhat, by introducing a `can_escape` annotation, which says: "this reference is allowed to be part of the return value".
-That can be enforced by static analysis of the function.
-It allows specifying which arguments can be part of the return value.
-For more details, see the section on [type qualifiers](#qualifiers).
-Those arguments are part of the union.
-Any arguments which are `no_escape` cannot be returned, and are not part of the union of points-to sets.
-Such an annotation is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
+For functions which take multiple references as arguments the union of the points-to sets may become large.
+This can create overly conservative lifetime requirements.
+One way to mitigate this, is to mark certain function parameters as `can_escape` and others as `no_escape`.
+Parameters which are `no_escape` cannot be part of the return value, and are not part of the union of points-to sets.
+Such a type qualifier is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
 This is the main limitation of an approach which does not use lifetime annotations.
+For more details, see the section on [type qualifiers](#qualifiers).
 
 ---
 **Copyright (c) 2026 Marco Nikander**
