@@ -3,7 +3,7 @@ by **Marco Nikander**
 
 A concept for a memory-safe intermediate representation is presented.
 It combines **static single-assignment form** and the **single-ownership principle** into one IR.
-If a given program can be compiled into this IR, then the validity of all references can be analyzed statically via borrow checking.
+If a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
 This IR guarantees memory-safety without needing a garbage collector.
 It is intended for domains which have these requirements.
 Key design decisions and the resulting properties of the IR are discussed.
@@ -11,7 +11,7 @@ The IR emphasizes simplicity of the concepts and the analysis, at the expense of
 The pointer-graph is a directed acyclic graph, by construction.
 Certain programming constructs, such as doubly-linked lists, cannot be expressed directly.
 The semantics semantics of the IR allow a number of performance optimizations including: compiler-chosen memory allocation strategies and destructive updates.
-The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible, which enables better code optimization.
+The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible, which enables certain kinds of code optimization.
 Several type-qualifiers can be used to express linear/affine types, and exert fine-grained control over the semantics and performance of the generated code.
 The present formulation supports only integers, references, expressions, and control flow.
 Future work includes tuples, unions, arrays, function-pointers, and side-effects.
@@ -221,18 +221,23 @@ More information of control flow joins in SSA, specifically phi-nodes and block 
 
 ## A Thinly Veiled Reference
 <a id="references"></a>
-<!-- TODO:
-- explain borrows
-- explain heap-allocated resources, and why they are not treated as 'pointers'
-- borrows must be valid at function call, branch, return (and other places?)
--->
+
+A reference is a handle which allows accessing a variable.
+Multiple references to the same variable can be created.
+References are defined to be **non-owning**.
+This is useful when one or more functions need access to the data.
+Dereferencing is effectively a `peek` at the pointed-to variable.
+This allows sharing data, but _not_ sharing ownership.
+References _cannot_ be used to `move` or `drop` the pointed-to variable.
+Only the owning variable is allowed to `move` or `drop` the data.
+If the variable has a `drop` function to perform mandatory cleanup, the owning variable carries the responsibility to call `drop`.
 
 Consider the following snippet of pseudo-code:
 ```
 x = 42
 r = reference x
 drop x
-y = dereference r
+y = dereference r    // error: 'r' is a dangling reference
 ```
 1. A variable `x` is defined with the value 42.
 2. A reference `r` is defined, which points at the variable `x`.
@@ -242,21 +247,17 @@ y = dereference r
 After the third line, `r` is a [dangling reference](https://en.wikipedia.org/wiki/Dangling_pointer).
 It points at a variable which no longer exists.
 Blindly copying the bytes which reside at the former memory address of `r` is unsafe, because that memory may already be used for something else.
-[Borrow checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker) can detect the possibility of dangling references at compile-time.
-This IR has several properties which make it well-suited for a variation of borrow checking.
+A [borrow checker](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker) detects the possibility of dangling references at compile-time.
 
-References are defined to be **non-owning**.
-They _cannot_ be used to `move` or `drop` the pointed-to variable.
-Dereferencing is effectively a `peek` at the pointed-to variable.
 In this IR, a reference points at a variable, and _not_ at the storage location of that variable.
 This is different from how pointers are defined in many languages.
-This means that if the variable is moved, a reference to that variable becomes invalid.
+This means that if the variable is moved, a reference to that variable becomes dangling.
 Thus, the following snippet of pseudo-code contains an error:
 ```
 x = 42
 r = reference x
 y = move x
-z = dereference r    // error: 'r' is an invalid reference
+z = dereference r    // error: 'r' is a dangling reference
 ```
 In the line `y = move x` the variable `x` becomes Dropped.
 This means the reference `r` is no longer valid, because it refers to the variable `x`, _not_ the storage location.
@@ -272,12 +273,13 @@ They have the same [lifecycle](#lifecycle-diagram) as all other variables.
 Just like all other variables, references are immutable.
 Immutability ensure an important property by construction: _the points-to graph is always a directed acyclic graph (DAG)_.
 This is a central benefit and limitation of this IR.
-It greatly simplifies 'pointer' analysis, but also means there is no way to express a doubly-linked list using references.
+It greatly simplifies 'pointer' analysis.
+It also means there is no way to express a doubly-linked list using references.
 Dynamic arrays or constructions such as Java's array-list must be used instead.
 
 The validity of each reference depends on its points-to set.
 Since the points-to graph is a directed acyclic graph, a topological order exists.
-If, for example, there are references to structs to references, then each layer relies on its respective points-to set, to ensure its validity.
+If, for example, there are references to structs containing references, then each layer relies on its respective points-to set, to ensure its validity.
 This principle can be illustrated by a stepped pyramid or, perhaps more creatively, by a German fairytale known as the "town musicians of Bremen".
 
 ![Town Musicians of Bremen](./bremen_town_musicians.svg)
@@ -288,9 +290,9 @@ The front legs can be seen as the beginning, i.e. the `define`, of a variable/re
 The hind legs symbolize the end, i.e. the `drop`, of that variable/reference, at a later point in the source code.
 To ensure the whole tower of references doesn't fall over (no dangling references; no dangling feet), a reference must `drop` before (or at the same time) as the layer below it.
 This can be ensured by **treating the `drop` of a reference, as a `peek` of every member of its points-to set**.
-Thus, every reference stands its points-to set, and the set's Availability is checked both on the creation and destruction of the reference.
+Thus, every reference stands on its points-to set, and the set's Availability is checked both on the creation and destruction of the reference.
 Informally, this technique could be referred to as the "piggyback trick".
-Since function calls can transfer variables, it's insufficient to check only the points-to set at the `define` and `drop` of the reference, however.
+When a variable is passed into a function as an argument, the points-to set must also be checked.
 Conservatively, every variable in the points-to set of a reference `ref` must be Available when:
 
 1. `ref` is defined
@@ -298,7 +300,7 @@ Conservatively, every variable in the points-to set of a reference `ref` must be
 3. `ref` is moved
 4. `ref` is dropped
 
-In the [lifecycle](#lifecycle-diagram) of variables, moving an Available variable changes its state to Dropped.
+In the [lifecycle](#lifecycle-diagram) of variables, a `move` of an Available variable changes its state to Dropped.
 Returning to the example from above:
 ```
 x = 42
