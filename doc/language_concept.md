@@ -96,7 +96,7 @@ The language is structured as follows:
 - Blocks can take parameters. This is equivalent to Phi-nodes from classical SSA. [Block parameters](https://mlir.llvm.org/docs/LangRef/#blocks) are taken from MLIR.
 - Integers and references are supported. Note that a type-checker must forbid the casting of references to integers and must forbid "pointer arithmetic" on references, so that these programs are memory-safe.
 - Tuples, variants, structs, arrays, or other datatypes are (currently) not supported.
-- Cide-effects, such as file IO, are (currently) not supported.
+- Side-effects, such as file IO, are (currently) not supported.
 
 <!-- TODO: does this syntax need an end terminal such as ';' or 'end' to mark the end of a term? -->
 The syntax is given by the following context-free grammar:
@@ -305,7 +305,7 @@ References passed into a function must stay valid as long as that function is ex
 References returned from a function must stay valid as long as that reference is Available.
 
 Rust employs lifetime annotations to track dependencies between the lifetimes of references explicitly.
-One of the goals of this IR is to avoid the need for those lifetime annotations.
+This IR may be able to avoid the need for those lifetime annotations.
 This comes at the cost of a more conservative analysis (more false-positives), but with the benefit of a simpler language.
 
 ### Pointer Aliasing
@@ -495,8 +495,9 @@ This forces the programmer to keep all of the involved variables Available, or d
 For some classes of functions, the issue could be mitigated somewhat, by introducing a `can_escape` annotation, which says: "this reference is allowed to be part of the return value".
 That can be enforced by static analysis of the function.
 It allows specifying which arguments can be part of the return value.
+For more details, see the section on [type qualifiers](#qualifiers).
 Those arguments are part of the union.
-Any arguments which are `no_escape` (which could be the default) cannot be returned, and are not part of the union of points-to sets.
+Any arguments which are `no_escape` cannot be returned, and are not part of the union of points-to sets.
 Such an annotation is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
 This is the main limitation of an approach which does not use lifetime annotations.
 
@@ -518,8 +519,10 @@ y = call foo (move x)
 ```
 Suppose the function `foo` takes one parameter, called `arg`.
 Then during the execution of `foo` that `arg` is `42`.
-After the function call returns, `x` is no longer Available.
-Variables are immutable, and their values can be transferred from one variable to another using `move`.
+As soon as the function is called, `x` is no longer Available outside the function.
+
+Under the hood, a compiler can use `move` semantices to perform [destructive updates](#update).
+This allows the runtime performance of mutable data, while maintaining the semantics immutable data.
 
 ## Destructive Update
 <a id="update"></a>
@@ -648,6 +651,7 @@ The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control o
 In [Materializing a Variable](#materialization), the compiler is free to choose whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
 The compiler is essentially free to materialize the variable in the cheapest way it can.
 This choice is restricted by certain requirements, however.
+If it is not possible to find a valid memory allocation for a variable, due to conflicting requirements, a compiler error must be reported.
 The set of possible requirements is:
 | #  | Requirement | Implication |
 | -- | -- | -- |
