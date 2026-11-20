@@ -170,7 +170,6 @@ More information of control flow joins in SSA, specifically phi-nodes and block 
 
 ## A Thinly Veiled Reference
 <!-- TODO:
-- give a simple example of a dangling pointer
 - explain borrows
 - explain heap-allocated resources, and why they are not treated as 'pointers'
 - borrows must be valid at function call, branch, return (and other places?)
@@ -294,10 +293,10 @@ func initialize_and_add(left *int, right *int) int {
     return sum
 }
 ```
-At first glance, it's easy to conclude that the result of this function is always `1`.
+At first glance, it is easy to conclude that the result of this function is always `1`.
 However, if `left` and `right` point at the same memory cell, the result is `2`.
 Such information is required for certain analyses and performance optimizations (such as constant folding).
-Since references in this IR are read-only, the function must be expressed in a different way: explicitly return all left, right, and the sum.
+Since references in this IR are read-only, the function must be expressed in a different way: explicitly return `left`, `right`, and the `sum`.
 This forces writing the function in a way which is immune to the pointer-aliasing problem.
 That is both a strength and a weakness of this IR.
 
@@ -328,7 +327,11 @@ Alternatively, instead of being empty, the points-to set of `ref` could consist 
 
 > _**Open Questions**: Is it sound, to define the points-to set of a reference-type function parameter, as empty? Or must it be modeled as containing an abstract 'anonymous' variable which lies outside the scope of the function and is Available for the duration of the function? What if an aggregate type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
 
-The decision that a reference points to a variable, and not its memory address, which means that a reference becomes invalid when the variable is moved, is crucial for this property.
+In this IR, a reference points to a variable and not its memory address. 
+This means that a reference becomes invalid when the variable is moved.
+This means we cannot move a variable, and a reference to that same variable, into a function call.
+We can only move one or the other into the function.
+This ensures that inside the function, we do not need information about what the reference is pointing at.
 This is one of several important enablers for analyzing each function individually, without having to resort to program-wide analysis.
 
 ### Moving a Variable and its Reference
