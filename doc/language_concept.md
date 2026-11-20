@@ -137,6 +137,7 @@ To do this, each variable has a state at each point in the program.
 The following diagram illustrates the **lifecycle** which a variable goes through, as the program executes.
 It shows how instructions with `define`, `peek`, `move`, or `drop` change the state of a variable.
 
+<a id="lifecycle-diagram"></a>
 ```mermaid
 flowchart LR;
     Z@{ shape: sm-circ, label: "Small start" }
@@ -220,7 +221,7 @@ The task of static analysis is to ensure that **every Available reference is val
 (This is more conservative, but simpler, than Rust's guarantee that every [_live_](https://en.wikipedia.org/wiki/Live-variable_analysis) reference is valid).
 
 References are themselves just variables.
-They have the same lifecycle as all other variables.
+They have the same [lifecycle](#lifecycle-diagram) as all other variables.
 Just like all other variables, references are immutable.
 Immutability ensure an important property by construction: _the points-to graph is always a directed acyclic graph (DAG)_.
 This is a central benefit and limitation of this IR.
@@ -250,7 +251,7 @@ Conservatively, every variable in the points-to set of a reference `ref` must be
 3. `ref` is moved
 4. `ref` is dropped
 
-In the lifecycle of variables, moving an Available variable changes its state to Dropped.
+In the [lifecycle](#lifecycle-diagram) of variables, moving an Available variable changes its state to Dropped.
 Returning to the example from above:
 ```
 x = 42
@@ -263,7 +264,7 @@ Static analysis of the line `z = dereference r` will apply rule #2, and check th
 The points-to set of `r` contains `x`, and `x` is Dropped (not Available), thus, `r` is dangling reference and an error is reported.
 
 This approach to borrow checking is possible due to the _combination_ of:
-- the chosen lifecycle of variables
+- the chosen [lifecycle](#lifecycle-diagram) of variables
 - the choice of non-owning references
 - single ownership
 - single assignment, i.e. immutability, which results in a points-to graph which is a DAG
