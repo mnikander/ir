@@ -24,7 +24,6 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
 - [The Lifecycle of a Variable](#lifecycle)
 - [A Thinly Veiled Reference](#references)
 - [The Function Boundary](#functions)
-    - [Pointer Aliasing](#aliasing)
     - [Moving a Variable and its Reference](#simultaneous)
     - [Returning from a Function](#return)
 - [Future Work](#future)
@@ -35,6 +34,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Materializing a Variable](#materialization)
     - [Type Qualifiers for Fine-Grained Control](#qualifiers)
     - [Lifetime Annotations and 'No Escape'](#lifetime)
+    - [Pointer Aliasing](#aliasing)
 
 ## A Few Ideas
 <a id="ideas"></a>
@@ -331,62 +331,6 @@ References returned from a function must stay valid as long as that reference is
 Rust employs lifetime annotations to track dependencies between the lifetimes of references explicitly.
 This IR may be able to avoid the need for those lifetime annotations.
 This comes at the cost of a more conservative analysis (more false-positives), but with the benefit of a simpler language.
-
-### Pointer Aliasing
-<a id="aliasing"></a>
-
-A common problem in static analysis is pointer aliasing: can pointer `p` and pointer `q` point at the same thing?
-In general, this is an undecidable problem; it is related to the halting problem.
-The following snippet of Go-code illustrates why pointer aliasing can be a problem:
-
-```go
-func initialize_and_add(left *int, right *int) int {
-    *left := 0
-    *right := 1
-    sum := *left + *right
-    return sum
-}
-```
-At first glance, it is easy to conclude that the result of this function is always `1`.
-However, if `left` and `right` point at the same memory cell, the result is `2`.
-Such information is required for certain analyses and performance optimizations (such as constant folding).
-Since references in this IR are read-only, the function must be expressed in a different way: explicitly return `left`, `right`, and the `sum`.
-This forces writing the function in a way which is immune to the pointer-aliasing problem.
-That is both a strength and a weakness of this IR.
-
-```go
-func initialize_and_add() (int, int, int) {
-    l := 0
-    r := 1
-    sum := l + r
-    return l, r, sum
-}
-```
-
-Since references are read-only, pointer-aliasing is much less of a problem for borrow-checking as well.
-A reference cannot be used to `move` or `drop` the underlying variable.
-That implies if a reference is valid when passed _into_ a function, it will _stay_ valid for the duration of that function.
-This also implies that knowledge of the points-to set is _not required_ for a reference which is passed into a function.
-It is already known that the reference is valid for the entire duration of the function.
-In the following example, the points-to set of `ref` can simply be treated as being empty:
-```go
-func positive_deref(int* ref) int {
-    x := *ref
-    result := max(1, x)
-    return result
-}
-```
-
-Alternatively, instead of being empty, the points-to set of `ref` could consist of a single 'anonymous variable' which is treated as always Available.
-
-> _**Open Questions**: Is it sound, to define the points-to set of a reference-type function parameter, as empty? Or must it be modeled as containing an abstract 'anonymous' variable which lies outside the scope of the function and is Available for the duration of the function? What if an aggregate type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
-
-In this IR, a reference points to a variable and not its memory address. 
-This means that a reference becomes invalid when the variable is moved.
-This means we cannot move a variable, and a reference to that same variable, into a function call.
-We can only move one or the other into the function.
-This ensures that inside the function, we do not need information about what the reference is pointing at.
-This is one of several important enablers for analyzing each function individually, without having to resort to program-wide analysis.
 
 ### Moving a Variable and its Reference
 <a id="simultaneous"></a>
@@ -719,6 +663,63 @@ Parameters which are `no_escape` cannot be part of the return value, and are not
 Such a type qualifier is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
 This is the main limitation of an approach which does not use lifetime annotations.
 For more details, see the section on [type qualifiers](#qualifiers).
+
+
+### Pointer Aliasing
+<a id="aliasing"></a>
+
+A common problem in static analysis is pointer aliasing: can pointer `p` and pointer `q` point at the same thing?
+In general, this is an undecidable problem; it is related to the halting problem.
+The following snippet of Go-code illustrates why pointer aliasing can be a problem:
+
+```go
+func initialize_and_add(left *int, right *int) int {
+    *left := 0
+    *right := 1
+    sum := *left + *right
+    return sum
+}
+```
+At first glance, it is easy to conclude that the result of this function is always `1`.
+However, if `left` and `right` point at the same memory cell, the result is `2`.
+Such information is required for certain analyses and performance optimizations (such as constant folding).
+Since references in this IR are read-only, the function must be expressed in a different way: explicitly return `left`, `right`, and the `sum`.
+This forces writing the function in a way which is immune to the pointer-aliasing problem.
+That is both a strength and a weakness of this IR.
+
+```go
+func initialize_and_add() (int, int, int) {
+    l := 0
+    r := 1
+    sum := l + r
+    return l, r, sum
+}
+```
+
+Since references are read-only, pointer-aliasing is much less of a problem for borrow-checking as well.
+A reference cannot be used to `move` or `drop` the underlying variable.
+That implies if a reference is valid when passed _into_ a function, it will _stay_ valid for the duration of that function.
+This also implies that knowledge of the points-to set is _not required_ for a reference which is passed into a function.
+It is already known that the reference is valid for the entire duration of the function.
+In the following example, the points-to set of `ref` can simply be treated as being empty:
+```go
+func positive_deref(int* ref) int {
+    x := *ref
+    result := max(1, x)
+    return result
+}
+```
+
+Alternatively, instead of being empty, the points-to set of `ref` could consist of a single 'anonymous variable' which is treated as always Available.
+
+> _**Open Questions**: Is it sound, to define the points-to set of a reference-type function parameter, as empty? Or must it be modeled as containing an abstract 'anonymous' variable which lies outside the scope of the function and is Available for the duration of the function? What if an aggregate type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
+
+In this IR, a reference points to a variable and not its memory address. 
+This means that a reference becomes invalid when the variable is moved.
+This means we cannot move a variable, and a reference to that same variable, into a function call.
+We can only move one or the other into the function.
+This ensures that inside the function, we do not need information about what the reference is pointing at.
+This is one of several important enablers for analyzing each function individually, without having to resort to program-wide analysis.
 
 ---
 **Copyright (c) 2026 Marco Nikander**
