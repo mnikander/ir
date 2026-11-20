@@ -10,6 +10,8 @@ Key design decisions and the resulting properties of the IR are discussed.
 The IR emphasizes simplicity of the concepts and the analysis, at the expense of some expressiveness.
 The pointer-graph is a directed acyclic graph, by construction.
 Certain programming constructs, such as doubly-linked lists, cannot be expressed directly.
+The semantics semantics of the IR allow a number of performance optimizations including: compiler-chosen memory allocation strategies and destructive updates.
+The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible, which enables better code optimization.
 The present formulation supports only integers, references, expressions, and control flow.
 Future work includes tuples, unions, arrays, function-pointers, and side-effects.
 
@@ -39,7 +41,9 @@ Only that one variable, the 'owner' is allowed to modify the state of that resou
 The owner has the cleanup obligation for the resource.
 Ownership can be transferred from one variable to another, or from one function to another.
 This is commonly called `move`.
-Single ownership stands in contrast to shared ownership, where several variables are allowed to modify the state of a resource.
+Single ownership stands in contrast to _shared_ ownership, where several variables are allowed to modify the state of a resource.
+This IR does not support shared ownership.
+That is a limitation, but also simplifies the semantics of the IR, and avoids the need for techniques such as reference counting at runtime.
 
 <!-- TODO: very briefly explain what I mean by memory safety -->
 
@@ -63,7 +67,7 @@ The language is structured as follows:
 - The _last_ instruction of every block is control-flow instruction (`goto`, `branch`, `return`).
 - A `define` has a value-producing operation on the right hand side.
 - An operation takes operands.
-- An operand is either a `constant` value, a `peek` (read) of an existing variable, or a `move` of an existing variable.
+- An operand is either: 1. a `constant` value, 2. a `peek` (read) of an existing variable, or 3. a `move` of an existing variable.
 - Operations include an identity function, function calls, referencing and dereferencing, as well as unary and binary operations.
 - The naming convention for functions, blocks, and variables is similar to [Multi-Level Intermediate Representation (MLIR)](https://en.wikipedia.org/wiki/MLIR_(software)) in the LLVM project.
 - Functions can take parameters.
@@ -166,7 +170,6 @@ Control flow, such as an if-else block, introduces another challenge: the state 
 That is beyond the scope of this document, but will be discussed in detail in the analysis concept paper.
 More information of control flow joins in SSA, specifically phi-nodes and block parameters can be found in the [primer on static single-assignment form](./intro_to_ssa_form.md).
 <!-- TODO: add a link, once the analysis concept is written. -->
-
 
 ## A Thinly Veiled Reference
 <!-- TODO:
@@ -466,6 +469,127 @@ Those arguments are part of the union.
 Any arguments which are `no_escape` (which could be the default) cannot be returned, and are not part of the union of points-to sets.
 Such an annotation is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
 This is the main limitation of an approach which does not use lifetime annotations.
+
+## Moving Somewhere Else
+
+To `move` a variable, effectively means that the value is transfered from one name to another.
+For example:
+
+```
+x = 42
+y = move x
+```
+After this code has run, `y` has the value `42` and `x` is Dropped, i.e. `x` cannot be accessed anymore.
+Something very similar happens when an argument is moved into a function call:
+```
+x = 42
+y = call foo (move x)
+```
+Suppose the function `foo` takes one parameter, called `arg`.
+Then during the execution of `foo` that `arg` is `42`.
+After the function call returns, `x` is no longer Available.
+Variables are immutable, and their values can be transferred from one variable to another using `move`.
+
+## Materializing a Variable
+
+It is up to the compiler how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions and in memory.
+Consider the following example:
+```
+x = 42
+y = move x
+z = call foo (move y)
+```
+Assume this code fragment, and the entire function it is part of, is valid IR code.
+Since the IR is in static single assignment form, there is only one place in the code where `x` is defined: right here.
+The variable `x` is used in exactly one place, to define `y`.
+Since `x` is moved in the process, it cannot be used anywhere later in the function.
+Thus, the following program has exactly the same meaning:
+```
+y = 42
+z = call foo (move y)
+```
+Since `y` is only used in one place, and is also moved, the same simplification can be applied again.
+The following program is semantically equivalent:
+```
+z = call foo 42
+```
+
+The variables `x` and `y` _exist_ in the original program.
+In the compiled binary, they may or may not have a location in memory.
+In this example, they could be safely erased and have no memory location at all.
+In general, there are six possibilities for how a variable can be materialized:
+
+1. erased, i.e. not materialized at all, as in the example
+2. inlined into the source code
+3. stored in a CPU register
+4. if it is a return-value: stored on the call stack, but directly in the caller's stack frame (this is the [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
+5. stored on the call stack as a local variable
+6. stored on the heap via an `alloc()`, in which case the compiler emits a `free()` where that variable is dropped
+
+If, when, and how a variable is materialized in the compiled binary, is up to the compiler.
+The compiler's task is to materialize the variables as required by _semantics_ of the program.
+The compiler should choose a valid option and, ideally, the least expensive one.
+Consider the following snippet:
+```
+x = 42
+r = reference x
+y = call foo (peek r)
+return y
+```
+In this case, a reference must be taken of variable `x`.
+That means that variable `x` must have a memory location whose address can be taken.
+An erased, inlined, or register value cannot have its address taken.
+Thus `x` must be materialized, so it's options #4, #5, or #6.
+Since `x` is not the return value, it cannot be #4, so it must be option #5 or #6.
+
+## Destructive Update
+
+Since variables are in static single assignment form, their value cannot be changed.
+It would be easy to conclude that this is bad for runtime performance, especially for large datastructures which are very expensive to copy or for loop counters.
+Each time a value is changed, a new variable is needed.
+This does _not_ mean that a new storage location is needed though.
+Consider:
+```
+// old_counter is some value from the previous iteration
+new_counter = old_counter + 1
+```
+In the above example, memory may need to be provided to materialize both `old_counter` and `new_counter`.
+The following example opens the door to a more efficient solution though:
+```
+new_counter = (move old_counter) + 1
+```
+Since the `old_counter` is moved, it is no longer needed after the `move`.
+This code says:
+- load the value of the `old_counter`
+- the variable called `old_counter` is not needed anymore
+- create a new variable called `new_counter`
+- store the old value plus one into the `new_counter`
+
+What this means, is that the storage location of `old_counter` can be safely recycled for the `new_counter`.
+The value can be updated _in place_.
+The emitted assembly could look like this:
+```
+r0 = add r0 1
+```
+The semantics of the IR is "variables are immutable", but under the hood, an in-place update is being done.
+It is possible exactly then when the original value is not needed anymore.
+A `move` says that the variable is not needed anymore, and cannot be used anymore.
+This technique is known as an in-place update or 'destructive update'.
+
+For an array, a function such as `update array index new_value` could return a modified "copy" of an array.
+For example:
+```
+new_array = update old_array 0 42`.
+```
+would copy the old_array, sets position 0 to be 42, and then bind that result to `new_array`.
+A destructive update can be done with:
+```
+new_array = update (move old_array) 0 42
+```
+This takes the value of the `old_array`, discards the variable, sets position 0 to be 42, and then binds that result to a new variable called `new_array`.
+
+Destructive updates are essential for the runtime performance of both loops and when working with large data-structures.
+The IR allows this safely and explicitly via `move`.
 
 ## Future Work
 The list of future work is enormous, on both the conceptual and implementation levels.
