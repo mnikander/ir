@@ -27,7 +27,6 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Pointer Aliasing](#aliasing)
     - [Moving a Variable and its Reference](#simultaneous)
     - [Returning from a Function](#return)
-    - [Lifetime Annotations and 'No Escape'](#lifetime)
 - [Future Work](#future)
 - [Conclusion](#conclusion)
 - [Further Reading](#resources)
@@ -35,6 +34,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Destructive Update](#update)
     - [Materializing a Variable](#materialization)
     - [Type Qualifiers for Fine-Grained Control](#qualifiers)
+    - [Lifetime Annotations and 'No Escape'](#lifetime)
 
 ## A Few Ideas
 <a id="ideas"></a>
@@ -458,73 +458,6 @@ The entire (empty) points-to set of such a reference is Available when `return` 
 This avoids what would otherwise be a host of special-cases in the analysis.
 It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of the memory location.
 
-### Lifetime Annotations and 'No Escape'
-<a id="lifetime"></a>
-
-A function can take multiple references as arguments.
-Those references could also be located in a tuple, which is passed to the function.
-Functions which take multiple references, and return one of those references are problematic with regard to lifetimes.
-The following example is valid in Go, but presents a problem for this IR:
-
-```go
-package main
-
-func reference_compare(left *int, right *int) *int {
-    var z *int
-    if (*left < *right) {
-        z = left
-    } else {
-        z = right
-    }
-    return z
-}
-
-func parent(a *int) *int {
-    bob := 2
-    b := &bob
-    y := reference_compare(a, b) // ok
-    return y // unsafe in the IR, result could be 'a' or 'b'
-    // the return will drop 'bob', so 'b' becomes dangling
-}
-
-func main() {
-    alice := 1
-    a := &alice
-    x := parent(a)
-    _ = *x
-}
-```
-In Go this is fine, because escape analysis will promote `bob` to be a heap-allocated variable.
-The IR won't promote a variable to the heap though.
-So how can static analysis detect that `return y` is unsafe?
-One possibility is to introduce lifetime annotations.
-This is exactly the reason why Rust has lifetime annotations.
-Another possibility is to estimate the lifetime conservatively.
-
-Without looking at the implementation of `reference_compare`, only the function signature, the following can be deduced:
-- it takes two references 
-- it returns a reference
-- static analysis of `reference_compare` will ensure that the return value is valid, provided the arguments are valid
-- the only way the result of `reference_compare` can be a valid reference, is if the returned reference depends on either `a` or `b`
-
-A conservative approximation is that the returned reference, i.e. `parent_result` depends on _both_ `a` AND `b`.
-This means that the points-to set of `y` is the _union_ of the points-to set of `a` and the points-to set of `b`.
-The return of `y` will check that all variables in the points-to set of `y` are Available, and this will fail because `bob` will be dropped during the `return y`.
-The static analysis can thus detect the unsafe return.
-
-The rule which makes this possible is:
-For a function which returns a reference, that returned reference has a points-to set which is the _union_ of the points-to sets all function arguments.
-This forces the programmer to keep all of the involved variables Available, or design the function in another way.
-
-For some classes of functions, the issue could be mitigated somewhat, by introducing a `can_escape` annotation, which says: "this reference is allowed to be part of the return value".
-That can be enforced by static analysis of the function.
-It allows specifying which arguments can be part of the return value.
-For more details, see the section on [type qualifiers](#qualifiers).
-Those arguments are part of the union.
-Any arguments which are `no_escape` cannot be returned, and are not part of the union of points-to sets.
-Such an annotation is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
-This is the main limitation of an approach which does not use lifetime annotations.
-
 ## Future Work
 <a id="future"></a>
 The list of future work is enormous, on both the conceptual and implementation levels.
@@ -720,6 +653,73 @@ When returning a tuple, every entry in that tuple gets the same lifetime require
 Function parameters which are `no_escape` cannot be part of that return value, but are also not included in the lifetime requirement of the return value.
 
 > **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
+
+### Lifetime Annotations and 'No Escape'
+<a id="lifetime"></a>
+
+A function can take multiple references as arguments.
+Those references could also be located in a tuple, which is passed to the function.
+Functions which take multiple references, and return one of those references are problematic with regard to lifetimes.
+The following example is valid in Go, but presents a problem for this IR:
+
+```go
+package main
+
+func reference_compare(left *int, right *int) *int {
+    var z *int
+    if (*left < *right) {
+        z = left
+    } else {
+        z = right
+    }
+    return z
+}
+
+func parent(a *int) *int {
+    bob := 2
+    b := &bob
+    y := reference_compare(a, b) // ok
+    return y // unsafe in the IR, result could be 'a' or 'b'
+    // the return will drop 'bob', so 'b' becomes dangling
+}
+
+func main() {
+    alice := 1
+    a := &alice
+    x := parent(a)
+    _ = *x
+}
+```
+In Go this is fine, because escape analysis will promote `bob` to be a heap-allocated variable.
+The IR won't promote a variable to the heap though.
+So how can static analysis detect that `return y` is unsafe?
+One possibility is to introduce lifetime annotations.
+This is exactly the reason why Rust has lifetime annotations.
+Another possibility is to estimate the lifetime conservatively.
+
+Without looking at the implementation of `reference_compare`, only the function signature, the following can be deduced:
+- it takes two references 
+- it returns a reference
+- static analysis of `reference_compare` will ensure that the return value is valid, provided the arguments are valid
+- the only way the result of `reference_compare` can be a valid reference, is if the returned reference depends on either `a` or `b`
+
+A conservative approximation is that the returned reference, i.e. `parent_result` depends on _both_ `a` AND `b`.
+This means that the points-to set of `y` is the _union_ of the points-to set of `a` and the points-to set of `b`.
+The return of `y` will check that all variables in the points-to set of `y` are Available, and this will fail because `bob` will be dropped during the `return y`.
+The static analysis can thus detect the unsafe return.
+
+The rule which makes this possible is:
+For a function which returns a reference, that returned reference has a points-to set which is the _union_ of the points-to sets all function arguments.
+This forces the programmer to keep all of the involved variables Available, or design the function in another way.
+
+For some classes of functions, the issue could be mitigated somewhat, by introducing a `can_escape` annotation, which says: "this reference is allowed to be part of the return value".
+That can be enforced by static analysis of the function.
+It allows specifying which arguments can be part of the return value.
+For more details, see the section on [type qualifiers](#qualifiers).
+Those arguments are part of the union.
+Any arguments which are `no_escape` cannot be returned, and are not part of the union of points-to sets.
+Such an annotation is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
+This is the main limitation of an approach which does not use lifetime annotations.
 
 ---
 **Copyright (c) 2026 Marco Nikander**
