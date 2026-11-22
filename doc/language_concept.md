@@ -374,37 +374,38 @@ Now consider this example in Go:
 func foo() () {
     x := 42
     r := &x
-    return r  // error: r points-to x, x is Dropped
+    return r
 }
 ```
-This returns a reference to the local variable `x`, which is Dropped during the `return` instruction.
-This creates a dangling pointer.
-Semantically, returning the result and dropping everything else happens simultaneously.
-The static analysis, described earlier, catches the dangling pointer since the points-to set of `r` contains `x` and `x` is becoming Dropped.
-How the actual implementation ensures the semantics of everything happening simultaneously, will be covered in the analysis concept paper.
+Depending on the language, code like this could create a dangling pointer.
+In Go, the compiler will promote `x` to be a heap-allocated variable, so it outlives the function call and the reference `r` stays valid.
+In this IR, the snippet causes an error because `r` points to `x`, and `x` is Dropped.
+The static analysis detects the dangling pointer, since the points-to set of `r` contains `x` and `x` is being Dropped.
+<!-- How the actual implementation ensures the semantics of everything happening simultaneously, will be covered in the analysis concept paper. -->
 <!-- TODO: add a link, once the analysis concept is written. -->
 
-Simultaneously returning a variable and a reference to that variable is an error.
-Moving the variable makes it Dropped, which invalidates the reference.
+The following snippet illustrates another kind of error.
 
 ```go
 func foo() () {
     x := 42
     r := &x
-    return x, r  // error: r points-to x, x is Dropped 
-                 //        ... because 'return' moves x
+    return x, r
 }
 ```
-This is analogous to calling a function and trying to move a variable and a reference to it.
-It's also an error.
+In this IR, simultaneously returning a variable _and_ a reference to that variable is an error.
+Moving the variable makes it Dropped, which invalidates the reference.
+This is very similar to calling a function and trying to move a variable and a reference to it.
+It is also an error.
 
-This implies that a function can only return a reference, if it refers to a variable which lies outside of the function.
+The only way to return a valid reference is if it refers to a variable which is stored outside of the function.
 Since the IR is free from side-effects, the only way such a reference can enter the function, is as an argument.
-As established above, a reference entering a function is valid for the duration of the function, and has an empty points-to set.
-The entire (empty) points-to set of such a reference is Available when `return` is evaluated, so the reference can escape the function.
+As established above, a reference entering a function is valid for the duration of the function and has an empty points-to set.
+The entire (empty) points-to set of such a reference is Available when `return` is evaluated.
+This means a reference to a something outside the function can safely escape the function.
 
-This avoids what would otherwise be a host of special-cases in the analysis.
-It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of the memory location.
+These semantics avoid what would otherwise be a host of special-cases in the analysis.
+It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of being tied to the memory location.
 
 ## Future Work
 <a id="future"></a>
