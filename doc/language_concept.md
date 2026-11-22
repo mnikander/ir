@@ -1,4 +1,4 @@
-# Single Assignment and Ownership
+# Language Concept: Single Ownership IR
 by **Marco Nikander**
 
 A concept for a memory-safe intermediate representation is presented.
@@ -336,6 +336,8 @@ This comes at the cost of a more conservative analysis (more false-positives), b
 
 ### Moving a Variable and its Reference
 <a id="simultaneous"></a>
+<!-- TODO: edit this section to be about the function call in general. 
+Start with a simple example of peeking and moving variables, to illustrate what that means. -->
 
 Consider this pseudo-code snippet:
 ```

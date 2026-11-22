@@ -1,4 +1,4 @@
-# Intermediate Representation
+# Single Ownership Intermediate Representation
 
 This is an intermediate representation (IR) designed for memory-safety in
 programming languages without a garbage collector. It is inspired by
