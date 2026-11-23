@@ -833,9 +833,10 @@ In the following example, an error is encountered in line 3, when `use x` is per
 |  4 | `return y`         |  | `drop y`            |
 
 This **translation to the define-use-drop DSL can be performed on references as well**.
-For a reference to be valid, it must be Available, and each variable in its points-to set must also be available.
-Given a reference `r` and the points-to set of `r`, the expression: 
-
+The availability analysis enforces that a variable is available whenever it is used.
+This means the invariant "this variable must be available here" can be expressed as "use this variable here".
+For a _reference_ to be valid, it must be Available, and each variable in its points-to set must also be Available.
+Thus, given a reference `r` and the points-to set of `r`, the expression: 
 - `dereference r`
 
 can be translated to:
