@@ -201,12 +201,19 @@ flowchart LR;
     D -->|peek, move, drop| E;
 ```
 
-The two groups of errors are thus:
+The two groups of errors are:
 
 1. (`peek` | `move` | `drop`) without a prior `define`
 2. (`move` | `drop`) followed by (`peek` | `move` | `drop`)
 
 These transitions must be reported as errors by the static analysis.
+
+It is interesting to note that this diagram is a state machine.
+Conceivably, this could be checked with regex tooling.
+The life-cycle of each individual variable is the regular language:
+```abnf
+lifecycle = *( "define" *"peek" ["move" / "drop"] )
+```
 
 This diagram also contains a subtle point about `define`.
 It's worth repeating that the code is in static single-assignment (SSA) form.
