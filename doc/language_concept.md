@@ -3,16 +3,14 @@ by **Marco Nikander**
 
 A concept for a memory-safe intermediate representation is presented.
 It combines **static single-assignment form** and the **single-ownership principle** into one IR.
-If a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
 This IR guarantees memory-safety without needing a garbage collector.
-It is intended for domains which have these requirements.
+If a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
 Key design decisions and the resulting properties of the IR are discussed.
 The IR emphasizes simplicity of the concepts and the analysis, at the expense of some expressiveness.
 The pointer-graph is a directed acyclic graph, by construction.
 Certain programming constructs, such as doubly-linked lists, cannot be expressed directly.
-The semantics semantics of the IR allow a number of performance optimizations including: compiler-chosen memory allocation strategies and destructive updates.
-The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible, which enables certain kinds of code optimization.
-Several type-qualifiers can be used to express linear/affine types, and exert fine-grained control over the semantics and performance of the generated code.
+The semantics semantics of the IR allow a number of performance optimizations and characteristics.
+These include: compiler-chosen memory allocation, pointer-aliasing guarantees, linear/affine types, and destructive updates.
 The present formulation supports only integers, references, expressions, and control flow.
 Future work includes tuples, unions, arrays, function-pointers, and side-effects.
 
@@ -27,8 +25,8 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Moving a Variable and its Reference](#simultaneous)
     - [Returning from a Function](#return)
 - [Static Analysis](#analysis)
-- [Future Work](#future)
 - [Conclusion](#conclusion)
+- [Future Work](#future)
 - [Further Reading](#resources)
 - [Appendix](#appendix)
     - [Destructive Update](#update)
@@ -436,20 +434,6 @@ The escape value must be consistent with the function signature, including [qual
 <!-- TODO: add a link, once the analysis concept is written. -->
 This will be covered in detail in an analysis concept.
 
-## Future Work
-<a id="future"></a>
-The list of future work is enormous, on both the conceptual and implementation levels.
-Essential features which are absent from this concept:
-
-- tuples
-- tagged unions
-- recursive datatypes
-- arrays with compile-time or runtime bounds checking
-- function pointers
-- side effects such as file IO
-- direct control over memory allocation and lifetimes
-- ... and many more
-
 ## Conclusion
 <a id="conclusion"></a>
 
@@ -462,6 +446,13 @@ This concept outlines an intermediate representation for memory safety, based on
 - references are required to be valid while they are Available (as opposed to live, as in Rust)
 - references are immutable like all other variables (which implies that the points-to graph is a DAG)
 
+The IR provides the compiler a number of useful semantic and performance properties.
+The compiler can select the memory allocation for each variable (register, stack, heap, etc).
+Several type-qualifiers can be used to express linear/affine types.
+Destructive (in-place) updates are supported despite immutable semantics.
+The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible.
+Type-qualifiers can also be used to exert fine-grained control over the semantics and performance of the generated code.
+
 There is a great deal of future work, and it is uncertain if the proposed concept is sound with regard to memory-safety.
 Formal investigation as well as prototyping with very heavy testing, is needed to explore the correctness and practicality of this approach.
 The proposed IR makes several tradeoffs in expressiveness.
@@ -469,6 +460,19 @@ Notably a doubly-linked list cannot be directly constructed using references.
 The IR features all control-flow mechanisms needed for structured programming.
 Once fundamental data-structures such as tuples and arrays are added, which must also be memory-safe, the IR becomes Turing-complete.
 If in-depth investigation demonstrates that the proposed model is sound, it could serve as the basis for a memory-safe programming language.
+
+## Future Work
+<a id="future"></a>
+Essential features which are absent from this concept:
+
+- tuples
+- tagged unions
+- recursive datatypes
+- arrays with compile-time or runtime bounds checking
+- function pointers
+- side effects such as file IO
+- direct control over memory allocation and lifetimes
+- ... and many more
 
 # Further Reading
 <a id="resources"></a>
