@@ -22,7 +22,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
 - [The Lifecycle of a Variable](#lifecycle)
 - [A Thinly Veiled Reference](#references)
 - [The Function Boundary](#functions)
-    - [Moving a Variable and its Reference](#simultaneous)
+    - [Calling a Function](#call)
     - [Returning from a Function](#return)
 - [Static Analysis](#analysis)
 - [Conclusion](#conclusion)
@@ -335,46 +335,75 @@ Several invariants must be checked, especially when references are passed or ret
 References passed into a function must stay valid as long as that function is executing.
 References returned from a function must stay valid as long as that reference is Available.
 
-Rust employs lifetime annotations to track dependencies between the lifetimes of references explicitly.
+<!-- Rust employs lifetime annotations to explicitly track the dependencies between the lifetimes of references.
 This IR may be able to avoid the need for those lifetime annotations.
-This comes at the cost of a more conservative analysis (more false-positives), but with the benefit of a simpler language.
+This comes at the cost of a more conservative analysis (more false-positives), but with the benefit of a simpler language. -->
 
-### Moving a Variable and its Reference
-<a id="simultaneous"></a>
-<!-- TODO: edit this section to be about the function call in general. 
-Start with a simple example of peeking and moving variables, to illustrate what that means. -->
+### Calling a Function
+<a id="call"></a>
 
-Consider this pseudo-code snippet:
+In this IR, there are three ways something can be passed into a function:
+1. `peek` at a variable
+2. `move` a variable
+3. `peek` or `move` a reference to a variable
+
+For example:
 ```
-x = 42
+x = 1
+y = 2
+z = foo x (move y)
+```
+In this function call, the variable `x` is copied into function `foo` and `y` is moved into `foo`.
+Both `x` and `y` must be Available for the function call to be allowed.
+
+Here is an example with a reference:
+```
+x = 1
+y = 2
+r = reference y
+z = foo x r
+```
+Here, both the variable `x` and the reference `r` are copied into the stack frame of the function `foo`.
+This next example is a bit more subtle:
+```
+x = 1
 r = reference x
-y = foo(x, r) // ok
+z = foo x r
 ```
-The `x` and `r` are _copied_ into `f`.
+It is very similar to the previous example.
+There is a point worth highlighting though.
+The `x` and `r` are _copied_ into `foo`.
 The copied reference points at _the original_ `x` in the caller.
-Both are Available and valid for the duration of `foo`.
+If the function needs a reference to one of its arguments, then it must create that reference itself.
+This reduces the need to reason about [pointer aliasing](#aliasing) in the static analysis.
 
-Suppose the original variable is _moved_ into the function `foo` instead:
+Variables which `move` into a function, transfer their ownership to the corresponding parameter just like any other `move`.
+In this IR, **all arguments to a function are passed _simultaneously_**.
+This leads to an interesting corner case.
+In the following snippet, a variable is moved into a function and a reference to that variable is _also_ passed into the function.
 ```
 x = 42
 r = reference x
-y = foo((move x), r) // error: invalid reference 'r'
+y = foo((move x), r)    // error: dangling reference 'r'
 ```
-This is an error because when arguments are passed to a function or a block, they are all passed _simultaneously_.
-The reference `r` points at `x`, but `x` is being moved, which invalidates `r`.
-There can be no reference to a variable which is Dropped.
-The actual implementation of the analysis must account for these _simultaneous_ semantics, but that is beyond the scope of this concept paper.
-Practically speaking: if a function _needs_ the original variable _and_ a reference to it, `move` the variable into the function and create a `reference` to the variable once it is inside the function.
+All arguments are treated as if they are passed simultaneously.
+The `x` is in the process of being dropped.
+That means `r` is in the process of becoming an dangling reference.
+If this were allowed, the function `foo` would receive a dangling reference.
+This is _not_ allowed in the IR.
+It is a compile-time error.
+The actual implementation of the analysis must account for these simultaneous semantics.
 
 ### Returning from a Function
 <a id="return"></a>
 
-Function returns are more complex, and there is a number of pitfalls to account in [escape analysis](https://en.wikipedia.org/wiki/Escape_analysis).
+Function returns must account for several potential pitfalls.
+<!-- This is done via [escape analysis](https://en.wikipedia.org/wiki/Escape_analysis). -->
 Semantically, the `return` instruction does several things _simultaneously_:
 - `move` the result to the return address in the caller
 - `drop` every variable which is still Available
 
-Now consider this example in Go:
+Consider this example, in Go:
 ```go
 func foo() () {
     x := 42
@@ -382,15 +411,14 @@ func foo() () {
     return r
 }
 ```
-Depending on the language, code like this could create a dangling pointer.
-In Go, the compiler will promote `x` to be a heap-allocated variable, so it outlives the function call and the reference `r` stays valid.
-In this IR, the snippet causes an error because `r` points to `x`, and `x` is Dropped.
-The static analysis detects the dangling pointer, since the points-to set of `r` contains `x` and `x` is being Dropped.
+Depending on the language, code like this may or may not create a dangling pointer.
+In Go, the compiler will promote `x` to be a heap-allocated variable, so it outlives the function call and the pointer `r` stays valid.
+In this IR, the snippet causes an error because `r` points to `x`, and `x` is Dropped on `return`.
+Since the points-to set of `r` contains `x` and `x` is being Dropped, the availability analysis detects this dangling reference.
 <!-- How the actual implementation ensures the semantics of everything happening simultaneously, will be covered in the analysis concept paper. -->
 <!-- TODO: add a link, once the analysis concept is written. -->
 
 The following snippet illustrates another kind of error.
-
 ```go
 func foo() () {
     x := 42
@@ -398,16 +426,17 @@ func foo() () {
     return x, r
 }
 ```
-In this IR, simultaneously returning a variable _and_ a reference to that variable is an error.
-Moving the variable makes it Dropped, which invalidates the reference.
-This is very similar to calling a function and trying to move a variable and a reference to it.
-It is also an error.
+In this IR, a function return has the same _simultaneous_ semantics as a [function call](#call).
+The `x` is in the process of being moved.
+Even though the data continues to live on, the _variable_ `x` no longer exists after the `move`.
+That means `r` is in the process of becoming an dangling reference.
+If this were allowed, the caller of `foo` would receive a dangling reference.
+This is _not_ allowed in the IR, and is a compile-time error.
 
-The only way to return a valid reference is if it refers to a variable which is stored outside of the function.
-Since the IR is free from side-effects, the only way such a reference can enter the function, is as an argument.
-As established above, a reference entering a function is valid for the duration of the function and has an empty points-to set.
-The entire (empty) points-to set of such a reference is Available when `return` is evaluated.
-This means a reference to a something outside the function can safely escape the function.
+The only way a function can return a valid reference to anything, is if it refers to something outside of the function.
+Since the IR is free from side-effects, the only way such a reference can enter the function, is as an argument to the function.
+At the function call site, it is ensured that a reference entering a function is valid for the entire duration of the function.
+This means it is also safe to return that reference.
 
 These semantics avoid what would otherwise be a host of special-cases in the analysis.
 It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of being tied to the memory location.
