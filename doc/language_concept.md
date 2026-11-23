@@ -35,6 +35,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Type Qualifiers for Fine-Grained Control](#qualifiers)
     - [Lifetime Annotations and 'No Escape'](#lifetime)
     - [Pointer Aliasing](#aliasing)
+    - [A Domain-Specific Language for Availability Analysis](#dsl)
 
 ## A Few Ideas
 <a id="ideas"></a>
@@ -318,9 +319,7 @@ This approach to borrow checking is possible due to the _combination_ of:
 - single ownership
 - single assignment, i.e. immutability, which results in a points-to graph which is a DAG
 
-These design decisions also open the door to an elegant way of performing the Availability analysis, using the points-to set and a small domain-specific language (DSL).
-This will be covered in detail in the analysis concept.
-<!-- TODO: add a link, once the analysis concept is written. -->
+These design decisions also open the door to an elegant way of performing the Availability analysis, using the points-to set and a small [domain-specific language (DSL)](#dsl).
 
 ## The Function Boundary
 <a id="functions"></a>
@@ -725,6 +724,79 @@ This means we cannot move a variable, and a reference to that same variable, int
 We can only move one or the other into the function.
 This ensures that inside the function, we do not need information about what the reference is pointing at.
 This is one of several important enablers for analyzing each function individually, without having to resort to program-wide analysis.
+
+### A Domain-Specific Language for Availability Analysis
+<a id="dsl"></a>
+
+The availability analysis for a function can be divided into three major parts:
+1. extract state transitions for each variable in each block
+2. analyze variable states over the blocks, with a control flow analysis
+3. analyze the lines of code inside each block with a line-by-line analysis
+
+A very simple domain-specific language (DSL) can be used to make steps 1 and 3 easier.
+This DSL models what happens to variables inside a block of IR code:
+
+```abnf
+block = *line
+line  = ("define" / "use" / "drop") variableId
+```
+
+Code inside an IR block can be translated into this DSL and then analyzed.
+Translation maps one line of IR code to [0, n] lines of DSL code.
+The following snippet of IR code:
+
+```
+x = 1
+y = 2
+z = x + y
+return z
+```
+
+can be translated line-by-line to:
+
+```
+define x
+define y
+use x, use y, define z
+drop z
+```
+
+Note that `z = x + y` in line 3 was translated three lines of DSL code.
+
+If the state of each variable is known at the beginning of a basic block of code, then this DSL can be used to analyze a block of code for errors.
+The analysis can track the state of each variable as a state machine (see the [life-cycle diagram](#lifecycle-diagram)).
+In the following example, an error is encountered in line 3, when `use x` is performed, since `x` is already Dropped.
+
+|Line| IR                 |  | Translation to DSL  |
+| -- | --                 |--| --                  |
+|  1 | `x = 42  `         |  | `define x`          |
+|  2 | `drop x  `         |  | `drop x`            |
+|  3 | `y = x   `         |  | `use x`, `define y` |
+|  4 | `return y`         |  | `drop y`            |
+
+This **translation to the define-use-drop DSL can be performed on references as well**.
+For a reference to be valid, it must be Available, and each variable in its points-to set must also be available.
+Given a reference `r` and the points-to set of `r`, the expression: 
+
+- `dereference r`
+
+can be translated to:
+- `use r`
+- for each variable `v` in the points-to set of `r`: `use v`
+
+The following code block can thus be translated to the DSL as follows:
+
+|Line| IR                    |  | Translation to DSL           |
+| -- | --                    |--|--                            |
+| 1  | `x = 42`              |  |`define x`                    |
+| 2  | `r = reference x`     |  |`use x`, `define r`           |
+| 3  | `y = move x`          |  |`use x`, `drop x`, `define y` |
+| 4  | `z = dereference r`   |  |`use r`, `use x`, `define z`  |
+| 5  | `return z`            |  |`drop z`                      |
+
+The points-to set of `r` is `x`.
+Line 4, `z = dereference r`, is translated to `use r` and `use x` followed by the `define z`.
+The `use x` causes an error since `x` is already Dropped.
 
 ---
 **Copyright (c) 2026 Marco Nikander**
