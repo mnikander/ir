@@ -548,7 +548,7 @@ The IR allows this safely and explicitly via `move`.
 <a id="materialization"></a>
 
 It is up to the compiler to decide how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions.
-It is also up to the compiler to decide which variables are actually created in memory and how.
+It is up to the compiler to decide which variables are actually created in memory and how.
 Consider the following example:
 ```
 x = 42
@@ -582,8 +582,12 @@ In general, there are six possibilities for how a variable can be materialized:
 5. stored in the current stack frame
 6. stored on the heap via an `alloc()`, in which case the compiler must emit a `free()` where that variable is dropped
 
-If, when, and how a variable is materialized in the compiled binary, is up to the compiler.
-This choice is restricted by certain requirements, however.
+There is no `alloc` function which can be called to obtain a raw pointer to heap storage.
+Under the hood, a variable which has been allocated on the heap, behaves like a mix of a C++ `std::unique_ptr` and a C++ style 'reference'.
+Semantically, a variable is a variable.
+It has a name and it is the unique owner of its data/resource, regardless of how the variable is materialized.
+The emitted assembly instructions depend on which materialization was chosen.
+This choice of materialization is restricted by certain requirements.
 If it is _not_ possible to find a valid memory allocation for a variable, the compiler must report an error.
 The set of possible requirements includes:
 
@@ -595,8 +599,7 @@ The set of possible requirements includes:
 | The variable type has the `no_alloc` qualifier          | "must **NOT** be on the heap" |
 | The variable is returned from the function              | ("must be on the stack" **AND** "must be in an earlier stack frame") **XOR** "must be on the heap" |
 
-This is a satisfyability problem with six variables, one for each of the six possible materializations.
-The compiler's task is to materialize the variables as required by semantics of the program.
+This is a satisfiability problem with six variables, one for each of the six possible materializations.
 The compiler must choose a valid option and, ideally, it should choose the least expensive one.
 One simple strategy is for the compiler to go through the list of options, from top to bottom, and select the first option which satisfied all constraints on that variable.
 After that, it should apply a modern register allocation algorithm to select which variables _actually_ land in CPU registers.
