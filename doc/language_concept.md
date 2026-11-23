@@ -69,7 +69,7 @@ Single ownership stands in contrast to _shared_ ownership, where several variabl
 This IR does not support shared ownership.
 That is a limitation, but also simplifies the semantics of the IR, and avoids the need for techniques such as reference counting at runtime.
 
-<!-- TODO: very briefly explain what I mean by memory safety -->
+<!-- TODO: briefly explain what I mean by memory safety -->
 
 _Static Single Assignment (SSA)_ and _Single Ownership (SO)_ can be combined in an intermediate representation which satisfies both properties.
 Typically, in SSA, there is a notion of a "def-use" chain.
@@ -224,7 +224,7 @@ Defining a variable inside a loop is allowed.
 Therefore `define` is allowed, regardless of whether the variable state is currently Undefined, Available, or Dropped.
 
 Control flow, such as an if-else block, introduces another challenge: the state of a variable may become ambiguous.
-That is beyond the scope of this document, but will be discussed in detail in the analysis concept paper.
+That is beyond the scope of this document, but will be discussed in detail in the analysis concept.
 More information of control flow joins in SSA, specifically phi-nodes and block parameters can be found in the [primer on static single-assignment form](./intro_to_ssa_form.md).
 <!-- TODO: add a link, once the analysis concept is written. -->
 
@@ -631,6 +631,8 @@ When returning a tuple, every entry in that tuple gets the same lifetime require
 Function parameters which are `no_escape` cannot be part of that return value, but are also not included in the lifetime requirement of the return value.
 
 > **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
+
+> **Open Questions**: Does it make sense to introduce a type lattice or type hierarchy for the qualifiers? This may enable a `must_alloc float` to be passed into a function expecting a `can_alloc float`, which would be helpful.
 
 ### Lifetime Annotations and 'No Escape'
 <a id="lifetime"></a>
