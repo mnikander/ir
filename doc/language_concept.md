@@ -26,6 +26,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
 - [The Function Boundary](#functions)
     - [Moving a Variable and its Reference](#simultaneous)
     - [Returning from a Function](#return)
+- [Static Analysis](#analysis)
 - [Future Work](#future)
 - [Conclusion](#conclusion)
 - [Further Reading](#resources)
@@ -412,6 +413,28 @@ This means a reference to a something outside the function can safely escape the
 
 These semantics avoid what would otherwise be a host of special-cases in the analysis.
 It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of being tied to the memory location.
+
+## Static Analysis
+<a id="analysis"></a>
+
+The static analysis for the IR broadly consists of five stages:
+
+1. Well-formedness
+2. Type-checking
+3. Pointer analysis
+4. Availability analysis
+5. Escape analysis
+
+In the well-formedness checks, the properties of static-single assignment form are checked.
+In type-checking the types of variables, their expressions, and function signatures are checked for an exact match.
+Pointer analysis computes the points-to set of each variable, using Anderson's algorithm for example.
+Availability analysis verifies that each variable has a valid [lifecycle](#lifecycle-diagram) along every control flow path.
+Availability analysis is with the help of a [DSL](#dsl) and a dataflow analysis.
+Escape analysis verifies that the return values of functions have valid lifetimes.
+The escape value must be consistent with the function signature, including [qualifiers](#qualifiers).
+
+<!-- TODO: add a link, once the analysis concept is written. -->
+This will be covered in detail in an analysis concept.
 
 ## Future Work
 <a id="future"></a>
