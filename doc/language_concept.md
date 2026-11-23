@@ -548,7 +548,7 @@ The IR allows this safely and explicitly via `move`.
 <a id="materialization"></a>
 
 It is up to the compiler to decide how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions.
-It is also up to the compiler to decide which variables are actually created in memory, and how.
+It is also up to the compiler to decide which variables are actually created in memory and how.
 Consider the following example:
 ```
 x = 42
@@ -577,15 +577,31 @@ In general, there are six possibilities for how a variable can be materialized:
 
 1. erased (not materialized at all), as in this example
 2. inlined into the source code
-3. stored in a CPU register
-4. if it is a return-value: stored in the stack frame of the caller (this is the [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
+3. stored temporarily in a CPU register
+4. if it is a return-value: stored in the stack frame of the caller (see [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
 5. stored in the current stack frame
-6. stored on the heap via an `alloc()`, in which case the compiler emits a `free()` where that variable is dropped
+6. stored on the heap via an `alloc()`, in which case the compiler must emit a `free()` where that variable is dropped
 
 If, when, and how a variable is materialized in the compiled binary, is up to the compiler.
-The compiler's task is to materialize the variables as required by _semantics_ of the program.
-The compiler should choose a valid option and, ideally, the least expensive one.
-Consider the following snippet:
+This choice is restricted by certain requirements, however.
+If it is _not_ possible to find a valid memory allocation for a variable, the compiler must report an error.
+The set of possible requirements includes:
+
+| Requirement | Implication for the Variable |
+| -- | -- |
+| A reference to the variable is created                  | "must be on the stack" **XOR** "must be on the heap" | 
+| The variable is part of a datastructure of dynamic size | "must be on the heap" |
+| The variable type has the `must_alloc` qualifier        | "must be on the heap" |
+| The variable type has the `no_alloc` qualifier          | "must **NOT** be on the heap" |
+| The variable is returned from the function              | ("must be on the stack" **AND** "must be in an earlier stack frame") **XOR** "must be on the heap" |
+
+This is a satisfyability problem with six variables, one for each of the six possible materializations.
+The compiler's task is to materialize the variables as required by semantics of the program.
+The compiler must choose a valid option and, ideally, it should choose the least expensive one.
+One simple strategy is for the compiler to go through the list of options, from top to bottom, and select the first option which satisfied all constraints on that variable.
+After that, it should apply a modern register allocation algorithm to select which variables _actually_ land in CPU registers.
+This should yield good runtime performance in most cases.
+The following snippet illustrates some of these requirements:
 ```
 x = 42
 r = reference x
@@ -595,8 +611,20 @@ return y
 In this case, a reference must be taken of variable `x`.
 That means that variable `x` must have a memory location whose address can be taken.
 An erased, inlined, or register value cannot have its address taken.
-Thus `x` must be materialized, so it's options #4, #5, or #6.
-Since `x` is not the return value, it cannot be #4, so it must be option #5 or #6.
+Thus `x` must be materialized, so the compiler must choose option #4, #5, or #6.
+Since `x` is not the return value, it cannot be #4, which narrows the choice down to option #5 or #6.
+The variable `y` is the return value.
+If the compiler has a return value register, it could place the value there (option #3).
+Otherwise, `y` could be stored in the stack frame of the caller (option #4).
+An unnecessary copy should be avoided (see [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization)), so it should _not_ be stored in the current stack frame.
+Finally, it could also be stored on the heap (option #6).
+
+There are cases when heap-allocation is necessary or beneficial for performance.
+If a datastructure has a dynamic size, then it _must_ be allocated on the heap.
+A datastructure which has a fixed size, but is very large, could be placed on the call stack.
+It may still be beneficial to place it on the heap, however.
+A heap allocation could improve the cache locality of other stack data, decrease average memory use of the application, or be necessary for certain hardware accelerators.
+[Type qualifiers](#qualifiers) give the programmer the option to force a heap allocation.
 
 ### Type Qualifiers for Fine-Grained Control
 <a id="qualifiers"></a>
@@ -617,17 +645,8 @@ A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_t
 An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
 
 The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control over heap allocations.
-In [Materializing a Variable](#materialization), the compiler is free to choose whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
-The compiler is essentially free to materialize the variable in the cheapest way it can.
-This choice is restricted by certain requirements, however.
-If it is not possible to find a valid memory allocation for a variable, due to conflicting requirements, a compiler error must be reported.
-The set of possible requirements is:
-| #  | Requirement | Implication |
-| -- | -- | -- |
-|  1 | A reference to the variable is created                  | variable must be on the stack or heap | 
-|  2 | The variable is part of a datastructure of dynamic size | variable must be on the heap |
-|  3 | The variable type has the `must_alloc` qualifier        | variable must be on the heap |
-|  4 | The variable type has the `no_alloc` qualifier          | variable is not allowed to be stored on the heap |
+The compiler is free to choose how to [materialize a variable](#materialization).
+It can chooses whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
 
 The `can_escape` and `no_escape` qualifiers on function parameters are similar to lifetime annotations in Rust.
 The difference with this IR is that the return-value has a single lifetime for the entire return value.
