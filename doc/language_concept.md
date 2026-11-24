@@ -441,6 +441,10 @@ This means it is also safe to return that reference.
 These semantics avoid what would otherwise be a host of special-cases in the analysis.
 It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of being tied to the memory location.
 
+A reference which is returned from a function, depends on the references passed into that function as arguments.
+In general the points-to set of the return value is the union of the points-to sets of the arguments.
+[Lifetime annotations](#lifetime) or a 'no-escape' [qualifier](#qualifiers) are techniques to refine this resulting points-to set.
+
 ## Static Analysis
 <a id="analysis"></a>
 
@@ -753,7 +757,6 @@ Parameters which are `no_escape` cannot be part of the return value, and are not
 Such a type qualifier is simpler than mandating full lifetime annotations on all arguments, but it is also less precise.
 This is the main limitation of an approach which does not use lifetime annotations.
 For more details, see the section on [type qualifiers](#qualifiers).
-
 
 ### Pointer Aliasing
 <a id="aliasing"></a>
