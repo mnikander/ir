@@ -1,9 +1,10 @@
 # Language Concept: Single Ownership IR
 by **Marco Nikander**
 
-A concept for a memory-safe intermediate representation is presented.
+A concept for an intermediate representation is presented.
 It combines **static single-assignment form** and the **single-ownership principle** into one IR.
-This IR guarantees memory-safety without needing a garbage collector.
+The goal of this IR is to guarantee memory-safety without needing a garbage collector.
+In its current form, the IR is unsound, with several known issues regarding memory-safety.
 If a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
 Key design decisions and the resulting properties of the IR are discussed.
 The IR emphasizes simplicity of the concepts and the analysis, at the expense of some expressiveness.
@@ -469,7 +470,7 @@ The return value must be consistent with the function signature, including [qual
 ## Conclusion
 <a id="conclusion"></a>
 
-This concept outlines an intermediate representation for memory safety, based on several ideas.
+This concept outlines an intermediate representation based on several ideas:
 
 - static single assignment form, i.e. immutable data
 - single ownership and resource acquisition is initialization (RAII)
@@ -485,18 +486,20 @@ Destructive (in-place) updates are supported despite immutable semantics.
 The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible.
 Type-qualifiers can also be used to exert fine-grained control over the semantics and performance of the generated code.
 
-There is a great deal of future work, and it is uncertain if the proposed concept is sound with regard to memory-safety.
-Formal investigation as well as prototyping with very heavy testing, is needed to explore the correctness and practicality of this approach.
+In its current formulation, the IR is not memory-safe.
+Refinements of the concept, together with property-based testing and formal methods are needed to create and confirm a sound formulation.
 The proposed IR makes several tradeoffs in expressiveness.
 Notably a doubly-linked list cannot be directly constructed using references.
 The IR features all control-flow mechanisms needed for structured programming.
 Once fundamental data-structures such as tuples and arrays are added, which must also be memory-safe, the IR becomes Turing-complete.
-If in-depth investigation demonstrates that the proposed model is sound, it could serve as the basis for a memory-safe programming language.
 
 ## Future Work
 <a id="future"></a>
 Essential features which are absent from this concept:
 
+- property-based testing
+- suite of counter-examples for known issues with soundness
+- soundness, especially relating to references in loops and references-to-refereces
 - tuples
 - tagged unions
 - recursive datatypes

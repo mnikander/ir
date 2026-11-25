@@ -1,13 +1,13 @@
 # Single Ownership Intermediate Representation
 
-This is an intermediate representation (IR) designed for memory-safety in
-programming languages without a garbage collector. It is inspired by
+This is an intermediate representation (IR) intended for memory-safety in
+programming languages without a garbage collector. The IR is inspired by
 WebAssembly, LLVM IR, MLIR, and Rust MIR. It combines static single-assignment
 form and the single ownership principle. This IR integrates references directly
 into static single-assignment (SSA) form. The
 [**language concept**](doc/language_concept.md) explains the ideas behind the IR
-and its approach to memory-safety. A [primer on SSA](doc/intro_to_ssa_form.md)
-form is also available.
+and its intended approach to memory-safety. A
+[primer on SSA](doc/intro_to_ssa_form.md) form is also available.
 
 The IR sits between high-level languages such as C or TypeScript on one end, and
 Assembly on the other end. It is based on 3-address code (3AC or TAC). This
@@ -26,6 +26,10 @@ fixtures and debugging.
 The MIR-to-LIR compilation pipeline is completely AI-generated, from
 human-defined interfaces and human-defined end-to-end tests. It uses a
 micro-pass architecture inspired by the Chez Scheme compiler.
+
+**Status**: Work is ongoing. In its current form, the IR is _not_ memory-safe.
+The implementation of the static analysis is incomplete. There are several known
+soundness issues in the language concept as well.
 
 ## More Information
 
