@@ -4,7 +4,7 @@ by **Marco Nikander**
 A concept for an intermediate representation is presented.
 It combines **static single-assignment form** and the **single-ownership principle** into one IR.
 The goal of this IR is to guarantee memory-safety without needing a garbage collector.
-In its current form, the IR is unsound, with several known issues regarding memory-safety.
+In its current form, the IR is unsound, with several known [issues](#issues) regarding memory-safety.
 The goal is that if a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
 
 Key design decisions and the resulting properties of the IR are discussed.
@@ -224,9 +224,12 @@ Defining a variable inside a loop is allowed.
 Therefore `define` is allowed, regardless of whether the variable state is currently Undefined, Available, or Dropped.
 
 Control flow, such as an if-else block, introduces another challenge: the state of a variable may become ambiguous.
-That is beyond the scope of this document, but will be discussed in detail in the analysis concept.
+Static analysis needs to account for this possible 'superposition' of states.
+This can be done by representing the state of each variable as a tuple `[Boolean, Boolean, Boolean]`.
+The three booleans encode whether or not a variable is Undefined, Available, and Dropped, respectively.
+Then it is possible to encode that a variable is in one of the three states, or in some superposition of multiple states.
+This is a 'power-set [lattice](https://en.wikipedia.org/wiki/Lattice_(order))'.
 More information of control flow joins in SSA, specifically phi-nodes and block parameters can be found in the [primer on static single-assignment form](./intro_to_ssa_form.md).
-<!-- TODO: add a link, once the analysis concept is written. -->
 
 ## A Thinly Veiled Reference
 <a id="references"></a>
@@ -468,6 +471,18 @@ The return value must be consistent with the function signature, including [qual
 <!-- TODO: add a link, once the analysis concept is written. -->
 <!-- This will be covered in detail in an analysis concept. -->
 
+## Known Issues
+<a id="issues"></a>
+
+| #  | Description | Possible Solution |
+| -- | --          | --                |
+|  1 | A `branch` instruction with a `move` of one of its arguments, cannot be translated into the DSL directly. Blocks can have multiple outgoing or incoming edges. A `move` in a branch instruction needs to occur _along_ the control flow edge, i.e. exactly when _that_ control flow edge is taken. The `move` needs to happen _after_ leaving the block, but _before_ entering the successor block. | Allow `move` in `goto` instructions, and just do it at the end of that block. Forbid `move` in the `branch` instruction. To `move` a variable when branching, edge blocks have to be created explicitly, so they don't have to be created implicitly for the analysis or during lowering. This models the actual semantics correctly.|
+|  2 | A re-`define` of a variable in a loop, from an Available to an Available state, skips the `drop` function. Resources aquired within the loop are not cleaned up properly. | Forbid the redefinition of a variable which may be Available. Allow only Undefined or Dropped variables to be re-defined in a loop, so that the drop-obligation is always fulfilled.|
+|  3 | A reference `%r` to a variable `%x` survives until `%r` is used. If `%x` is dropped or moved, and redefined in a loop, _before_ `%r` is checked, then the reference is resurrected and may point at the wrong variable or may be dangling. | Tricky. This may involve computing the set of all references whose points-to set includes a re-defined variable. That would be expensive. Alternatively, a `use` of the reference may need to be inserted in the loop body to check it for validity. (Where exactly would this `use` be inserted? At the end of the loop block?) Yet another alternative could be to require references to be dropped in certain cases. **The semantics of references in loops need to re-designed thoroughly.**|
+|  4 | Blocks which take arguments may end up with a variable which includes itself in its points-to set. A block `^B` which takes a reference `%r` as a parameter, could create a reference to that reference `%rr`, and branch to `^B` with `%rr` as an argument. When the static analysis computes the points-to set of `%r` it would include anything which might be passed into `^B`, as well as `%rr` and transitively `%r`. This violates the property that the points-to graph is always a directed acyclic graph (DAG). The type-checker would catch simple instances of this, but once algebraic types are included, with recursive types, this would not be a type-error and would pass the analysis.| This is a case of `%r` being re-defined. Forbidding a re-`define` of variables from a may be Available state would mean that `%r` has to be dropped inside `^B`. Note that if the loop ends with `goto target ^B (move %r)` or `branch ... target ^B (move %r)` then this soundness issue might _still_ be present. Here too, **the semantics of references in loops need to re-designed thoroughly.**|
+|  5 | The points-to set is only checked one level deep. There may be a reference `%rrx`, to a reference `%rx`, to a variable `%x`. After a `drop %x` a `use %rx` is detected as an error by the compiler. A `use %rrx` is not detected as an error, since `%rx` is still Available and the check only goes one level deep. If `rrx` is passed into a function it's points-to information is lost, and a dereferencing it twice causes an unsafe memory access. | When a reference is checked for validity, i.e. in a `use`, `drop`, or when passed into a function, the points-to set must be expanded recursively and _every_ variable at every depth in that points-to DAG must be checked for Availability.|
+|  6 | The escape analysis can miss the fact that a return value depends on a particular parameter. A function taking a `no_escape` parameter `%pp` could take a reference `%rrx`, to a reference `%rx`, to a variable `%x` as its argument. Since `%pp` is `no_escape` it is not included when the points-to set of the return value is computed. The variable `%rrx` does not participate in the union of all argument's points-to sets. If the function body contains a line `%p = derefence rrx` and `return p` the escape analysis misses the fact that the result actually does depend on `%rrx`. | When a function parameter has the `no_escape` qualifier, the entire type must be recursively 'poisoned' with the `no_escape` qualifier. This means that if the function takes a pointer or an aggregate as a `no_escape` parameter, every single constituent part of that aggregate must also be treated as `no_escape`.|
+
 ## Conclusion
 <a id="conclusion"></a>
 
@@ -683,6 +698,8 @@ In this IR, everything is read-only, but there are several other useful qualifie
 A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_type_systems) is just a type which has the `no_copy` and `must_drop` qualifiers.
 An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
 
+> **Open Questions**: what exactly are the semantics and enforcement of the `no_copy` qualifier? Intuitively, allowing only a `move` and forbidding a `peek` seems like the desired behavior for a `no_copy` variable. Should it be possible to `load` from or `borrow` a `no_copy` variable? How can the type-checker enforce the `no_copy` property?
+
 The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control over heap allocations.
 The compiler is free to choose how to [materialize a variable](#materialization).
 It can chooses whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
@@ -796,9 +813,7 @@ func initialize_and_add() (int, int, int) {
 Since references are read-only, pointer-aliasing is much less of a problem for borrow-checking as well.
 A reference cannot be used to `move` or `drop` the underlying variable.
 That implies if a reference is valid when passed _into_ a function, it will _stay_ valid for the duration of that function.
-This also implies that knowledge of the points-to set is _not required_ for a reference which is passed into a function.
-It is already known that the reference is valid for the entire duration of the function.
-In the following example, the points-to set of `ref` can simply be treated as being empty:
+Inside the following function, the points-to set of `ref` is Available:
 ```go
 func positive_deref(int* ref) int {
     x := *ref
@@ -806,10 +821,10 @@ func positive_deref(int* ref) int {
     return result
 }
 ```
+The points-to set of `ref` could be modelled as an 'anonymous variable', of the corresponding type, which is treated as always Available.
+Outside of the function, once the result has been returnd, the points-to set of the [return value](#return) is the union of the points-to sets of all of the function's arguments.
 
-Alternatively, instead of being empty, the points-to set of `ref` could consist of a single 'anonymous variable' which is treated as always Available.
-
-> _**Open Questions**: Is it sound, to define the points-to set of a reference-type function parameter, as empty? Or must it be modeled as containing an abstract 'anonymous' variable which lies outside the scope of the function and is Available for the duration of the function? What if an aggregate type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
+> _**Open Questions**: What if an aggregate type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
 
 In this IR, a reference points to a variable and not its memory address. 
 This means that a reference becomes invalid when the variable is moved.

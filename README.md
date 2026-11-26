@@ -5,9 +5,9 @@ programming languages without a garbage collector. The IR is inspired by
 WebAssembly, LLVM IR, MLIR, and Rust MIR. It combines static single-assignment
 form and the single ownership principle. This IR integrates references directly
 into static single-assignment (SSA) form. The
-[**language concept**](doc/language_concept.md) explains the ideas for the IR
-and its intended approach to memory-safety. A
-[primer on SSA](doc/intro_to_ssa_form.md) form is also available.
+[**language concept**](doc/language_concept.md) explains the ideas for the IR,
+its intended approach to memory-safety, and the currently known issues with the
+IR. A [primer on SSA](doc/intro_to_ssa_form.md) form is also available.
 
 The IR sits between high-level languages such as C or TypeScript on one end, and
 Assembly on the other end. It is based on 3-address code (3AC or TAC). This
@@ -29,7 +29,8 @@ micro-pass architecture inspired by the Chez Scheme compiler.
 
 **Status**: Work is ongoing. In its current form, the IR is _not_ memory-safe.
 The implementation of the static analysis is incomplete. There are several known
-soundness issues in the language concept as well.
+[soundness issues](doc/language_concept.md#known-issues) in the language
+concept.
 
 ## More Information
 
