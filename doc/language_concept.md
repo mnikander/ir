@@ -27,6 +27,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
     - [Calling a Function](#call)
     - [Returning from a Function](#return)
 - [Static Analysis](#analysis)
+- [Known Issues](#issues)
 - [Conclusion](#conclusion)
 - [Future Work](#future)
 - [Further Reading](#resources)
