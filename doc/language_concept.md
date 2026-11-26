@@ -515,7 +515,7 @@ Essential features which are absent from this concept:
 | Source | Details | Remarks |
 | :----- | :------ | :------ |
 | Lively linear Lisp: "look ma, no garbage!"    | Henry Baker, 1992 | Demonstrates Lisp with linear types, and a heap allocator which works a bit like a free-list. One of the inspirations behind this IR. |
-| Rust: ['Polonius' borrow-checker](https://rust-lang.github.io/polonius/what_is_polonius.html) | ? | An explanation of Rust's state-of-the-art 'Polonius' borrow-checker. In development for seven years before being shipped in August 2026. One of the inspirations behind this IR. |
+| Rust: ['Polonius' borrow-checker](https://rust-lang.github.io/polonius/what_is_polonius.html) | ? | An explanation of Rust's state-of-the-art 'Polonius' borrow-checker. In development for the past seven years. One of the inspirations behind this IR. |
 | [Single Ownership and Memory Safety without Borrow Checking, Reference Counting, or Garbage Collection](https://verdagon.dev/blog/single-ownership-without-borrow-checking-rc-gc) | Ovadia, 2023 | An interesting blogpost with several similar ideas, from the creator of the 'Valen' language. |
 | Static Program Analysis                       | Møller, 2012  | Good source for dataflow analysis, pointer analysis, and basics of static analysis. |
 | SSA is Functional Programming                 | Appel, 1998   | Excellent simple introduction to SSA form and its parallels to functional programming. |
