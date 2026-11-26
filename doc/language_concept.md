@@ -1,11 +1,12 @@
-# Language Concept: Single Ownership IR
+# Concept: Single Ownership IR
 by **Marco Nikander**
 
 A concept for an intermediate representation is presented.
 It combines **static single-assignment form** and the **single-ownership principle** into one IR.
 The goal of this IR is to guarantee memory-safety without needing a garbage collector.
 In its current form, the IR is unsound, with several known issues regarding memory-safety.
-If a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
+The goal is that if a given program can be compiled into this IR, then the validity of all references can be analyzed statically via [borrow-checking](https://en.wikipedia.org/wiki/Rust_compiler#Borrow_checker).
+
 Key design decisions and the resulting properties of the IR are discussed.
 The IR emphasizes simplicity of the concepts and the analysis, at the expense of some expressiveness.
 The pointer-graph is a directed acyclic graph, by construction.

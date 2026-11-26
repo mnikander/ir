@@ -5,7 +5,7 @@ programming languages without a garbage collector. The IR is inspired by
 WebAssembly, LLVM IR, MLIR, and Rust MIR. It combines static single-assignment
 form and the single ownership principle. This IR integrates references directly
 into static single-assignment (SSA) form. The
-[**language concept**](doc/language_concept.md) explains the ideas behind the IR
+[**language concept**](doc/language_concept.md) explains the ideas for the IR
 and its intended approach to memory-safety. A
 [primer on SSA](doc/intro_to_ssa_form.md) form is also available.
 
@@ -33,12 +33,12 @@ soundness issues in the language concept as well.
 
 ## More Information
 
-| File / Directory                                     | Description                          |
-| ---------------------------------------------------- | ------------------------------------ |
-| [instructions.md](./doc/instructions.md)             | Table of instructions and operations |
-| [decisions.md](./doc/decisions.md)                   | Log of design decisions              |
-| [intro_to_ssa_form.md](./doc/intro_to_ssa_form.md)   | Introduction to SSA form             |
-| [**language_concept.md**](./doc/language_concept.md) | Whitepaper for the language          |
+| File / Directory                                     | Description                             |
+| ---------------------------------------------------- | --------------------------------------- |
+| [instructions.md](./doc/instructions.md)             | Table of instructions and operations    |
+| [decisions.md](./doc/decisions.md)                   | Log of design decisions                 |
+| [intro_to_ssa_form.md](./doc/intro_to_ssa_form.md)   | Introduction to SSA form                |
+| [**language_concept.md**](./doc/language_concept.md) | Preliminary whitepaper for the language |
 
 ## Getting Started
 
