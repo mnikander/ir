@@ -286,7 +286,7 @@ This means the reference `r` is no longer valid, because it refers to the variab
 In general, the set of variables which a reference might point to, is known as the "**points-to set**".
 Inside a function, the points-to set of a reference can be computed using well-known algorithms such as [Steensgaard's algorithm](https://en.wikipedia.org/wiki/Steensgaard's_algorithm) or Andersen's algorithm.
 A reference is **valid** when every variable in its points-to set is Available.
-The task of static analysis is to ensure that **every Available reference is valid**.
+The task of static analysis is to ensure that **every definitely Available reference is valid**.
 (This is more conservative, but simpler, than Rust's guarantee that every [_live_](https://en.wikipedia.org/wiki/Live-variable_analysis) reference is valid).
 
 References are themselves just variables.
@@ -421,7 +421,7 @@ Function returns must account for several potential pitfalls.
 <!-- This is done via [escape analysis](https://en.wikipedia.org/wiki/Escape_analysis). -->
 Semantically, the `return` instruction does several things _simultaneously_:
 - `move` the result to the return address in the caller
-- `drop` every other Available variable
+- `drop` every other definitely Available variable
 
 Consider this example, in Go:
 ```go
@@ -646,7 +646,7 @@ In general, there are six possibilities for how a variable can be materialized:
 3. stored temporarily in a CPU register
 4. if it is a return-value: stored in the stack frame of the caller (see [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
 5. stored in the current stack frame
-6. stored on the heap via an `alloc()`, in which case the compiler must emit a `free()` where that variable is dropped
+6. stored on the heap via an `alloc()`, in which case the variable compiler must emit a `free()` where that variable is dropped
 
 There is no `alloc` function which can be called to obtain a raw pointer to heap storage.
 Under the hood, a variable which has been allocated on the heap, behaves like a mix of a C++ `std::unique_ptr` and a C++ style 'reference'.
@@ -712,11 +712,12 @@ In this IR, everything is read-only, but there are several other useful qualifie
 
 A variable of a `no_X` type can never be converted to a `can_X` or `must_X` type.
 
-Except for the return value, any variable with a `must_drop` qualifier must NOT be Available when reaching a function `return`.
+Except for the return value, any variable with a `must_drop` qualifier must not possibly be Available when reaching a function `return`.
 A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_type_systems) is just a type which has the `no_copy` and `must_drop` qualifiers.
 An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
+A variable of a `no_copy` type can only be passed via `move`, it cannot be passed via `peek`.
 
-> **Open Questions**: what exactly are the semantics and enforcement of the `no_copy` qualifier? Intuitively, allowing only a `move` and forbidding a `peek` seems like the desired behavior for a `no_copy` variable. Should it be possible to `load` from or `borrow` a `no_copy` variable? How can the type-checker enforce the `no_copy` property?
+> **Open Questions**: what exactly are the semantics and enforcement of the `no_copy` qualifier? Should it be possible to `load` from or `borrow` a `no_copy` variable? How can the type-checker enforce the `no_copy` property?
 
 The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control over heap allocations.
 The compiler is free to choose how to [materialize a variable](#materialization).
@@ -770,7 +771,7 @@ func main() {
 }
 ```
 In Go this is fine, because escape analysis will promote `bob` to be a heap-allocated variable.
-The IR won't promote a variable to the heap though.
+The IR won't promote a it to the heap though.
 So how can static analysis detect that `return y` is unsafe?
 One possibility is to introduce lifetime annotations.
 This is the reason why Rust has lifetime annotations.
