@@ -64,4 +64,5 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-11-14 | #f40 | analysis| do availability analysis only for reachable blocks  | Clear semantics. Input BlockState can be computed for those blocks. For unreachable blocks, an 'Unknown' BlockState is better than guessing what the programmer intended.|
 | 2026-11-27 | #8fb | MIR     | `borrow` is not a `peek` of the variable            | A `no_copy` variable can still be borrowed. The act of borrowing a variable, i.e. taking its address, does not involve copying the variable.|
 | 2026-11-27 | #b4e | MIR     | `peek` is about copying                             | Clear semantics. Allows the type-checker to reject invalid uses of `no_copy` variables. The Availability analysis must ensure that the argument to `borrow` is Available.|
+| 2026-11-27 | #fe9 | MIR     | analyze transitive points-to set for Availability   | Soundness. This is unsafe: `%x = 42; %r = borrow x; %rr = borrow r; drop %x; y = call F %rr`. The transitive points-to set of `%rr` must be Available when `F` is called.|
 |            |        |         |                                                     | |
