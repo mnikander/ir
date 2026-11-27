@@ -13,7 +13,7 @@ The pointer-graph is a directed acyclic graph, by construction.
 Certain programming constructs, such as doubly-linked lists, cannot be expressed directly.
 The semantics semantics of the IR allow a number of performance optimizations and characteristics.
 These include: compiler-chosen memory allocation, pointer-aliasing guarantees, linear/affine types, and destructive updates.
-The present formulation supports only integers, references, expressions, and control flow.
+The present formulation supports only integers of fixed width, references, expressions, and control flow.
 Future work includes tuples, unions, arrays, function-pointers, and side-effects.
 
 ## Table of Contents
@@ -197,7 +197,8 @@ flowchart LR;
     Z --> U;
     U -->|define| A;
     U -->|peek, move, drop| E;
-    A -->|define, peek| A;
+    A -->|peek| A;
+    A -->|define| E;
     A -->|move, drop| D;
     D -->|define| A;
     D -->|peek, move, drop| E;
@@ -221,8 +222,8 @@ This diagram also contains a subtle point about `define`.
 It's worth repeating that the code is in static single-assignment (SSA) form.
 **There can only be one `define` instruction for each variable, in the entire program.**
 Inside a function call, the only way that a variable can encounter a `define` more than once is if there is iteration, for example a for-loop.
-Defining a variable inside a loop is allowed.
-Therefore `define` is allowed, regardless of whether the variable state is currently Undefined, Available, or Dropped.
+Re-defining a variable which _might_ still be Available, is an error.
+This ensures a variable's lifetime ends before a possible re-definition.
 
 Control flow, such as an if-else block, introduces another challenge: the state of a variable may become ambiguous.
 Static analysis needs to account for this possible 'superposition' of states.
@@ -305,7 +306,7 @@ The front legs can be seen as the beginning, i.e. the `define`, of a variable/re
 The hind legs symbolize the end, i.e. the `drop`, of that variable/reference, at a later point in the source code.
 To ensure the whole tower of references doesn't fall over (no dangling references; no dangling feet), a reference must `drop` before (or at the same time) as the layer below it.
 When a variable is passed into a function as an argument, the points-to set must also be checked.
-Conservatively, every variable in the (transitive) points-to set of a reference `ref` must be Available when:
+Conservatively, every variable in the transitive points-to set of a reference `ref` must be Available when:
 
 1. `ref` is defined
 2. `ref` is peeked
@@ -453,7 +454,7 @@ These semantics avoid what would otherwise be a host of special-cases in the ana
 It is a product of single ownership and the validity of references being strictly tied to an Available variable, instead of being tied to the memory location.
 
 A reference which is returned from a function, depends on the references passed into that function as arguments.
-In general the points-to set of the return value is the union of the points-to sets of the arguments.
+In general, the points-to set of the return value is the union of the points-to sets of the arguments.
 [Lifetime annotations](#lifetime) or a 'no-escape' [qualifier](#qualifiers) are techniques to refine this resulting points-to set.
 
 ## Static Analysis
@@ -487,7 +488,7 @@ The return value must be consistent with the function signature, including [qual
 |  3 | A reference `%r` to a variable `%x` survives until `%r` is used. If `%x` is dropped or moved, and redefined in a loop, _before_ `%r` is checked, then the reference is resurrected and may point at the wrong variable or may be dangling. | Tricky. This may involve computing the set of all references whose points-to set includes a re-defined variable. That would be expensive. Alternatively, a `use` of the reference may need to be inserted in the loop body to check it for validity. (Where exactly would this `use` be inserted? At the end of the loop block?) Yet another alternative could be to require references to be dropped in certain cases. **The semantics of references in loops need to re-designed thoroughly.**|
 |  4 | Blocks which take arguments may end up with a variable which includes itself in its points-to set. A block `^B` which takes a reference `%r` as a parameter, could create a reference to that reference `%rr`, and branch to `^B` with `%rr` as an argument. When the static analysis computes the points-to set of `%r` it would include anything which might be passed into `^B`, as well as `%rr` and transitively `%r`. This violates the property that the points-to graph is always a directed acyclic graph (DAG). The type-checker would catch simple instances of this, but once algebraic types are included, with recursive types, this would not be a type-error and would pass the analysis.| This is a case of `%r` being re-defined. Forbidding a re-`define` of variables from a may be Available state would mean that `%r` has to be dropped inside `^B`. Note that if the loop ends with `goto target ^B (move %r)` or `branch ... target ^B (move %r)` then this soundness issue might _still_ be present. Here too, **the semantics of references in loops need to re-designed thoroughly.**|
 |  5 | The points-to set is only checked one level deep. There may be a reference `%rrx`, to a reference `%rx`, to a variable `%x`. After a `drop %x` a `use %rx` is detected as an error by the compiler. A `use %rrx` is not detected as an error, since `%rx` is still Available and the check only goes one level deep. If `rrx` is passed into a function it's points-to information is lost, and a dereferencing it twice causes an unsafe memory access. | When a reference is checked for validity, i.e. in a `use`, `drop`, or when passed into a function, the points-to set must be expanded recursively and _every_ variable at every depth in that points-to DAG must be checked for Availability.|
-|  6 | The escape analysis can miss the fact that a return value depends on a particular parameter. A function taking a `no_escape` parameter `%pp` could take a reference `%rrx`, to a reference `%rx`, to a variable `%x` as its argument. Since `%pp` is `no_escape` it is not included when the points-to set of the return value is computed. The variable `%rrx` does not participate in the union of all argument's points-to sets. If the function body contains a line `%p = derefence rrx` and `return p` the escape analysis misses the fact that the result actually does depend on `%rrx`. | When a function parameter has the `no_escape` qualifier, the entire type must be recursively 'poisoned' with the `no_escape` qualifier. This means that if the function takes a pointer or an aggregate as a `no_escape` parameter, every single constituent part of that aggregate must also be treated as `no_escape`.|
+|  6 | The escape analysis can miss the fact that a return value depends on a particular parameter. A function taking a `no_escape` parameter `%pp` could take a reference `%rrx`, to a reference `%rx`, to a variable `%x` as its argument. Since `%pp` is `no_escape` it is not included when the points-to set of the return value is computed. The variable `%rrx` does not participate in the union of all argument's points-to sets. If the function body contains a line `%p = dereference rrx` and `return p` the escape analysis misses the fact that the result actually does depend on `%rrx`. | When a function parameter has the `no_escape` qualifier, the entire type must be recursively 'poisoned' with the `no_escape` qualifier. This means that if the function takes a pointer or an aggregate as a `no_escape` parameter, every single constituent part of that aggregate must also be treated as `no_escape`.|
 
 ## Conclusion
 <a id="conclusion"></a>
@@ -713,7 +714,7 @@ It can chooses whether a variable is erased, inlined, becomes a register, a stac
 The `can_escape` and `no_escape` qualifiers on function parameters are similar to lifetime annotations in Rust.
 The difference with this IR is that the return-value has a single lifetime for the entire return value.
 When returning a tuple, every entry in that tuple gets the same lifetime requirement.
-Function parameters which are `no_escape` cannot be part of that return value, but are also not included in the lifetime requirement of the return value.
+Function parameters which are `no_escape`, or any constituent parts thereof, cannot be part of that return value but are also not included in the lifetime requirement of the return value.
 
 > **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
 
@@ -897,7 +898,7 @@ Thus, given a reference `r` and the points-to set of `r`, the expression:
 
 can be translated to:
 - `use r`
-- for each variable `v` in the points-to set of `r`: `use v`
+- for each variable `v` in the transitive points-to set of `r`: `use v`
 
 The following code block can thus be translated to the DSL as follows:
 
