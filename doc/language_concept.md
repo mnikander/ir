@@ -708,6 +708,8 @@ In this IR, everything is read-only, but there are several other useful qualifie
 | Allocation  | `{must_alloc, can_alloc, no_alloc}` | Is the compiler allowed to, or perhaps even forced to, allocate this variable on the heap? |
 | Scope       | `{can_escape, no_escape}`           | Is the return value of the function allowed to contain this variable, or something which depends on this variable? Useful for references which are passed into a function as arguments. |
 
+A variable with a `no_X` type can never be converted to a `can_X` or `must_X` type.
+
 Except for the return value, any variable with a `must_drop` qualifier must NOT be Available when reaching a function `return`.
 A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_type_systems) is just a type which has the `no_copy` and `must_drop` qualifiers.
 An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
@@ -718,12 +720,12 @@ The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control o
 The compiler is free to choose how to [materialize a variable](#materialization).
 It can chooses whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
 
-The `can_escape` and `no_escape` qualifiers on function parameters are similar to lifetime annotations in Rust.
+The `can_escape` and `no_escape` type-qualifiers on function parameters are similar to lifetime annotations in Rust.
 The difference is that there is only one lifetime, and a parameter can either be part of it, or not.
 When returning an aggregate type, such as a tuple, every part of that aggregate has the same lifetime requirement.
 Function parameters which are `no_escape` cannot be part of that return value, but are also not included in the lifetime requirement of the return value.
 If the `no_escape` qualifier is applied to a reference or an aggregate, the qualifier 'poisons' all of its constituent types.
-This means that whatever a `no_escape` pointer points at, or whatever a `no_ecape` aggregate contains, is also `no_escape`.
+This means a `no_escape<reference<T>>` is the same thing as a `no_escape<reference<no_escape<T>>>`.
 
 > **Open Questions**: is the possibility to mark a parameter as `no_escape` a sufficient level of control over the lifetime contract of a function? Is it better in practice, to use Rust-style lifetime annotations? Perhaps a better trade-off is if the IR supports lifetime annotations, and the surface language sets all reference-type function parameters to be excluded from the return value, unless they have an lifetime annotation, which allows them to escape the function.
 
