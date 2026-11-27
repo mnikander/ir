@@ -414,3 +414,88 @@ describe("MIR: use-after-free", () => {
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
   });
 });
+
+describe("MIR: pointers and functions", () => {
+  // KNOWN ISSUE / TODO:
+  // Nested references must be checked for validity at all levels of nesting,
+  // not just one level, to avoid passing dangling references.
+  it.skip("must report invalid nested references passed to a function", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int (Borrowed Int) (Borrowed (Borrowed Int)) Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (let %1 (borrow (peek %0)))
+        (let %2 (borrow (peek %1)))
+        (drop %0)
+        (let %3 (call @1 (arguments (peek %2))))
+        (return %3))))
+  (function
+    (parameters (Borrowed (Borrowed Int)))
+    (locals (Borrowed Int) Int)
+    (result Int)
+    (block
+      (bindings %0)
+      (instructions
+        (let %1 (load (peek %0)))
+        (let %2 (load (peek %1)))
+        (return %2)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        [
+          "locals",
+          ["Int"],
+          ["Borrowed", ["Int"]],
+          ["Borrowed", ["Borrowed", ["Int"]]],
+          ["Int"],
+        ],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%1", ["borrow", ["peek", "%0"]]],
+            ["let", "%2", ["borrow", ["peek", "%1"]]],
+            ["drop", "%0"],
+            ["let", "%3", ["call", "@1", ["arguments", ["peek", "%2"]]]],
+            ["return", "%3"],
+          ],
+        ],
+      ],
+      [
+        "function",
+        ["parameters", ["Borrowed", ["Borrowed", ["Int"]]]],
+        ["locals", ["Borrowed", ["Int"]], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings", "%0"],
+          [
+            "instructions",
+            ["let", "%1", ["load", ["peek", "%0"]]],
+            ["let", "%2", ["load", ["peek", "%1"]]],
+            ["return", "%2"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis_0: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis_0)).toBe(false);
+    const analysis_1: Result<undefined> = analyze(input[2]);
+    expect(is_ok(analysis_1)).toBe(true);
+    expect(evaluate(lower(input))).toBe(11);
+  });
+});
