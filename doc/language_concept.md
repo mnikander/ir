@@ -22,6 +22,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
 - [A Language and a Machine](#language)
 - [Moving Somewhere Else](#move)
 - [The Lifecycle of a Variable](#lifecycle)
+- [Joining Several Paths](#joins)
 - [A Thinly Veiled Reference](#references)
 - [The Function Boundary](#functions)
     - [Calling a Function](#call)
@@ -226,6 +227,7 @@ Re-defining a variable which _might_ still be Available, is an error.
 This ensures a variable's lifetime ends before a possible re-definition.
 
 ## Joining Several Paths
+<a id="joins"></a>
 
 Control flow joins, such as code after an if-else block, introduces another challenge: the state of a variable may become ambiguous.
 Static analysis needs to account for this possible 'superposition' of states.
