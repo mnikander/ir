@@ -414,7 +414,7 @@ Function returns must account for several potential pitfalls.
 <!-- This is done via [escape analysis](https://en.wikipedia.org/wiki/Escape_analysis). -->
 Semantically, the `return` instruction does several things _simultaneously_:
 - `move` the result to the return address in the caller
-- `drop` every variable which is still Available
+- `drop` every other Available variable
 
 Consider this example, in Go:
 ```go
@@ -703,6 +703,7 @@ In this IR, everything is read-only, but there are several other useful qualifie
 | Allocation  | `{must_alloc, can_alloc, no_alloc}` | Is the compiler allowed to, or perhaps even forced to, allocate this variable on the heap? |
 | Scope       | `{can_escape, no_escape}`           | Is the return value of the function allowed to contain this variable, or something which depends on this variable? Useful for references which are passed into a function as arguments. |
 
+Except for the return value, any variable with a `must_drop` qualifier must NOT be Available when reaching a function `return`.
 A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_type_systems) is just a type which has the `no_copy` and `must_drop` qualifiers.
 An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
 
