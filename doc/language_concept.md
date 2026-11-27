@@ -292,7 +292,7 @@ Dynamic arrays or constructions such as Java's array-list must be used instead.
 
 The validity of each reference depends on its points-to set.
 Since the points-to graph is a directed acyclic graph, a topological order exists.
-If, for example, there are references to structs containing references, then each layer relies on its respective points-to set, to ensure its validity.
+Each reference relies on everything which is reachable from its points-to set, to ensure its validity.
 This principle can be illustrated by a stepped pyramid or, perhaps more creatively, by a German fairytale known as the "town musicians of Bremen".
 
 ![Town Musicians of Bremen](./bremen_town_musicians.svg)
@@ -302,16 +302,19 @@ _The town musicians of Bremen, from a fairytale. When the animals are performing
 The front legs can be seen as the beginning, i.e. the `define`, of a variable/reference.
 The hind legs symbolize the end, i.e. the `drop`, of that variable/reference, at a later point in the source code.
 To ensure the whole tower of references doesn't fall over (no dangling references; no dangling feet), a reference must `drop` before (or at the same time) as the layer below it.
-This can be ensured by **treating the `drop` of a reference, as a `peek` of every member of its points-to set**.
-Thus, every reference stands on its points-to set, and the set's Availability is checked both on the creation and destruction of the reference.
-Informally, this technique could be referred to as the "piggyback trick".
 When a variable is passed into a function as an argument, the points-to set must also be checked.
-Conservatively, every variable in the points-to set of a reference `ref` must be Available when:
+Conservatively, every variable in the (transitive) points-to set of a reference `ref` must be Available when:
 
 1. `ref` is defined
 2. `ref` is peeked
 3. `ref` is moved
 4. `ref` is dropped
+
+Seen from another perspective, a reference `ref` which (transitively) points at a variable `x` becomes invalid when:
+
+1. `x` is re-defined
+2. `x` is moved
+3. `x` is dropped
 
 In the [lifecycle](#lifecycle-diagram) of variables, a `move` of an Available variable changes its state to Dropped.
 Returning to the example from above:
