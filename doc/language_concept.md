@@ -225,12 +225,17 @@ Inside a function call, the only way that a variable can encounter a `define` mo
 Re-defining a variable which _might_ still be Available, is an error.
 This ensures a variable's lifetime ends before a possible re-definition.
 
-Control flow, such as an if-else block, introduces another challenge: the state of a variable may become ambiguous.
+## Joining Several Paths
+
+Control flow joins, such as code after an if-else block, introduces another challenge: the state of a variable may become ambiguous.
 Static analysis needs to account for this possible 'superposition' of states.
 This can be done by representing the state of each variable as a tuple `[Boolean, Boolean, Boolean]`.
 The three booleans encode whether or not a variable is Undefined, Available, and Dropped, respectively.
 Then it is possible to encode that a variable is in one of the three states, or in some superposition of multiple states.
 This is a 'power-set [lattice](https://en.wikipedia.org/wiki/Lattice_(order))'.
+
+Looking at the [lifecycle diagram](#lifecycle-diagram), it can be seen that a superposition of Undefined and Dropped allows a `define`.
+For all other superpositions: a `define`, `peek`, `move`, or `drop` is an error.
 More information of control flow joins in SSA, specifically phi-nodes and block parameters can be found in the [primer on static single-assignment form](./intro_to_ssa_form.md).
 
 ## A Thinly Veiled Reference
