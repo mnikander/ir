@@ -290,6 +290,8 @@ It greatly simplifies 'pointer' analysis.
 It also means there is no way to express a doubly-linked list using references.
 Dynamic arrays or constructions such as Java's array-list must be used instead.
 
+> **Known issue**: currently, this DAG property can be violated by references-to-references passed into loops via block arguments.
+
 The validity of each reference depends on its points-to set.
 Since the points-to graph is a directed acyclic graph, a topological order exists.
 Each reference relies on everything which is reachable from its points-to set, to ensure its validity.
