@@ -11,23 +11,17 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2025-12-14 | #672 | MIR     | don't use LLVM IR directly                          | More flexibility to keep things simple, but also to add those things which I need, such as scope/lifetime annotations.|
 | 2025-12-14 | #dbc | AST     | input javascript arrays/objects directly            | Less implementation and maintenance work. Easier to move quickly. No need to implement / maintain a parser with every IR change. Smaller test surface.|
 | 2025-12-14 | #f0b | AST     | input tuples instead of objects                     | Compact input notation. Less work to input. Provides a regular structure. Enums or getter functions can be used to ensure the interpreter code accesses the correct fields.|
-| 2025-12-14 | #ef4 | input   | ~~do not verify validity of input~~                 | Less implementation work. Code snippets are small at the moment, so carefully writing them by hand is viable. It is practice in writing an assembly-like language.|
-| 2025-12-14 | #9e7 | LIR     |~~interpret Phi-nodes instead of translating to MOV~~| ~~Simpler to implement. I only have to store the current label and the preceeding label in order to implement this.~~|
 | 2025-12-14 | #309 | machine | don't include a return register in the stack frame  | No necessary, since the return register can be looked up in the caller, i.e. the call instruction which called this function.|
-| 2025-12-14 | #f88 | machine | ~~explicit stack frames instead of a stack pointer~~| ~~Easier to debug and reason about the interpreter code when call frames and the call stack are explicit. Runtime-performance is not a concern right now.~~|
 | 2025-12-14 | #cce | machine | use exceptions for error reporting                  | Simple to implement. There is no need to recover from input errors in this project.|
 | 2025-12-14 | #9fc | machine | rethrow-exceptions to add the line-number           | Avoid passing the program counter into every function. (1) throw where errors occur (2) catch in the main loop where `pc` is defined (3) pre-pend `pc` and (4) re-throw.|
 | 2025-12-14 | #12d | machine | switch-case instead of pattern matching             | Easier to step through the interpreter with a debugger. Not being able to define local variables in the switch-case clauses is a real pain though.|
 | 2026-04-06 | #022 | machine | switch-case with function call                      | Keeps the switch-case simple, and allows creating local variables and writing clean code for each case individually.|
 | 2025-12-14 | #390 | MIR     | function parameters as an array                     | All information about a function is in its declaration. The alternative would be separate instruction for each argument, like WASM, which is kind of like an `alloca`.|
-| 2025-12-14 | #e6e | HIR     | ~~register names as strings instead of numbers~~    | ~~Makes input code easier to read. Makes it easier to differentiate arguments and temporary registers and allows giving similar names to different versions of a variable.~~|
-| 2025-12-14 | #423 | HIR     |~~register and argument names always start with `%`~~| ~~Makes it easy to identify what is a register and what isn't. This notation is consistent with LLVM IR.~~|
 | 2025-12-14 | #628 | LIR     | do not support immediate values in LIR              | Simplifies interpreter. The code would always have to check if an argument is a Register or a Constant though.|
 | 2025-12-17 | #982 | build   | create deno.json file instead of direct imports     | Needed for CI pipeline via Github Actions. Deno automatically checks for a deno.json or package.json and installs the necessary dependencies on the system.|
 | 2025-12-30 | #8e9 | machine | use an object to hold the interpreter state         | Allows cleaning up the interpreter. Enables pure functions for each instruction: take a state and return a state. Allows using a match-expression in the interpreter loop.|
 | 2025-12-30 | #1ac | machine | keep the program and the state separate             | Separation of concerns. There are functions which only need the state or only need the program.|
 | 2026-01-01 | #60c | LIR     | `addressOf` and `load` as separate instructions     | Keeps the grammar and machine implementation simple, albeit more verbose. Allowing them inline, such as `%z = ADD (deref %r) b` would complicate things.|
-| 2026-01-04 | #d80 | IR, impl|~~phi-nodes require explicit block and resource IDs~~|~~Interpreter only needs to track the predecessor block, but can still merge registers from grandparent blocks. Simpler code for phi nodes. Insert labels during lowering.~~|
 | 2026-04-05 | #b66 | AST     | define entire grammar using TypeScript type-system  | Validate inputs with very low implementation effort. For a linear IR with fixed-depth nesting, maximum recursion-depth of the TypeScript type-checker is not a problem.|
 | 2026-04-05 | #043 | input   | check validity of the input                         | Validations are a form of documentation. Avoids needless debugging due to invalid inputs. Structure the static analysis as micro-passes.|
 | 2026-04-05 | #e28 | LIR,MIR | support integers only, at first                     | Keep things simple. Booleans can be represented as 1-bit integers. Eliminates the need for boolean operations. No type mismatches to worry about.|
@@ -48,7 +42,6 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-04-24 | #4b4 | MIR     | avoid lowering before analysis, tweak MIR instead   | Keep the code simple. Avoid extra lowering passes before analysis since those make reasoning and error-reporting more difficult. Optimize MIR for ease of analysis.|
 | 2026-04-26 | #cfc | MIR     | type annotations in MIR                             | Necessary for static analysis, since Pointers must be distinguished from Integers. Block bindings and `identity` may bind either type, , so implicit types are not an option.|
 | 2026-04-26 | #541 | MIR     | provide types as an argument to instructions        | Similar syntax as LLVM IR and Zig. Allows overloading functions later.|
-| 2026-04-26 | #1b5 | HIR     | ~~in JSON form, the type annotation is after the tag~~|~~Easy access. Every instruction has a Destination and Tag field, with fixed offsets. Inserting the Type after that, before the arguments, makes access simple, via `Get`.~~|
 | 2026-04-26 | #efb | MIR     | annotate function parameter types explicitly        | Enable type-safety of user-defined functions.|
 | 2026-04-26 | #33c | LIR,MIR | no type-parameters (templates) for functions        | Monomorphic functions keep things simple, for now. Would enable user-defined functions with the same syntax as built-in instructions, but would require Type variables.|
 | 2026-08-29 | #9aa | MIR     | dedicated AST nodes for Parameters, Locals, etc     | Short and readable. Allows writing `["parameters", ["Int"], ["Int"]]` instead of for example `["list", ["param", ["Int"]], ["param", ["Int"]]]`.|
@@ -80,3 +73,18 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-11-29 | #40d | impl    | power-set lattice for availability analysis         | Accepts more valid programs. A variable which is `{Undefined, Dropped}` can be re-defined. A variable which only encodes 'Ambiguous' has lost that information.|
 | 2026-11-29 | #e98 | impl    | use the define-use-drop DSL for static analysis     | Simpler implementation of analysis passes. Separates the IR instructions from the actual checker which does the Availability analysis.|
 |            |        |         |                                                     | |
+
+## Revoked Decisions
+
+The following decisions have been revoked.
+This usually means they have been superceded by another decision, but are kept here for reference in case the Id is still mentioned somewhere.
+
+| YYYY-MM-DD | Id     | Tag     | Decision                                            | Rationale |
+| ---        | ---    | ---     | ---                                                 | --- |
+| 2025-12-14 | #ef4 | input   | ~~do not verify validity of input~~                 | ~~Less implementation work. Code snippets are small at the moment, so carefully writing them by hand is viable. It is practice in writing an assembly-like language.~~|
+| 2025-12-14 | #9e7 | LIR     |~~interpret Phi-nodes instead of translating to MOV~~| ~~Simpler to implement. I only have to store the current label and the preceeding label in order to implement this.~~|
+| 2025-12-14 | #f88 | machine | ~~explicit stack frames instead of a stack pointer~~| ~~Easier to debug and reason about the interpreter code when call frames and the call stack are explicit. Runtime-performance is not a concern right now.~~|
+| 2025-12-14 | #e6e | HIR     | ~~register names as strings instead of numbers~~    | ~~Makes input code easier to read. Makes it easier to differentiate arguments and temporary registers and allows giving similar names to different versions of a variable.~~|
+| 2025-12-14 | #423 | HIR     |~~register and argument names always start with `%`~~| ~~Makes it easy to identify what is a register and what isn't. This notation is consistent with LLVM IR.~~|
+| 2026-01-04 | #d80 | IR, impl|~~phi-nodes require explicit block and resource IDs~~|~~Interpreter only needs to track the predecessor block, but can still merge registers from grandparent blocks. Simpler code for phi nodes. Insert labels during lowering.~~|
+| 2026-04-26 | #1b5 | HIR     | ~~in JSON form, the type annotation is after the tag~~|~~Easy access. Every instruction has a Destination and Tag field, with fixed offsets. Inserting the Type after that, before the arguments, makes access simple, via `Get`.~~|
