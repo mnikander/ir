@@ -78,4 +78,5 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-11-29 | #9c3 | MIR     | variables must be dropped explicitly on all paths   | Clear semantics for `drop` and `return`. Linear IR is easy to check. Replaces `must_drop`. Surface language chooses how/where to `drop`. Allow RAII + tailcall optimization.|
 | 2026-11-29 | #81e | MIR     | arguments to `branch` cannot `move`                 | Clear semantics. Blocks can have several successor and predecessor blocks. A `move` on branch must occur on the edge. This should be encoded explicitly with an edge block.|
 | 2026-11-29 | #40d | impl    | power-set lattice for availability analysis         | Accepts more valid programs. A variable which is `{Undefined, Dropped}` can be re-defined. A variable which only encodes 'Ambiguous' has lost that information.|
+| 2026-11-29 | #e98 | impl    | use the define-use-drop DSL for static analysis     | Simpler implementation of analysis passes. Separates the IR instructions from the actual checker which does the Availability analysis.|
 |            |        |         |                                                     | |
