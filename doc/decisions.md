@@ -77,4 +77,5 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-11-29 | #a5e | MIR     | no runtime 'drop flag' like Rust                    | Performance. A runtime drop flag has to be checked at runtime. It's better for performance to use static analysis to ensure everything is dropped.|
 | 2026-11-29 | #9c3 | MIR     | variables must be dropped explicitly on all paths   | Clear, simple semantics for `drop` and `return`. A linear IR is easy to check. A surface language can choose how/where to insert `drop`. All variables are `must_drop`.|
 | 2026-11-29 | #81e | MIR     | arguments to `branch` cannot `move`                 | Clear semantics. Blocks can have several successor and predecessor blocks. A `move` on branch must occur on the edge. This should be encoded explicitly with an edge block.|
+| 2026-11-29 | #40d | impl    | power-set lattice for availability analysis         | Accepts more valid programs. A variable which is `{Undefined, Dropped}` can be re-defined. A variable which only encodes 'Ambiguous' has lost that information.|
 |            |        |         |                                                     | |
