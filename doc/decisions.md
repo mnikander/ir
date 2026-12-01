@@ -2,6 +2,8 @@
 
 Note: each line should be kept to a maximum of 260 characters. This allows viewing the table on a large screen, without any line-wrapping.
 
+The following decisions are reflected in the language concept, and most of them are reflected in the implementation as well.
+
 | YYYY-MM-DD | Id     | Tag     | Decision                                            | Rationale |
 | ---        | ---    | ---     | ---                                                 | --- |
 | 2025-12-14 | #de5 | doc     | maintain a decision log                             | Allows revisiting and understanding decisions later. Can be read in half an hour. Written decisions are more specific. Elaborte documentation takes too much time to update.|
@@ -55,6 +57,14 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-10-01 | #8f9 | MIR     | remove `Own` pointer type                           | Not needed. A resource always has the same semantics: a unique owning handle to data. How/if it is stored in memory is determined by lifetime requirements and qualifiers.|
 | 2026-10-13 | #ff5 | MIR     | block parameters inspired by MLIR                   | Simplifies availability analysis. Analysis is almost identical to function calls. Easier to reason about and explain to other people than phi nodes.|
 | 2026-11-14 | #f40 | analysis| do availability analysis only for reachable blocks  | Clear semantics. Input BlockState can be computed for those blocks. For unreachable blocks, an 'Unknown' BlockState is better than guessing what the programmer intended.|
+| 2026-11-29 | #e98 | impl    | use the define-use-drop DSL for static analysis     | Simpler implementation of analysis passes. Separates the IR instructions from the actual checker which does the Availability analysis.|
+|            |        |         |                                                     | |
+
+## Decisions for Upcoming Development
+
+The following decisions have not been implemented yet. Most of them are not even in the language concept yet.
+None of them are in the implementation.
+
 | 2026-11-27 | #8fb | MIR     | `borrow` is not a `peek` of the variable            | A `no_copy` variable can still be borrowed. The act of borrowing a variable, i.e. taking its address, does not involve copying the variable.|
 | 2026-11-27 | #b4e | MIR     | `peek` is about copying                             | Clear semantics. Allows the type-checker to reject invalid uses of `no_copy` variables. The Availability analysis must ensure that the argument to `borrow` is Available.|
 | 2026-11-29 | #0bc | MIR     | forbid re-`define` from Available state             | Soundness. Loops can re-`define` variables. `drop` must not be skipped. References must point to Available variables, not dangle to variables from the previous iteration.|
@@ -71,7 +81,6 @@ Note: each line should be kept to a maximum of 260 characters. This allows viewi
 | 2026-11-29 | #9c3 | MIR     | variables must be dropped explicitly on all paths   | Clear semantics for `drop` and `return`. Linear IR is easy to check. Replaces `must_drop`. Surface language chooses how/where to `drop`. Allow RAII + tailcall optimization.|
 | 2026-11-29 | #81e | MIR     | arguments to `branch` cannot `move`                 | Clear semantics. Blocks can have several successor and predecessor blocks. A `move` on branch must occur on the edge. This should be encoded explicitly with an edge block.|
 | 2026-11-29 | #40d | impl    | power-set lattice for availability analysis         | Accepts more valid programs. A variable which is `{Undefined, Dropped}` can be re-defined. A variable which only encodes 'Ambiguous' has lost that information.|
-| 2026-11-29 | #e98 | impl    | use the define-use-drop DSL for static analysis     | Simpler implementation of analysis passes. Separates the IR instructions from the actual checker which does the Availability analysis.|
 |            |        |         |                                                     | |
 
 ## Revoked Decisions
