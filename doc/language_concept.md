@@ -83,7 +83,8 @@ To model ownership, moving, dropping, and also references, a richer set of primi
 
 The workings of single assignment and ownership can be explained using a small integer-only language and a machine which runs it.
 **When this fictional machine is running, it calls functions, computes values, creates and destroys variables, jumps from block to block, and returns from functions.**
-How exactly these variables are stored, on the heap, in the stack frame, in registers, or inlined in the source code, is _not relevant_ for the abstract machine.
+In practice, the [compiler will decide](#materialization) whether a variables is stored, on the heap, in the stack frame, in registers, or inlined in the source code.
+How exactly these variables are stored is _not relevant_ for the abstract machine though.
 What _is_ relevant for the machine is ownership, references, and the availability of variables.
 
 The language is structured as follows:
@@ -516,7 +517,7 @@ This concept outlines an intermediate representation based on several ideas:
 
 The IR provides the compiler a number of useful semantic and performance properties.
 The compiler can select the memory allocation for each variable (register, stack, heap, etc).
-Several type-qualifiers can be used to express linear/affine types.
+Several [type-qualifiers](#qualifiers) can be used to express linear/affine types.
 Destructive (in-place) updates are supported despite immutable semantics.
 The IR provides the compiler a no-aliasing guarantee whenever mutation through a pointer is possible.
 Type-qualifiers can also be used to exert fine-grained control over the semantics and performance of the generated code.
@@ -652,9 +653,10 @@ In general, there are six possibilities for how a variable can be materialized:
 5. stored in the current stack frame
 6. stored on the heap via an `alloc()`, in which case the variable compiler must emit a `free()` where that variable is dropped
 
-There is no `alloc` function which can be called to obtain a raw pointer to heap storage.
-Under the hood, a variable which has been allocated on the heap, behaves like a mix of a C++ `std::unique_ptr` and a C++ style 'reference'.
+This is similar in spirit to how Swift allocates memory, using several compiler passes to move variables up the ladder.
+In this IR, there is no `alloc` function which can be called to obtain a raw pointer to heap storage.
 Semantically, a variable is a variable.
+Under the hood, a variable which has been allocated on the heap, behaves like a mix of a C++ `std::unique_ptr` and a C++ style 'reference'.
 It has a name and it is the unique owner of its data/resource, regardless of how the variable is materialized.
 The emitted assembly instructions depend on which materialization was chosen.
 This choice of materialization is restricted by certain requirements.
