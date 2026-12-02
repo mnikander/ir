@@ -34,7 +34,7 @@ Future work includes tuples, unions, arrays, function-pointers, and side-effects
 - [Further Reading](#resources)
 - [Appendix](#appendix)
     - [Destructive Update](#update)
-    - [Materializing a Variable](#materialization)
+    - [Allocating a Variable](#allocation)
     - [Type Qualifiers for Fine-Grained Control](#qualifiers)
     - [Lifetime Annotations and 'No Escape'](#lifetime)
     - [Pointer Aliasing](#aliasing)
@@ -83,7 +83,7 @@ To model ownership, moving, dropping, and also references, a richer set of primi
 
 The workings of single assignment and ownership can be explained using a small integer-only language and a machine which runs it.
 **When this fictional machine is running, it calls functions, computes values, creates and destroys variables, jumps from block to block, and returns from functions.**
-In practice, the [compiler will decide](#materialization) whether a variables is stored, on the heap, in the stack frame, in registers, or inlined in the source code.
+In practice, the [compiler will decide](#allocation) whether a variables is stored, on the heap, in the stack frame, in registers, or inlined in the source code.
 How exactly these variables are stored is _not relevant_ for the abstract machine though.
 What _is_ relevant for the machine is ownership, references, and the availability of variables.
 
@@ -615,8 +615,8 @@ This takes the value of the `old_array`, discards the variable, sets position 0 
 Destructive updates are essential for the runtime performance of both loops and when working with large data-structures.
 The IR allows this safely and explicitly via `move`.
 
-### Materializing a Variable
-<a id="materialization"></a>
+### Allocating a Variable
+<a id="allocation"></a>
 
 It is up to the compiler to decide how a sequence of variable definitions, uses, and moves is actually implemented in assembly instructions.
 It is up to the compiler to decide which variables are actually created in memory and how.
@@ -644,9 +644,9 @@ z = call foo 42
 The variables `x` and `y` _exist_ in the original program.
 In the compiled binary, they may or may not have a location in memory.
 In this example, they could be safely erased and have no memory location at all.
-In general, there are six possibilities for how a variable can be materialized:
+In general, there are six possibilities for how a variable can be allocated:
 
-1. erased (not materialized at all), as in this example
+1. erased (not allocated at all), as in this example
 2. inlined into the source code
 3. stored temporarily in a CPU register
 4. if it is a return-value: stored in the stack frame of the caller (see [return value optimization](https://en.wikipedia.org/wiki/Copy_elision#Return_value_optimization))
@@ -657,9 +657,9 @@ This is similar in spirit to how Swift allocates memory, using several compiler 
 In this IR, there is no `alloc` function which can be called to obtain a raw pointer to heap storage.
 Semantically, a variable is a variable.
 Under the hood, a variable which has been allocated on the heap, behaves like a mix of a C++ `std::unique_ptr` and a C++ style 'reference'.
-It has a name and it is the unique owner of its data/resource, regardless of how the variable is materialized.
-The emitted assembly instructions depend on which materialization was chosen.
-This choice of materialization is restricted by certain requirements.
+It has a name and it is the unique owner of its data/resource, regardless of how the variable is allocated.
+The emitted assembly instructions depend on which allocation was chosen.
+This choice of allocation is restricted by certain requirements.
 If it is _not_ possible to find a valid memory allocation for a variable, the compiler must report an error.
 The set of possible requirements includes:
 
@@ -671,7 +671,7 @@ The set of possible requirements includes:
 | The variable type has the `no_alloc` qualifier          | "must **NOT** be on the heap" |
 | The variable is returned from the function              | ("must be on the stack" **AND** "must be in an earlier stack frame") **XOR** "must be on the heap" |
 
-This is a satisfiability problem with six variables, one for each of the six possible materializations.
+This is a satisfiability problem with six variables, one for each of the six possible allocations.
 The compiler must choose a valid option and, ideally, it should choose the least expensive one.
 One simple strategy is for the compiler to go through the list of options, from top to bottom, and select the first option which satisfied all constraints on that variable.
 After that, it should apply a modern register allocation algorithm to select which variables _actually_ land in CPU registers.
@@ -686,7 +686,7 @@ return y
 In this case, a reference must be taken of variable `x`.
 That means that variable `x` must have a memory location whose address can be taken.
 An erased, inlined, or register value cannot have its address taken.
-Thus `x` must be materialized, so the compiler must choose option #4, #5, or #6.
+Thus, the compiler must choose option #4, #5, or #6.
 Since `x` is not the return value, it cannot be #4, which narrows the choice down to option #5 or #6.
 The variable `y` is the return value.
 If the compiler has a return value register, it could place the value there (option #3).
@@ -726,7 +726,7 @@ A variable of a `no_copy` type can only be passed via `move`, it cannot be passe
 > **Open Questions**: what exactly are the semantics and enforcement of the `no_copy` qualifier? Should it be possible to `load` from or `borrow` a `no_copy` variable? How can the type-checker enforce the `no_copy` property?
 
 The `{must_alloc, can_alloc, no_alloc}` qualifiers give the programmer control over heap allocations.
-The compiler is free to choose how to [materialize a variable](#materialization).
+The compiler is free to choose how to [allocate a variable](#allocation).
 It can chooses whether a variable is erased, inlined, becomes a register, a stack slot, or heap-allocated storage.
 
 The `can_escape` and `no_escape` type-qualifiers on function parameters are similar to lifetime annotations in Rust.
