@@ -16,11 +16,11 @@ export type Bindings     = [ tag: "bindings",     ...VariableId[]];
 export type Instructions = [ tag: "instructions", ...Line[] ];
 
 export type Line         = Let | Drop | Terminator;
-export type Operation    = Call | Borrow | Load | Identity | Arithmetic | Comparison;
+export type Operation    = Call | Load | Identity | Arithmetic | Comparison;
 export type Arithmetic   = Add | Subtract | Multiply | Divide | Remainder | Minimum | Maximum | Negative;
 export type Comparison   = Equal | Unequal | Less | LessEqual | Greater | GreaterEqual;
 export type Terminator   = Return | Goto | Branch;
-export type Operand      = Copy | Move | Literal;
+export type Operand      = Copy | Move | Borrow | Literal;
 
 export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a variable
 export type Drop         = [ tag: "drop",          VariableId ];
@@ -28,8 +28,7 @@ export type Return       = [ tag: "return",        VariableId ];
 export type Goto         = [ tag: "goto",          BlockId, ...Operand[] ];
 export type Branch       = [ tag: "branch",        condition: Operand, thenBlock: BlockId, elseBlock: BlockId ]; // passing arguments needs an explicit edge block using 'goto'
 export type Call         = [ tag: "call",          function: FunctionId, ...Operand[] ];
-export type Borrow       = [ tag: "borrow",        VariableId ]; // take the address of a variable and create a read-only pointer
-export type Load         = [ tag: "load",          Copy | Move ]; // dereference a pointer and load the value
+export type Load         = [ tag: "load",          Copy | Move | Borrow ]; // dereference a pointer and load the value
 export type Identity     = [ tag: "identity",      Operand ];
 export type Add          = [ tag: "add",           Operand, Operand ];
 export type Subtract     = [ tag: "subtract",      Operand, Operand ];
@@ -48,6 +47,7 @@ export type GreaterEqual = [ tag: "greater_equal", Operand, Operand ];
 
 export type Copy         = [ tag: "copy",          VariableId ]; // access a variable
 export type Move         = [ tag: "move",          VariableId ]; // access and destroy a variable
+export type Borrow       = [ tag: "borrow",        VariableId ]; // take the address of a variable and create a read-only pointer
 export type Literal      = [ tag: "literal",       value: number ];
 export type VariableId   = `%${number}`;
 export type FunctionId   = `@${number}`;
@@ -59,12 +59,8 @@ export enum Get {
     Second    = 2, // alias to second value argument
 }
 
-export function is_let(line: Line): line is Let {
-    return line[Get.Tag] == "let";
-}
-
-export function is_borrow(op: Operation): op is Borrow {
-    return op[Get.Tag] == "borrow";
+export function is_borrow(operand: Operand): operand is Borrow {
+    return operand[Get.Tag] == "borrow";
 }
 
 export function variable_id(index: number): VariableId {

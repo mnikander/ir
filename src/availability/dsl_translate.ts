@@ -116,12 +116,6 @@ function translate_operation(
   switch (rhs[0]) {
     case "call":
       return translate_call(rhs, points_to_set, position);
-    case "borrow":
-      return [...use_pointees(rhs[1], points_to_set, position), [
-        "use",
-        rhs[1],
-        position,
-      ]];
     case "load":
       return translate_load(rhs, points_to_set, position);
     case "identity":
@@ -157,7 +151,7 @@ function translate_call(
   position: number,
 ): Op[] {
   const [, , ...args] = call;
-  const variables: (MIR.Copy | MIR.Move)[] = args.filter((o) =>
+  const variables: (MIR.Copy | MIR.Move | MIR.Borrow)[] = args.filter((o) =>
     o[0] !== "literal"
   );
   const pointee_uses: Op[][] = variables.map((v) =>
@@ -188,6 +182,7 @@ function translate_operand(
 ): Op[] {
   switch (o[0]) {
     case "copy":
+    case "borrow":
       return [...use_pointees(o[1], points_to_set, position), [
         "use",
         o[1],

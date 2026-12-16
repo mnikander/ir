@@ -41,7 +41,6 @@ The `identity` operation allows duplicating / copying a Value.
 | Symbol          | Example                                                            | Input              | Output        | Comment                                |
 | :-------------- | :----------------------------------------------------------------- | :----------------- | :------------ | :------------------------------------- |
 | `call`          | `(let %0 (call @1 (copy %1) (move %2)))`                           | `T...`             | `U`           | Function call                          |
-| `borrow`        | `(let %0 (borrow %1))`                                             | `T`                | `Borrowed T`  | Create a read-only, non-owning pointer |
 | `load`          | `(let %0 (load (copy %1)))`                                        | `Borrowed T`       | `T`           | Load the value referenced by a pointer |
 | `identity`      | `(let %0 (identity (constant 42)))`                                | `T`                | `T`           | Copy an operand into a variable        |
 | `add`           | `(let %0 (add (copy %1) (constant 2)))`                            | `Int, Int`         | `Int`         |                                        |
@@ -66,12 +65,14 @@ Operands can:
 
 1. access a variable via `copy`
 2. access and destroy a variable via `move`
-3. use a temporary/immediate value via `constant`
+3. create a read-only, non-owning pointer to a variable via `borrow`
+4. use a temporary/immediate value via `constant`
 
 | Symbol     | Example           | Meaning                                |
 | :--------- | :---------------- | :------------------------------------- |
 | `copy`     | `(copy %0)`       | Create a temporary copy of variable %0 |
 | `move`     | `(move %0)`       | Destructively move variable %0         |
+| `borrow`   | `(borrow %0)`     | Create a pointer to variable %0        |
 | `constant` | `(constant 42)`   | Immediate integer value 42             |
 
 Function and block references are written with the `@` and `^` sigils:

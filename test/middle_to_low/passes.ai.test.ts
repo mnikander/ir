@@ -82,7 +82,10 @@ describe("MIR to LIR micro-passes", () => {
     const invalid_programs: MIR.Program[] = [
       program([["let", "%1", ["identity", ["literal", 0]]], ["return", "%0"]]),
       program([["let", "%0", ["identity", ["copy", "%1"]]], ["return", "%0"]]),
-      program([["let", "%0", ["borrow", "%1"]], ["return", "%0"]]),
+      program([["let", "%0", ["identity", ["borrow", "%1"]]], [
+        "return",
+        "%0",
+      ]]),
       program([["drop", "%1"], ["return", "%0"]]),
       program([["return", "%1"]]),
       program([["goto", "^1"]]),
@@ -99,6 +102,10 @@ describe("MIR to LIR micro-passes", () => {
       ]),
       with_blocks([
         block([], ["goto", "^1", ["copy", "%1"]]),
+        block(["%0"], ["return", "%0"]),
+      ]),
+      with_blocks([
+        block([], ["goto", "^1", ["borrow", "%1"]]),
         block(["%0"], ["return", "%0"]),
       ]),
     ];
@@ -191,12 +198,49 @@ describe("MIR to LIR micro-passes", () => {
     const output = lower_operations(validate_and_index(program([
       ["let", "%0", ["identity", ["literal", 7]]],
       ["let", "%1", ["identity", ["literal", 11]]],
-      ["let", "%2", ["borrow", "%1"]],
+      ["let", "%2", ["identity", ["borrow", "%1"]]],
       ["let", "%3", ["load", ["copy", "%2"]]],
       ["return", "%3"],
     ], 4)));
-    expect(output).toContainEqual([2, "address_of", 1]);
+    expect(output).toContainEqual([6, "address_of", 1]);
+    expect(output).toContainEqual([2, "copy", 6]);
     expect(evaluate(resolve_targets(output))).toBe(11);
+  });
+
+  it("passes the address of a borrowed argument without dropping it", () => {
+    const output = lower_operations(validate_and_index([
+      "program",
+      func([
+        block(
+          [],
+          ["let", "%0", ["identity", ["literal", 7]]],
+          ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
+          ["return", "%1"],
+        ),
+      ], 2),
+      func(
+        [
+          block(["%0"], ["let", "%1", ["load", ["copy", "%0"]]], [
+            "return",
+            "%1",
+          ]),
+        ],
+        1,
+        1,
+      ),
+    ]));
+    expect(output).toContainEqual([3, "address_of", 0]);
+    expect(output).toContainEqual([
+      1,
+      "call",
+      { function_id: 1 },
+      [3],
+      "fun 1",
+    ]);
+    expect(output.filter((instruction) => instruction[1] === "drop")).toEqual(
+      [],
+    );
+    expect(evaluate(resolve_targets(output))).toBe(7);
   });
 
   it("lowers goto bindings inline with constants and repeated sources", () => {

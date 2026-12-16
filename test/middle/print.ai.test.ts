@@ -74,8 +74,8 @@ describe("MIR printer", () => {
             ["let", "%2", ["call", "@1"]],
             ["let", "%3", ["identity", ["literal", 42]]],
             ["let", "%4", ["identity", ["copy", "%3"]]],
-            ["let", "%5", ["borrow", "%4"]],
-            ["let", "%6", ["borrow", "%5"]],
+            ["let", "%5", ["identity", ["borrow", "%4"]]],
+            ["let", "%6", ["identity", ["borrow", "%5"]]],
             ["let", "%7", ["load", ["move", "%6"]]],
             ["drop", "%5"],
             ["return", "%7"],
@@ -104,8 +104,8 @@ describe("MIR printer", () => {
         (let %2 (call @1))
         (let %3 (identity (constant 42)))
         (let %4 (identity (copy %3)))
-        (let %5 (borrow %4))
-        (let %6 (borrow %5))
+        (let %5 (identity (borrow %4)))
+        (let %6 (identity (borrow %5)))
         (let %7 (load (move %6)))
         (drop %5)
         (return %7)))
@@ -270,6 +270,33 @@ ${expected_lines.join("\n")}
       (bindings)
       (instructions
         (goto ^3 (copy %2))))))
+`);
+  });
+
+  it("prints borrows as operands of calls, loads, and gotos", () => {
+    const input: MIR.Program = [
+      "program",
+      ["function", ["parameters"], ["locals"], ["result", ["Int"]], ["block", [
+        "bindings",
+      ], [
+        "instructions",
+        ["let", "%1", ["call", "@1", ["borrow", "%0"], ["literal", 7]]],
+        ["let", "%2", ["load", ["borrow", "%0"]]],
+        ["goto", "^1", ["copy", "%1"], ["borrow", "%2"]],
+      ]]],
+    ];
+    expect(print(input)).toBe(`
+(program
+  (function
+    (parameters)
+    (locals)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %1 (call @1 (borrow %0) (constant 7)))
+        (let %2 (load (borrow %0)))
+        (goto ^1 (copy %1) (borrow %2))))))
 `);
   });
 });

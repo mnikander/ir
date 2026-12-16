@@ -80,8 +80,6 @@ function print_value(value: MIR.Operation): string {
       const [, function_, ...operands] = value;
       return print_list("call", [function_, ...operands.map(print_input)]);
     }
-    case "borrow":
-      return print_list("borrow", [value[1]]);
     case "identity":
     case "load":
       return print_list(value[0], [print_input(value[1])]);
@@ -109,12 +107,14 @@ function print_value(value: MIR.Operation): string {
   }
 }
 
-function print_input(input: MIR.Copy | MIR.Move | MIR.Literal): string {
+function print_input(input: MIR.Operand): string {
   switch (input[0]) {
     case "copy":
       return print_access(input);
     case "move":
       return print_consume(input);
+    case "borrow":
+      return print_borrow(input);
     case "literal":
       return print_literal(input);
     default:
@@ -132,6 +132,10 @@ function print_access([, variable]: MIR.Copy): string {
 
 function print_consume([, variable]: MIR.Move): string {
   return `(move ${variable})`;
+}
+
+function print_borrow([, variable]: MIR.Borrow): string {
+  return `(borrow ${variable})`;
 }
 
 function print_literal([, value]: MIR.Literal): string {

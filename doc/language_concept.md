@@ -95,8 +95,8 @@ The language is structured as follows:
 - The _last_ instruction of every block is control-flow instruction (`goto`, `branch`, `return`).
 - A `define` has a value-producing operation on the right hand side.
 - An operation takes operands.
-- An operand is either: 1. a `constant` value, 2. a `copy` (read) of an existing variable, or 3. a `move` of an existing variable.
-- Operations include an identity function, function calls, referencing and dereferencing, as well as unary and binary operations.
+- An operand is either: 1. a `constant` value, 2. a `copy` (read) of an existing variable, 3. a `move` of an existing variable, or 4. a `reference` to an existing variable.
+- Operations include an identity function, function calls, dereferencing, as well as unary and binary operations.
 - The naming convention for functions, blocks, and variables is similar to [Multi-Level Intermediate Representation (MLIR)](https://en.wikipedia.org/wiki/MLIR_(software)) in the LLVM project.
 - Functions can take parameters.
 - Blocks can take parameters. This is equivalent to Phi-nodes from classical SSA. [Block parameters](https://mlir.llvm.org/docs/LangRef/#blocks) are taken from MLIR.
@@ -122,18 +122,18 @@ branch       = "branch" operand blockId blockId    ; conditional branch, without
 return       = "return" variableId                 ; return from a function
 
 ; expressions
-expression   = identity / call / reference / dereference / unary / binary
+expression   = identity / call / dereference / unary / binary
 identity     = "identity" operand                  ; copy/forward an operand
 call         = "call" functionId *operand          ; function call
-reference    = "reference" copy                    ; create reference to a variable
-dereference  = "dereference" (copy / move)         ; access the underlying variable
+dereference  = "dereference" (copy / move / reference) ; access the underlying variable
 unary        = "unary" operand                     ; placebo for: not, negate
 binary       = "binary" operand operand            ; placebo for: add, subtract, ...
 
 ; operands, identifiers
-operand      = copy / move / constant              ; all three kinds of operands
+operand      = copy / move / reference / constant  ; all four kinds of operands
 copy         = "copy" variableId                   ; access/read variable
 move         = "move" variableId                   ; transfer ownership to operation
+reference    = "reference" variableId              ; create reference to a variable
 constant     = "constant" 1*DIGIT                  ; an 'immediate' value
 variableId   = "%"1*(ALPHA | DIGIT)                ; %x is a variable id
 blockId      = "^"1*(ALPHA | DIGIT)                ; ^entry is a block id
@@ -361,10 +361,11 @@ This comes at the cost of a more conservative analysis (more false-positives), b
 ### Calling a Function
 <a id="call"></a>
 
-In this IR, there are three ways something can be passed into a function:
+In this IR, there are four ways something can be passed into a function:
 1. `copy` at a variable
 2. `move` a variable
 3. `copy` or `move` a reference to a variable
+4. `reference` a variable, directly in the argument list
 
 For example:
 ```

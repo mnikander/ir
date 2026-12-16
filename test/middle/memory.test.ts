@@ -19,7 +19,7 @@ describe("MIR: pointers", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow %0))
+        (let %1 (identity (borrow %0)))
         (let %2 (load (copy %1)))
         (return %2)))))
 `;
@@ -36,7 +36,7 @@ describe("MIR: pointers", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["borrow", "%0"]],
+            ["let", "%1", ["identity", ["borrow", "%0"]]],
             ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
           ],
@@ -64,8 +64,8 @@ describe("MIR: pointers", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (borrow %1))
-        (let %3 (borrow %0))
+        (let %2 (identity (borrow %1)))
+        (let %3 (identity (borrow %0)))
         (let %4 (load (copy %2)))
         (let %5 (load (copy %3)))
         (let %6 (subtract (copy %4) (copy %5)))
@@ -94,8 +94,8 @@ describe("MIR: pointers", () => {
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["borrow", "%1"]],
-            ["let", "%3", ["borrow", "%0"]],
+            ["let", "%2", ["identity", ["borrow", "%1"]]],
+            ["let", "%3", ["identity", ["borrow", "%0"]]],
             ["let", "%4", ["load", ["copy", "%2"]]],
             ["let", "%5", ["load", ["copy", "%3"]]],
             ["let", "%6", ["subtract", ["copy", "%4"], ["copy", "%5"]]],
@@ -111,8 +111,150 @@ describe("MIR: pointers", () => {
     expect(evaluate(lower(input))).toBe(2);
   });
 
-  it.skip("must support pointers as block arguments", () => {
-    // TODO
+  it("must load directly from a borrow", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (let %1 (load (borrow %0)))
+        (return %1)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["load", ["borrow", "%0"]]],
+            ["return", "%1"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
+    expect(evaluate(lower(input))).toBe(11);
+  });
+
+  it("must support borrows as block arguments", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int (Borrowed Int) Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (goto ^1 (borrow %0))))
+    (block
+      (bindings %1)
+      (instructions
+        (let %2 (load (copy %1)))
+        (return %2)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Borrowed", ["Int"]], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["goto", "^1", ["borrow", "%0"]],
+          ],
+        ],
+        [
+          "block",
+          ["bindings", "%1"],
+          [
+            "instructions",
+            ["let", "%2", ["load", ["copy", "%1"]]],
+            ["return", "%2"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
+    expect(evaluate(lower(input))).toBe(11);
+  });
+
+  it("must detect a dangling pointer which was passed as a block argument", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int (Borrowed Int) Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (goto ^1 (borrow %0))))
+    (block
+      (bindings %1)
+      (instructions
+        (drop %0)
+        (let %2 (load (copy %1)))
+        (return %2)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Borrowed", ["Int"]], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["goto", "^1", ["borrow", "%0"]],
+          ],
+        ],
+        [
+          "block",
+          ["bindings", "%1"],
+          [
+            "instructions",
+            ["drop", "%0"],
+            ["let", "%2", ["load", ["copy", "%1"]]],
+            ["return", "%2"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_failure(analysis)).toBe(true);
+    expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
   });
 
   it.skip("must accept define-and-drop of a borrow in only one branch", () => {
@@ -146,7 +288,7 @@ describe("MIR: pointers", () => {
     (block
       (bindings)
       (instructions
-        (let %2 (borrow %1))
+        (let %2 (identity (borrow %1)))
         (drop %2)
         (drop %1)
         (goto ^3)))
@@ -192,7 +334,7 @@ describe("MIR: pointers", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["borrow", "%1"]],
+            ["let", "%2", ["identity", ["borrow", "%1"]]],
             ["drop", "%2"],
             ["drop", "%1"],
             ["goto", "^3"],
@@ -398,7 +540,7 @@ describe("MIR: use-after-free", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow %0))
+        (let %1 (identity (borrow %0)))
         (drop %0)
         (let %2 (load (copy %1)))
         (return %2)))))
@@ -416,7 +558,7 @@ describe("MIR: use-after-free", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["borrow", "%0"]],
+            ["let", "%1", ["identity", ["borrow", "%0"]]],
             ["drop", "%0"],
             ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
@@ -442,7 +584,7 @@ describe("MIR: use-after-free", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow %0))
+        (let %1 (identity (borrow %0)))
         (let %2 (identity (move %0)))
         (let %3 (load (copy %1)))
         (return %3)))))
@@ -460,7 +602,7 @@ describe("MIR: use-after-free", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["borrow", "%0"]],
+            ["let", "%1", ["identity", ["borrow", "%0"]]],
             ["let", "%2", ["identity", ["move", "%0"]]],
             ["let", "%3", ["load", ["copy", "%1"]]],
             ["return", "%3"],
@@ -477,6 +619,74 @@ describe("MIR: use-after-free", () => {
 });
 
 describe("MIR: pointers and functions", () => {
+  it("must pass a borrow directly to a function", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int Int Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (let %1 (call @1 (borrow %0)))
+        (let %2 (add (copy %0) (copy %1)))
+        (return %2))))
+  (function
+    (parameters (Borrowed Int))
+    (locals Int)
+    (result Int)
+    (block
+      (bindings %0)
+      (instructions
+        (let %1 (load (copy %0)))
+        (return %1)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Int"], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
+            ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
+            ["return", "%2"],
+          ],
+        ],
+      ],
+      [
+        "function",
+        ["parameters", ["Borrowed", ["Int"]]],
+        ["locals", ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings", "%0"],
+          [
+            "instructions",
+            ["let", "%1", ["load", ["copy", "%0"]]],
+            ["return", "%1"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis_0: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis_0)).toBe(true);
+    const analysis_1: Result<undefined> = analyze(input[2]);
+    expect(is_ok(analysis_1)).toBe(true);
+    expect(evaluate(lower(input))).toBe(22);
+  });
+
   // KNOWN ISSUE / TODO:
   // Nested references must be checked for validity at all levels of nesting,
   // not just one level, to avoid passing dangling references.
@@ -491,8 +701,8 @@ describe("MIR: pointers and functions", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow %0))
-        (let %2 (borrow %1))
+        (let %1 (identity (borrow %0)))
+        (let %2 (identity (borrow %1)))
         (drop %0)
         (let %3 (call @1 (copy %2)))
         (return %3))))
@@ -526,8 +736,8 @@ describe("MIR: pointers and functions", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["borrow", "%0"]],
-            ["let", "%2", ["borrow", "%1"]],
+            ["let", "%1", ["identity", ["borrow", "%0"]]],
+            ["let", "%2", ["identity", ["borrow", "%1"]]],
             ["drop", "%0"],
             ["let", "%3", ["call", "@1", ["copy", "%2"]]],
             ["return", "%3"],

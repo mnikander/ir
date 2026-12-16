@@ -384,7 +384,7 @@ describe("borrow", () => {
   it("must reject a borrow to Undefined variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -398,7 +398,7 @@ describe("borrow", () => {
   it("must accept borrow to Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -415,7 +415,7 @@ describe("borrow", () => {
   it("must reject borrow to Destroyed variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -429,7 +429,7 @@ describe("borrow", () => {
   it("must reject borrow to Ambiguous variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -444,7 +444,7 @@ describe("borrow", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -461,7 +461,7 @@ describe("borrow", () => {
   it("must reject borrow to a not-yet defined variable in the block", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["return", "%0"],
     ]];
@@ -476,7 +476,7 @@ describe("borrow", () => {
   it("must reject dangling borrow on return", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"],
       ["return", "%2"],
     ]];
@@ -491,7 +491,7 @@ describe("borrow", () => {
   it("must accept copy of a borrow", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["identity", ["copy", "%1"]]], // 'unary' instruction as a placeholder for 'copy'
       ["drop", "%1"],
       ["return", "%0"],
@@ -511,7 +511,7 @@ describe("borrow", () => {
   it("must reject drop of a borrowed variable, where the borrow was copied", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["identity", ["copy", "%1"]]],
       ["drop", "%0"],
       ["return", "%2"],
@@ -529,7 +529,7 @@ describe("borrow", () => {
   it("must accept return of an available borrow", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%1"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -546,7 +546,7 @@ describe("borrow", () => {
   it("must reject return of a dangling borrow", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"],
       ["return", "%1"],
     ]];
@@ -563,7 +563,7 @@ describe("load", () => {
   it("must reject borrow to Undefined variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
     ]];
@@ -578,7 +578,7 @@ describe("load", () => {
   it("must accept borrow to Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
     ]];
@@ -597,7 +597,7 @@ describe("load", () => {
   it("must reject borrow to Destroyed variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
     ]];
@@ -612,7 +612,7 @@ describe("load", () => {
   it("must reject borrow to Ambiguous variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
     ]];
@@ -628,7 +628,7 @@ describe("load", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
     ]];
@@ -647,7 +647,7 @@ describe("load", () => {
   it("must reject borrow to a variable not-yet defined in the block", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["return", "%0"],
@@ -664,7 +664,7 @@ describe("load", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
@@ -680,7 +680,7 @@ describe("load", () => {
   it("must reject dropped borrow", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%1"],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
@@ -697,8 +697,8 @@ describe("load", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
-      ["let", "%2", ["borrow", "%1"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
+      ["let", "%2", ["identity", ["borrow", "%1"]]],
       ["let", "%3", ["load", ["copy", "%2"]]],
       ["let", "%4", ["load", ["copy", "%3"]]],
       ["return", "%4"],
@@ -721,8 +721,8 @@ describe("load", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
-      ["let", "%2", ["borrow", "%1"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
+      ["let", "%2", ["identity", ["borrow", "%1"]]],
       ["let", "%3", ["load", ["copy", "%2"]]], // this is a copy of %1
       ["let", "%4", ["load", ["copy", "%3"]]], // this is a copy of %0
       ["drop", "%0"],
@@ -1064,7 +1064,7 @@ describe("call", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["call", "@1", ["copy", "%0"], ["move", "%1"]]],
       ["goto", "^1"],
     ]];
@@ -1084,7 +1084,7 @@ describe("call", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%1"],
       ["let", "%2", ["call", "@1", ["copy", "%1"], ["move", "%1"]]],
       ["goto", "^1"],
@@ -1101,7 +1101,7 @@ describe("call", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"], // now the borrow '%1' is dangling, i.e. it points at nothing
       ["let", "%2", ["call", "@1", ["copy", "%1"]]],
       ["goto", "^1"],
@@ -1118,7 +1118,7 @@ describe("call", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"], // now the borrow '%1' is dangling, i.e. it points at nothing
       ["let", "%2", ["call", "@1", ["move", "%1"]]],
       ["goto", "^1"],
@@ -1135,7 +1135,7 @@ describe("call", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["call", "@1", ["move", "%0"], ["copy", "%1"]]], // %1 becomes dangling due to this call
       ["goto", "^1"],
     ]];
@@ -1151,7 +1151,7 @@ describe("call", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["literal", 42]]],
-      ["let", "%1", ["borrow", "%0"]],
+      ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["call", "@1", ["copy", "%1"], ["move", "%0"]]], // %1 becomes dangling due to this call
       ["goto", "^1"],
     ]];

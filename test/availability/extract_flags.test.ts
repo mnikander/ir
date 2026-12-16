@@ -150,4 +150,19 @@ describe("extraction of block flags", () => {
     expect(result[1][1]).toEqual([true, true]);
     expect(result[1][2]).toEqual([true, false]);
   });
+
+  it("must extract variables correctly despite borrowing", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
+      ["goto", "^1", ["borrow", "%0"]],
+    ]];
+    const result: Result<BlockFlags> = extract_flags(
+      code,
+      2,
+    );
+    expect(is_ok(result)).toBe(true);
+    expect(result[1][0]).toEqual([false, false]);
+    expect(result[1][1]).toEqual([true, false]);
+  });
 });

@@ -96,8 +96,9 @@ Function bodies use five instruction forms:
 
 Every value-producing operation appears on the right-hand side of a `let`.
 Operands are `(copy %N)` for non-consuming access, `(move %N)` for a destructive
-move, and `(constant N)` for an immediate integer. The `identity` operation
-copies an operand as-is; `call` uses `(call @N OPERAND...)`. See the
+move, `(borrow %N)` for a read-only pointer to a variable, and `(constant N)`
+for an immediate integer. The `identity` operation copies an operand as-is;
+`call` uses `(call @N OPERAND...)`. See the
 [instruction reference](doc/instructions.md) for the full operation catalog and
 type signatures.
 
@@ -131,8 +132,7 @@ and `%1` when the destination has `(bindings %0 %1)`:
 
 In the arguments of a `goto`, `move` consumes its source after capture and
 before bindings are written. Runtime rules reject writing into a destroyed slot;
-support for consuming and later rebinding a block variable remains deferred, as
-does coverage of pointers passed as block arguments.
+support for consuming and later rebinding a block variable remains deferred.
 
 ### Symbolic expressions vs. JSON
 
@@ -166,7 +166,7 @@ trailing newline.
 
 | File / Directory                                            | Description                                                       |
 | ----------------------------------------------------------- | ----------------------------------------------------------------- |
-| [address_taken.ts](src/analysis/address_taken.ts)           | Collects borrowed variable IDs from block instructions.           |
+| [address_taken.ts](src/analysis/address_taken.ts)           | Collects borrowed variable IDs from the operands of all lines.    |
 | [control_flow_graph.ts](src/analysis/control_flow_graph.ts) | Builds predecessor and successor lists from control-flow targets. |
 | [pointer_return.ts](src/analysis/pointer_return.ts)         | Checks whether the declared result type contains a borrow.        |
 
