@@ -72,6 +72,8 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #8e3 | MIR     | `borrow` is an operand, like `copy` and `move`      | Consistent structure. Taking a reference creates a temporary value. It can be passed to a function/block or bound to a variable, just like `copy`, `move`, or `literal`.|
 | 2026-12-16 | #81e | MIR     | `branch` does not take any block arguments          | Simpler grammar, analysis, and lowering. `goto` can handle arguments at the end of its block. `branch` with arguments would require inserting edge blocks.|
 | 2026-12-16 | #e6c | MIR     | `goto` takes block arguments                        | Path-dependent control-flow joins are necessary. For static single assignment this requires either phi-nodes or block parameters. Block parameters in `goto` are simple.|
+| 2026-12-16 | #7e8 | MIR     | all function arguments are passed simultaneously    | Ensures there is no aliasing between arguments. Ensures all arguments are valid for the entire function call. Same ownership semantics regardless parameter order.|
+| 2026-12-16 | #d53 | MIR     | all block arguments are passed simultaneously       | Ensures there is no aliasing between arguments. Allows swapping variables. Same ownership semantics regardless of parameter order.|
 |            |        |         |                                                     | |
 
 The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
