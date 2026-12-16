@@ -50,6 +50,67 @@ describe("MIR: pointers", () => {
     expect(evaluate(lower(input))).toBe(11);
   });
 
+  it("must borrow the correct variable when there are several", () => {
+    // The values differ, the borrows are in reverse order, and subtraction is
+    // not commutative. So borrowing the wrong variable changes the result.
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int Int (Borrowed Int) (Borrowed Int) Int Int Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (let %1 (identity (constant 13)))
+        (let %2 (borrow %1))
+        (let %3 (borrow %0))
+        (let %4 (load (copy %2)))
+        (let %5 (load (copy %3)))
+        (let %6 (subtract (copy %4) (copy %5)))
+        (return %6)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        [
+          "locals",
+          ["Int"],
+          ["Int"],
+          ["Borrowed", ["Int"]],
+          ["Borrowed", ["Int"]],
+          ["Int"],
+          ["Int"],
+          ["Int"],
+        ],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%2", ["borrow", "%1"]],
+            ["let", "%3", ["borrow", "%0"]],
+            ["let", "%4", ["load", ["copy", "%2"]]],
+            ["let", "%5", ["load", ["copy", "%3"]]],
+            ["let", "%6", ["subtract", ["copy", "%4"], ["copy", "%5"]]],
+            ["return", "%6"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
+    expect(evaluate(lower(input))).toBe(2);
+  });
+
   it.skip("must support pointers as block arguments", () => {
     // TODO
   });
