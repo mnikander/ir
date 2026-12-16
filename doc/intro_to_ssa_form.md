@@ -60,7 +60,7 @@ allows us to `return` from a function. A control flow statement is always the
 last line of a block.
 
 In SSA form, control flow is usually expressed by grouping code into basic
-blocks and using a conditional and an unconditional `jump` or `branch` statement
+blocks and using a conditional and an unconditional `goto` or `branch` statement
 to jump from block to block. The first block is special, it is often called the
 "entry" block, and we are not allowed to jump to it from other blocks. That
 makes some optimizations and analyses easier.

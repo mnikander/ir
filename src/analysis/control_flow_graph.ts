@@ -49,7 +49,7 @@ function extract_successors(block: MIR.Block): MIR.BlockId[] {
       return [];
     } else if (line[0] === "branch") {
       return [line[2][1], line[3][1]];
-    } else if (line[0] === "jump") {
+    } else if (line[0] === "goto") {
       return [line[1][1]];
     } else {
       throw Error(

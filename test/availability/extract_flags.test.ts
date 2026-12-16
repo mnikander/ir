@@ -24,7 +24,7 @@ describe("extraction of block flags", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     expect(() =>
       extract_flags(
@@ -38,7 +38,7 @@ describe("extraction of block flags", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,
@@ -52,7 +52,7 @@ describe("extraction of block flags", () => {
   it("must extract binding of a block parameter", () => {
     const code: Block = ["block", ["bindings", "%0"], [
       "instructions",
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,
@@ -68,7 +68,7 @@ describe("extraction of block flags", () => {
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
       ["drop", "%0"],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,
@@ -84,7 +84,7 @@ describe("extraction of block flags", () => {
       "instructions",
       ["drop", "%0"],
       ["let", "%0", ["identity", ["constant", 42]]],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,
@@ -102,7 +102,7 @@ describe("extraction of block flags", () => {
       ["let", "%2", ["identity", ["constant", 2]]],
       ["let", "%3", ["identity", ["constant", 3]]],
       ["drop", "%3"],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,
@@ -121,7 +121,7 @@ describe("extraction of block flags", () => {
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
       ["let", "%1", ["identity", ["move", "%0"]]],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,
@@ -138,7 +138,7 @@ describe("extraction of block flags", () => {
       ["let", "%0", ["identity", ["constant", 0]]],
       ["let", "%1", ["identity", ["constant", 1]]],
       ["let", "%2", ["add", ["peek", "%0"], ["move", "%1"]]],
-      ["jump", ["target", "^1", ["arguments"]]],
+      ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(
       code,

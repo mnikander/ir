@@ -15,7 +15,7 @@ export function translate(
       return sort_ops(translate_let(line, points_to_set, position));
     case "drop":
       return sort_ops(translate_drop(line, points_to_set, position));
-    case "jump":
+    case "goto":
       return sort_ops(translate_jump(line, points_to_set, position));
     case "branch":
       return sort_ops(translate_branch(line, points_to_set, position));
@@ -51,7 +51,7 @@ function translate_drop(
 }
 
 function translate_jump(
-  line: MIR.Jump,
+  line: MIR.Goto,
   points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {

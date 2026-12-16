@@ -178,12 +178,12 @@ ${expected_lines.join("\n")}
 `);
   });
 
-  it("prints a jump with empty arguments", () => {
+  it("prints a goto with empty arguments", () => {
     const input: MIR.Program = [
       "program",
       ["function", ["parameters"], ["locals"], ["result", ["Int"]], ["block", [
         "bindings",
-      ], ["instructions", ["jump", ["target", "^42", ["arguments"]]]]]],
+      ], ["instructions", ["goto", ["target", "^42", ["arguments"]]]]]],
     ];
     expect(print(input)).toBe(`
 (program
@@ -194,7 +194,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings)
       (instructions
-        (jump (target ^42 (arguments)))))))
+        (goto (target ^42 (arguments)))))))
 `);
   });
 
@@ -209,7 +209,7 @@ ${expected_lines.join("\n")}
         [
           "block",
           ["bindings", "%0", "%1"],
-          ["instructions", ["jump", ["target", "^1", [
+          ["instructions", ["goto", ["target", "^1", [
             "arguments",
             ["peek", "%0"],
             ["move", "%1"],
@@ -238,7 +238,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings %0 %1)
       (instructions
-        (jump (target ^1 (arguments (peek %0) (move %1) (constant 42))))))
+        (goto (target ^1 (arguments (peek %0) (move %1) (constant 42))))))
     (block
       (bindings %2 %3 %4)
       (instructions

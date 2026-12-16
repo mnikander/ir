@@ -77,7 +77,7 @@ block, and returns it:
       (bindings %0)
       (instructions
         (let %1 (add (peek %0) (constant 42)))
-        (jump (target ^1 (arguments (peek %1))))))
+        (goto (target ^1 (arguments (peek %1))))))
     (block
       (bindings %2)
       (instructions
@@ -91,7 +91,7 @@ Function bodies use five instruction forms:
 | `(let VARIABLE OPERATION)`       | Define a variable with an operation's result |
 | `(drop VARIABLE)`                | Destroy a variable                           |
 | `(return VARIABLE)`              | Return a variable's value from the function  |
-| `(jump TARGET)`                  | Jump unconditionally to a block              |
+| `(goto TARGET)`                  | Jump unconditionally to a block              |
 | `(branch OPERAND TARGET TARGET)` | Choose a target based on a condition         |
 
 Every value-producing operation appears on the right-hand side of a `let`.
@@ -120,13 +120,13 @@ exactly one operand per destination binding, including edges not taken at
 runtime. Each variable has one static definition, either a binding or a `let`;
 that definition may execute repeatedly in a loop.
 
-A jump captures all arguments before writing destination bindings. A branch
+A `goto` captures all arguments before writing destination bindings. A branch
 evaluates its condition first, then captures only the chosen target's arguments.
 This preserves repeated sources and cyclic transfers: the following edge swaps
 `%0` and `%1` when the destination has `(bindings %0 %1)`:
 
 ```text
-(jump (target ^1 (arguments (peek %1) (peek %0))))
+(goto (target ^1 (arguments (peek %1) (peek %0))))
 ```
 
 For argument transfers, `move` consumes its source after capture and before

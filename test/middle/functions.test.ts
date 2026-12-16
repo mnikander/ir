@@ -178,7 +178,7 @@ describe("MIR: function call", () => {
         (let %4 (subtract (peek %0) (constant 1)))
         (let %5 (multiply (peek %0) (peek %1)))
         (let %6 (call @1 (arguments (peek %4) (peek %5))))
-        (jump (target ^2 (arguments (peek %6))))))
+        (goto (target ^2 (arguments (peek %6))))))
     (block
       (bindings %7)
       (instructions
@@ -239,7 +239,7 @@ describe("MIR: function call", () => {
               "peek",
               "%5",
             ]]]],
-            ["jump", ["target", "^2", ["arguments", ["peek", "%6"]]]],
+            ["goto", ["target", "^2", ["arguments", ["peek", "%6"]]]],
           ],
         ],
         [

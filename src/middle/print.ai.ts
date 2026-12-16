@@ -65,8 +65,8 @@ function print_line(line: MIR.Line): string {
         print_list("target", [line[2][1], print_arguments(line[2][2])]),
         print_list("target", [line[3][1], print_arguments(line[3][2])]),
       ]);
-    case "jump":
-      return print_list("jump", [
+    case "goto":
+      return print_list("goto", [
         print_list("target", [line[1][1], print_arguments(line[1][2])]),
       ]);
     default:

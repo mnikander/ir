@@ -31,7 +31,7 @@ function resolve(
   functions: Map<number, number>,
   blocks: Map<string, number>,
 ): LIR.Instruction {
-  if (instruction[1] === "jump") {
+  if (instruction[1] === "goto") {
     return [null, "goto", {
       line: get(
         blocks,

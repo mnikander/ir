@@ -19,13 +19,13 @@ export type Line         = Let | Drop | Terminator;
 export type Operation    = Call | Borrow | Load | Identity | Arithmetic | Comparison;
 export type Arithmetic   = Add | Subtract | Multiply | Divide | Remainder | Minimum | Maximum | Negative;
 export type Comparison   = Equal | Unequal | Less | LessEqual | Greater | GreaterEqual;
-export type Terminator   = Return | Jump | Branch;
+export type Terminator   = Return | Goto | Branch;
 export type Operand      = Peek | Move | Constant;
 
 export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a variable
 export type Drop         = [ tag: "drop",          VariableId ];
 export type Return       = [ tag: "return",        VariableId ];
-export type Jump         = [ tag: "jump",          target: Target ];
+export type Goto         = [ tag: "goto",          target: Target ];
 export type Branch       = [ tag: "branch",        condition: Operand, thenBlock: Target, elseBlock: Target ];
 export type Call         = [ tag: "call",          function: FunctionId, arguments: Arguments ];
 export type Borrow       = [ tag: "borrow",        Peek ]; // take the address of a variable and create a read-only pointer

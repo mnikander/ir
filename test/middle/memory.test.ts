@@ -81,14 +81,14 @@ describe("MIR: pointers", () => {
       (bindings)
       (instructions
         (drop %1)
-        (jump (target ^3 (arguments)))))
+        (goto (target ^3 (arguments)))))
     (block
       (bindings)
       (instructions
         (let %2 (borrow (peek %1)))
         (drop %2)
         (drop %1)
-        (jump (target ^3 (arguments)))))
+        (goto (target ^3 (arguments)))))
     (block
       (bindings)
       (instructions
@@ -123,7 +123,7 @@ describe("MIR: pointers", () => {
           [
             "instructions",
             ["drop", "%1"],
-            ["jump", ["target", "^3", ["arguments"]]],
+            ["goto", ["target", "^3", ["arguments"]]],
           ],
         ],
         [
@@ -134,7 +134,7 @@ describe("MIR: pointers", () => {
             ["let", "%2", ["borrow", ["peek", "%1"]]],
             ["drop", "%2"],
             ["drop", "%1"],
-            ["jump", ["target", "^3", ["arguments"]]],
+            ["goto", ["target", "^3", ["arguments"]]],
           ],
         ],
         [

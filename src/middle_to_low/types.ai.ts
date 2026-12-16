@@ -18,7 +18,7 @@ export type IndexedBlock = {
 
 export type BlockTarget = { function_id: number; block_id: number };
 export type FunctionTarget = { function_id: number };
-export type UnresolvedJump = [null, "jump", BlockTarget];
+export type UnresolvedJump = [null, "goto", BlockTarget];
 export type UnresolvedBranch = [
   null,
   "branch",

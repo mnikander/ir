@@ -7,8 +7,8 @@ import { evaluate } from "../../src/low/machine.ts";
 import { analyze } from "../../src/analysis/analyze.ts";
 import { is_ok, Result } from "../../src/availability/result.ts";
 
-describe("MIR: jump", () => {
-  it("must execute the correct line of code after an unconditional jump", () => {
+describe("MIR: goto", () => {
+  it("must execute the correct line of code after an unconditional goto", () => {
     // line CFG
     const text: string = `
 (program
@@ -19,7 +19,7 @@ describe("MIR: jump", () => {
     (block
       (bindings)
       (instructions
-        (jump (target ^2 (arguments)))))
+        (goto (target ^2 (arguments)))))
     (block
       (bindings)
       (instructions
@@ -43,7 +43,7 @@ describe("MIR: jump", () => {
           ["bindings"],
           [
             "instructions",
-            ["jump", ["target", "^2", ["arguments"]]],
+            ["goto", ["target", "^2", ["arguments"]]],
           ],
         ],
         [
@@ -234,12 +234,12 @@ describe("MIR: branch", () => {
       (bindings)
       (instructions
         (let %3 (add (peek %0) (peek %1)))
-        (jump (target ^3 (arguments (peek %3))))))
+        (goto (target ^3 (arguments (peek %3))))))
     (block
       (bindings)
       (instructions
         (let %4 (add (peek %1) (peek %2)))
-        (jump (target ^3 (arguments (peek %4))))))
+        (goto (target ^3 (arguments (peek %4))))))
     (block
       (bindings %5)
       (instructions
@@ -274,7 +274,7 @@ describe("MIR: branch", () => {
           [
             "instructions",
             ["let", "%3", ["add", ["peek", "%0"], ["peek", "%1"]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%3"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%3"]]]],
           ],
         ],
         [
@@ -283,7 +283,7 @@ describe("MIR: branch", () => {
           [
             "instructions",
             ["let", "%4", ["add", ["peek", "%1"], ["peek", "%2"]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%4"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%4"]]]],
           ],
         ],
         [
@@ -375,7 +375,7 @@ describe("MIR: branch", () => {
 });
 
 describe("MIR: block parameters (control flow join)", () => {
-  it("block bindings must assign from the correct register after an unconditional jump", () => {
+  it("block bindings must assign from the correct register after an unconditional goto", () => {
     const text: string = `
 (program
   (function
@@ -385,17 +385,17 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (jump (target ^2 (arguments)))))
+        (goto (target ^2 (arguments)))))
     (block
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (jump (target ^3 (arguments (peek %0))))))
+        (goto (target ^3 (arguments (peek %0))))))
     (block
       (bindings)
       (instructions
         (let %1 (identity (constant 13)))
-        (jump (target ^3 (arguments (peek %1))))))
+        (goto (target ^3 (arguments (peek %1))))))
     (block
       (bindings %2)
       (instructions
@@ -413,7 +413,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["jump", ["target", "^2", ["arguments"]]],
+            ["goto", ["target", "^2", ["arguments"]]],
           ],
         ],
         [
@@ -422,7 +422,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%0"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%0"]]]],
           ],
         ],
         [
@@ -431,7 +431,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%1", ["identity", ["constant", 13]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%1"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%1"]]]],
           ],
         ],
         [
@@ -479,7 +479,7 @@ describe("MIR: block parameters (control flow join)", () => {
         (let %0 (identity (constant 0)))
         (let %1 (identity (constant 1)))
         (let %2 (identity (constant 3)))
-        (jump (target ^1 (arguments (peek %0))))))
+        (goto (target ^1 (arguments (peek %0))))))
     (block
       (bindings %3)
       (instructions
@@ -506,7 +506,7 @@ describe("MIR: block parameters (control flow join)", () => {
             ["let", "%0", ["identity", ["constant", 0]]],
             ["let", "%1", ["identity", ["constant", 1]]],
             ["let", "%2", ["identity", ["constant", 3]]],
-            ["jump", ["target", "^1", ["arguments", ["peek", "%0"]]]],
+            ["goto", ["target", "^1", ["arguments", ["peek", "%0"]]]],
           ],
         ],
         [
@@ -568,17 +568,17 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %1 (identity (constant 11)))
-        (jump (target ^4 (arguments (peek %1) (peek %1))))))
+        (goto (target ^4 (arguments (peek %1) (peek %1))))))
     (block
       (bindings)
       (instructions
         (let %2 (identity (constant 13)))
-        (jump (target ^3 (arguments)))))
+        (goto (target ^3 (arguments)))))
     (block
       (bindings)
       (instructions
         (let %3 (identity (constant 281)))
-        (jump (target ^4 (arguments (peek %2) (peek %3))))))
+        (goto (target ^4 (arguments (peek %2) (peek %3))))))
     (block
       (bindings %4 %5)
       (instructions
@@ -615,7 +615,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%1", ["identity", ["constant", 11]]],
-            ["jump", ["target", "^4", ["arguments", ["peek", "%1"], [
+            ["goto", ["target", "^4", ["arguments", ["peek", "%1"], [
               "peek",
               "%1",
             ]]]],
@@ -627,7 +627,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["constant", 13]]],
-            ["jump", ["target", "^3", ["arguments"]]],
+            ["goto", ["target", "^3", ["arguments"]]],
           ],
         ],
         [
@@ -636,7 +636,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%3", ["identity", ["constant", 281]]],
-            ["jump", ["target", "^4", ["arguments", ["peek", "%2"], [
+            ["goto", ["target", "^4", ["arguments", ["peek", "%2"], [
               "peek",
               "%3",
             ]]]],
@@ -680,7 +680,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (jump (target ^1 (arguments)))))
+        (goto (target ^1 (arguments)))))
     (block
       (bindings)
       (instructions
@@ -691,7 +691,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %2 (identity (constant 13)))
-        (jump (target ^3 (arguments (peek %2))))))
+        (goto (target ^3 (arguments (peek %2))))))
     (block
       (bindings %3)
       (instructions
@@ -709,7 +709,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["jump", ["target", "^1", ["arguments"]]],
+            ["goto", ["target", "^1", ["arguments"]]],
           ],
         ],
         [
@@ -733,7 +733,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["constant", 13]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%2"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%2"]]]],
           ],
         ],
         [
@@ -784,7 +784,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %2 (identity (constant 1)))
-        (jump (target ^3 (arguments (peek %2))))))
+        (goto (target ^3 (arguments (peek %2))))))
     (block
       (bindings %3)
       (instructions
@@ -831,7 +831,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["constant", 1]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%2"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%2"]]]],
           ],
         ],
         [
@@ -882,7 +882,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %2 (identity (constant 1)))
-        (jump (target ^3 (arguments (peek %2))))))
+        (goto (target ^3 (arguments (peek %2))))))
     (block
       (bindings %3)
       (instructions
@@ -929,7 +929,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["constant", 1]]],
-            ["jump", ["target", "^3", ["arguments", ["peek", "%2"]]]],
+            ["goto", ["target", "^3", ["arguments", ["peek", "%2"]]]],
           ],
         ],
         [

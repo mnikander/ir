@@ -52,7 +52,7 @@ function lower_line(line: MIR.Line, context: Context, next: number): Result {
       next_temporary: next,
     };
   }
-  if (line[0] === "jump") return lower_transfer(line[1], context, next);
+  if (line[0] === "goto") return lower_transfer(line[1], context, next);
   if (line[0] === "branch") {
     const prepared = prepare_operands([line[1]], next, "moves");
     next = prepared.next;
@@ -109,7 +109,7 @@ function lower_transfer(
   return {
     instructions: [...prepared.before, ...prepared.after, ...writes, [
       null,
-      "jump",
+      "goto",
       {
         function_id: context.function_id,
         block_id,

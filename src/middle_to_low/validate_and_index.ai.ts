@@ -103,7 +103,7 @@ function validate_terminator(
   variables: number,
   blocks: IndexedBlock[],
 ): void {
-  if (line[0] === "jump") validate_target(line[1], variables, blocks);
+  if (line[0] === "goto") validate_target(line[1], variables, blocks);
   else if (line[0] === "branch") {
     validate_operand(line[1], variables);
     validate_target(line[2], variables, blocks);

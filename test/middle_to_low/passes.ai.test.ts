@@ -88,7 +88,7 @@ describe("MIR to LIR micro-passes", () => {
       program([["let", "%0", ["identity", ["peek", "%1"]]], ["return", "%0"]]),
       program([["drop", "%1"], ["return", "%0"]]),
       program([["return", "%1"]]),
-      program([["jump", target("^1")]]),
+      program([["goto", target("^1")]]),
       program([["branch", ["constant", 1], target("^0"), target("^1")]]),
       program([["let", "%0", ["call", "@1", ["arguments"]]], ["return", "%0"]]),
       with_blocks([
@@ -96,7 +96,7 @@ describe("MIR to LIR micro-passes", () => {
         block(["%1"], ["return", "%0"]),
       ]),
       with_blocks([
-        block([], ["jump", target("^1", ["peek", "%1"])]),
+        block([], ["goto", target("^1", ["peek", "%1"])]),
         block(["%0"], ["return", "%0"]),
       ]),
     ];
@@ -143,7 +143,7 @@ describe("MIR to LIR micro-passes", () => {
     ) {
       for (
         const terminator of [
-          ["jump", target("^1", ...args)],
+          ["goto", target("^1", ...args)],
           [
             "branch",
             ["constant", 1],
@@ -182,10 +182,10 @@ describe("MIR to LIR micro-passes", () => {
     expect(output).not.toContainEqual([1, "drop"]);
   });
 
-  it("lowers jump bindings inline with constants and repeated sources", () => {
+  it("lowers goto bindings inline with constants and repeated sources", () => {
     const input = with_blocks([
       block([], ["let", "%0", ["identity", ["constant", 7]]], [
-        "jump",
+        "goto",
         target("^1", ["peek", "%0"], ["peek", "%0"], ["constant", 3]),
       ]),
       block(
@@ -269,7 +269,7 @@ describe("MIR to LIR micro-passes", () => {
   it("selects the branch before a transfer overwrites its condition", () => {
     for (const initial of [0, 1]) {
       const input = with_blocks([
-        block([], ["jump", target("^1", ["constant", initial])]),
+        block([], ["goto", target("^1", ["constant", initial])]),
         block(["%0"], [
           "branch",
           ["peek", "%0"],
@@ -307,7 +307,7 @@ describe("MIR to LIR micro-passes", () => {
       const result = MIR.variable_id(width + 3);
       const input = with_blocks([
         block([], [
-          "jump",
+          "goto",
           target(
             "^1",
             ...variables.map((
