@@ -67,6 +67,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #b4e | term    | use the terms `copy` and `move` for variable access | Well-known terms. They create a temporary value which can be used for computation.|
 | 2026-12-16 | #345 | MIR     | the `identity` instruction binds a temporary value  | Consistent structure in MIR grammar. `(let %1 (identity (copy %0))` looks strange at first, but the `copy` creates a temporary value from `%0` and `identity` stores it.|
 | 2026-11-27 | #8fb | MIR     | `borrow` is not a `copy` of the variable            | Borrowing a variable, i.e. taking its address, does not involve copying. A `no_copy` variable can be borrowed. Availability analysis must ensure the variable is Available.|
+| 2026-11-29 | #81e | MIR     | arguments to `branch` cannot `move`                 | Enforcee the structure which analysis and lowering require. Blocks can have several successor and predecessor blocks. A `move` on 'branch' must occur in an edge block.|
 |            |        |         |                                                     | |
 
 The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
@@ -87,7 +88,6 @@ None of them are in the implementation.
 | 2026-11-29 | #297 | MIR     | TODO: `no_escape` poisons its constituent types           | Soundness. In a function takes a `no_escape` tuple of references as an argument, neither the tuple nor any of the references inside it are part of the result's lifetime.|
 | 2026-11-29 | #519 | MIR     | TODO: do NOT use a qualifier for 'borrowable' variables   | Better compiler optimization. If a variable and a reference to it exist, but the reference is never used, the compiler should be free to place the variable in a register.|
 | 2026-11-29 | #9c3 | MIR     | TODO: variables must be dropped explicitly on all paths   | Clear semantics for `drop` and `return`. Linear IR is easy to check. Replaces `must_drop`. Surface language chooses how/where to `drop`. Allow RAII + tailcall optimization.|
-| 2026-11-29 | #81e | MIR     | TODO: arguments to `branch` cannot `move`                 | Clear semantics. Blocks can have several successor and predecessor blocks. A `move` on branch must occur on the edge. This should be encoded explicitly with an edge block.|
 | 2026-11-29 | #40d | impl    | TODO: power-set lattice for availability analysis         | Accepts more valid programs. A variable which is `{Undefined, Dropped}` can be re-defined. A variable which only encodes 'Ambiguous' has lost that information.|
 |            |        |         |                                                     | |
 
