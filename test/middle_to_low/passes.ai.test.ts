@@ -19,6 +19,13 @@ function target(id: MIR.BlockId, ...operands: MIR.Operand[]): MIR.Target {
   return ["target", id, ["arguments", ...operands]];
 }
 
+function branch_target(
+  id: MIR.BlockId,
+  ...operands: (MIR.Copy | MIR.Constant)[]
+): MIR.BranchTarget {
+  return ["target", id, ["arguments", ...operands]];
+}
+
 function func(blocks: MIR.Block[], locals = 1, parameters = 0): MIR.Function {
   const integers = (count: number): MIR.Type[] =>
     Array.from({ length: count }, () => ["Int"]);
@@ -90,7 +97,12 @@ describe("MIR to LIR micro-passes", () => {
       program([["drop", "%1"], ["return", "%0"]]),
       program([["return", "%1"]]),
       program([["goto", target("^1")]]),
-      program([["branch", ["constant", 1], target("^0"), target("^1")]]),
+      program([[
+        "branch",
+        ["constant", 1],
+        branch_target("^0"),
+        branch_target("^1"),
+      ]]),
       program([["let", "%0", ["call", "@1", ["arguments"]]], ["return", "%0"]]),
       with_blocks([
         block([], ["return", "%0"]),
@@ -140,7 +152,10 @@ describe("MIR to LIR micro-passes", () => {
 
   it("rejects missing and excess arguments on every edge", () => {
     for (
-      const args of [[], [["constant", 1], ["constant", 2]]] as MIR.Operand[][]
+      const args of [[], [["constant", 1], [
+        "constant",
+        2,
+      ]]] as (MIR.Copy | MIR.Constant)[][]
     ) {
       for (
         const terminator of [
@@ -148,8 +163,8 @@ describe("MIR to LIR micro-passes", () => {
           [
             "branch",
             ["constant", 1],
-            target("^1", ["constant", 1]),
-            target("^1", ...args),
+            branch_target("^1", ["constant", 1]),
+            branch_target("^1", ...args),
           ],
         ] as MIR.Terminator[]
       ) {
@@ -218,7 +233,12 @@ describe("MIR to LIR micro-passes", () => {
 
   it("keeps empty-argument branches direct", () => {
     const input = with_blocks([
-      block([], ["branch", ["constant", 1], target("^1"), target("^2")]),
+      block([], [
+        "branch",
+        ["constant", 1],
+        branch_target("^1"),
+        branch_target("^2"),
+      ]),
       block([], ["let", "%0", ["identity", ["constant", 11]]], [
         "return",
         "%0",
@@ -242,8 +262,8 @@ describe("MIR to LIR micro-passes", () => {
         block([], [
           "branch",
           ["constant", condition],
-          target("^1", ["constant", 11]),
-          target("^1", ["constant", 13]),
+          branch_target("^1", ["constant", 11]),
+          branch_target("^1", ["constant", 13]),
         ]),
         block(["%0"], ["return", "%0"]),
       ]);
@@ -259,8 +279,8 @@ describe("MIR to LIR micro-passes", () => {
 
   it("does not read unavailable arguments on an untaken arm", () => {
     for (const condition of [0, 1]) {
-      const available = target("^1", ["constant", 42]);
-      const unavailable = target("^1", ["copy", "%0"]);
+      const available = branch_target("^1", ["constant", 42]);
+      const unavailable = branch_target("^1", ["copy", "%0"]);
       const input = with_blocks([
         block(
           [],
@@ -286,8 +306,8 @@ describe("MIR to LIR micro-passes", () => {
         block(["%0"], [
           "branch",
           ["copy", "%0"],
-          target("^1", ["constant", 0]),
-          target("^2"),
+          branch_target("^1", ["constant", 0]),
+          branch_target("^2"),
         ]),
         block([], ["return", "%0"]),
       ]);
@@ -300,8 +320,8 @@ describe("MIR to LIR micro-passes", () => {
       block([], ["let", "%0", ["identity", ["constant", 1]]], [
         "branch",
         ["move", "%0"],
-        target("^1", ["constant", 11]),
-        target("^1", ["constant", 13]),
+        branch_target("^1", ["constant", 11]),
+        branch_target("^1", ["constant", 13]),
       ]),
       block(["%1"], ["return", "%1"]),
     ], 2);
@@ -339,15 +359,15 @@ describe("MIR to LIR micro-passes", () => {
         ]]], [
           "branch",
           ["copy", condition],
-          target(
+          branch_target(
             "^1",
             ...variables.map((
               _,
               index,
-            ): MIR.Operand => ["copy", variables[(index + 1) % width]]),
+            ): MIR.Copy => ["copy", variables[(index + 1) % width]]),
             ["copy", next_counter],
           ),
-          target("^2"),
+          branch_target("^2"),
         ]),
         block([], ["let", result, ["subtract", ["copy", variables[0]], [
           "copy",
@@ -364,8 +384,8 @@ describe("MIR to LIR micro-passes", () => {
         block([], [
           "branch",
           ["constant", 1],
-          target("^1", ["constant", value]),
-          target("^1", ["constant", 0]),
+          branch_target("^1", ["constant", value]),
+          branch_target("^1", ["constant", 0]),
         ]),
         block(["%0"], ["return", "%0"]),
       ]);

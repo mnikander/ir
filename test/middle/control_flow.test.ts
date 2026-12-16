@@ -753,6 +753,140 @@ describe("MIR: block parameters (control flow join)", () => {
     expect(evaluate(lower(input))).toBe(13);
   });
 
+  it("must move a variable in an explicit edge block", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (branch (constant 1) (target ^1 (arguments)) (target ^2 (arguments (constant 13))))))
+    (block
+      (bindings)
+      (instructions
+        (goto (target ^2 (arguments (move %0))))))
+    (block
+      (bindings %1)
+      (instructions
+        (return %1)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["constant", 11]]],
+            [
+              "branch",
+              ["constant", 1],
+              ["target", "^1", ["arguments"]],
+              ["target", "^2", ["arguments", ["constant", 13]]],
+            ],
+          ],
+        ],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["goto", ["target", "^2", ["arguments", ["move", "%0"]]]],
+          ],
+        ],
+        [
+          "block",
+          ["bindings", "%1"],
+          [
+            "instructions",
+            ["return", "%1"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
+    expect(evaluate(lower(input))).toBe(11);
+  });
+
+  it("must not move a variable when the edge block is not taken", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (constant 11)))
+        (branch (constant 0) (target ^1 (arguments)) (target ^2 (arguments (constant 13))))))
+    (block
+      (bindings)
+      (instructions
+        (goto (target ^2 (arguments (move %0))))))
+    (block
+      (bindings %1)
+      (instructions
+        (return %1)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["constant", 11]]],
+            [
+              "branch",
+              ["constant", 0],
+              ["target", "^1", ["arguments"]],
+              ["target", "^2", ["arguments", ["constant", 13]]],
+            ],
+          ],
+        ],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["goto", ["target", "^2", ["arguments", ["move", "%0"]]]],
+          ],
+        ],
+        [
+          "block",
+          ["bindings", "%1"],
+          [
+            "instructions",
+            ["return", "%1"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    const analysis: Result<undefined> = analyze(input[1]);
+    expect(is_ok(analysis)).toBe(true);
+    expect(evaluate(lower(input))).toBe(13);
+  });
+
   it("must allow assignment when three inputs are available", () => {
     //
     //        Entry

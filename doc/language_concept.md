@@ -108,37 +108,38 @@ The language is structured as follows:
 The syntax is given by the following context-free grammar:
 ```abnf
 ; programs, functions, and blocks
-program     = *function                       ; a program is a list of functions
-function    = "function" functionId *parameter *block
-block       = "block" blockId *parameter *(define / drop) terminator
-parameter   = "parameter" *variableId
-terminator  = goto / branch / return
+program      = *function                       ; a program is a list of functions
+function     = "function" functionId *parameter *block
+block        = "block" blockId *parameter *(define / drop) terminator
+parameter    = "parameter" *variableId
+terminator   = goto / branch / return
 
 ; basic forms
-define      = "define" variableId expression  ; create a variable
-drop        = "drop" variableId               ; destroy a variable
-goto        = "goto" target                   ; unconditional branch
-branch      = "branch" operand target target  ; conditional branch
-return      = "return" variableId             ; return from a function
+define       = "define" variableId expression      ; create a variable
+drop         = "drop" variableId                   ; destroy a variable
+goto         = "goto" target                       ; unconditional branch
+branch       = "branch" operand branchTarget branchTarget ; conditional branch
+return       = "return" variableId                 ; return from a function
 
 ; expressions
-expression  = identity / call / reference / dereference / unary / binary
-identity    = "identity" operand              ; copy/forward an operand
-call        = "call" functionId *operand      ; function call
-reference   = "reference" copy                ; create reference to a variable
-dereference = "dereference" (copy / move)     ; access the underlying variable
-unary       = "unary" operand                 ; placebo for: not, negate
-binary      = "binary" operand operand        ; placebo for: add, subtract, ...
+expression   = identity / call / reference / dereference / unary / binary
+identity     = "identity" operand                  ; copy/forward an operand
+call         = "call" functionId *operand          ; function call
+reference    = "reference" copy                    ; create reference to a variable
+dereference  = "dereference" (copy / move)         ; access the underlying variable
+unary        = "unary" operand                     ; placebo for: not, negate
+binary       = "binary" operand operand            ; placebo for: add, subtract, ...
 
 ; jump targets, operands, identifiers
-target      = "target" blockId *operand       ; branch-target with arguments
-operand     = copy / move / constant          ; all three kinds of operands
-copy        = "copy" variableId               ; access/read variable
-move        = "move" variableId               ; transfer ownership to operation
-constant    = "constant" 1*DIGIT              ; an 'immediate' value
-variableId  = "%"1*(ALPHA | DIGIT)            ; %x is a variable id
-blockId     = "^"1*(ALPHA | DIGIT)            ; ^entry is a block id
-functionId  = "@"1*(ALPHA | DIGIT)            ; @foo is a function id
+target       = "target" blockId *operand           ; goto-target with arguments
+branchTarget = "target" blockId *(copy / constant) ; branch-target with arguments, which cannot move
+operand      = copy / move / constant              ; all three kinds of operands
+copy         = "copy" variableId                   ; access/read variable
+move         = "move" variableId                   ; transfer ownership to operation
+constant     = "constant" 1*DIGIT                  ; an 'immediate' value
+variableId   = "%"1*(ALPHA | DIGIT)                ; %x is a variable id
+blockId      = "^"1*(ALPHA | DIGIT)                ; ^entry is a block id
+functionId   = "@"1*(ALPHA | DIGIT)                ; @foo is a function id
 ```
 This grammar is in [augmented Backus-Naur form (ABNF)](https://en.wikipedia.org/wiki/Augmented_Backus%E2%80%93Naur_form), though whitespace with the 'WSP' keyword has been omitted for clarity.
 The implementation uses [symbolic expressions](https://en.wikipedia.org/wiki/S-expression) with approximately the above keywords and structure.

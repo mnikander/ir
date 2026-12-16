@@ -2,7 +2,7 @@ import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { linewise_availability } from "../../src/availability/linewise_availability.ts";
 import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
-import { Block } from "../../src/middle/middle_grammar.ts";
+import { Block, BranchArguments } from "../../src/middle/middle_grammar.ts";
 import { VariableState } from "../../src/availability/lattices.ts";
 
 const empty_block: Block = ["block", ["bindings"], ["instructions"]];
@@ -1051,36 +1051,7 @@ describe("branch with arguments", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  // KNOWN ISSUE / TODO:
-  // This test-case highlights a known issue with the current implementation.
-  // A 'drop' in a branch instruction must be evaluated on the respective CFG edge
-  // and not in the last line of the block.
-  it.skip("must accept Available moved argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        // Doing a 'move %0' in both targets is legal, because we only execute
-        // one of them. No double-drop takes place.
-        ["target", "^1", ["arguments", ["move", "%0"]]],
-        ["target", "^2", ["arguments", ["move", "%0"]]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[]],
-      ["Available"],
-    );
-    expect(is_ok(result)).toBe(true);
-    expect(result[1][0]).toEqual("Destroyed");
-  });
-
-  // KNOWN ISSUE / TODO:
-  // This test-case highlights a known issue with the current implementation.
-  // A 'drop' in a branch instruction must be evaluated on the respective CFG edge
-  // and not in the last line of the block.
-  it.skip("must accept multiple arguments", () => {
+  it("must accept multiple arguments", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       [
@@ -1089,12 +1060,12 @@ describe("branch with arguments", () => {
         [
           "target",
           "^1",
-          ["arguments", ["constant", 42], ["copy", "%0"], ["move", "%1"]],
+          ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
         ],
         [
           "target",
           "^2",
-          ["arguments", ["constant", 42], ["copy", "%0"], ["move", "%1"]],
+          ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
         ],
       ],
     ]];
@@ -1105,7 +1076,7 @@ describe("branch with arguments", () => {
     );
     expect(is_ok(result)).toBe(true);
     expect(result[1][0]).toEqual("Available");
-    expect(result[1][1]).toEqual("Destroyed");
+    expect(result[1][1]).toEqual("Available");
   });
 
   it("must reject borrows invalidated during the branch instruction", () => {
@@ -1113,16 +1084,34 @@ describe("branch with arguments", () => {
       "instructions",
       [
         "branch",
-        ["constant", 1],
         // %0 is moved so %1 becomes dangling
-        ["target", "^1", ["arguments", ["copy", "%1"], ["move", "%0"]]],
-        ["target", "^2", ["arguments", ["copy", "%1"], ["move", "%0"]]],
+        ["move", "%0"],
+        ["target", "^1", ["arguments", ["copy", "%1"]]],
+        ["target", "^2", ["arguments", ["copy", "%1"]]],
       ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
       ["Available", "Available"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
+
+  it("must reject an argument which is moved by the condition", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      [
+        "branch",
+        ["move", "%0"],
+        ["target", "^1", ["arguments", ["copy", "%0"]]],
+        ["target", "^2", ["arguments"]],
+      ],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[]],
+      ["Available"],
     );
     expect(is_failure(result)).toBe(true);
   });

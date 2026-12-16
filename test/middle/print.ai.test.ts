@@ -221,7 +221,7 @@ ${expected_lines.join("\n")}
           ["bindings", "%2", "%3", "%4"],
           ["instructions", ["branch", ["copy", "%3"], ["target", "^2", [
             "arguments",
-            ["move", "%4"],
+            ["copy", "%4"],
             ["constant", 7],
           ]], ["target", "^3", ["arguments", ["copy", "%2"]]]]],
         ],
@@ -242,7 +242,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings %2 %3 %4)
       (instructions
-        (branch (copy %3) (target ^2 (arguments (move %4) (constant 7))) (target ^3 (arguments (copy %2))))))
+        (branch (copy %3) (target ^2 (arguments (copy %4) (constant 7))) (target ^3 (arguments (copy %2))))))
     (block
       (bindings %5 %6)
       (instructions

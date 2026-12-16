@@ -67,11 +67,10 @@ function translate_branch(
   position: number,
 ): Op[] {
   const cond: MIR.Operand = line[1];
-  const left_args: MIR.Arguments = line[2][2];
-  const right_args: MIR.Arguments = line[3][2];
+  const left_args: MIR.BranchArguments = line[2][2];
+  const right_args: MIR.BranchArguments = line[3][2];
   return [
     ...translate_operand(cond, points_to_set, position),
-    // TODO: The following code is incorrect, since only one of the two argument translations is ever actually executed. These transfers do not happen as part of this CFG block, they happen along the edge to the successor block or upon entry into the successor block.
     ...translate_arguments(left_args, points_to_set, position),
     ...translate_arguments(right_args, points_to_set, position),
   ];

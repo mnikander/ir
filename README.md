@@ -114,11 +114,14 @@ The first block binds function arguments to their canonical parameter IDs:
 can bind any declared variable IDs. Calls must supply exactly the declared
 number of parameters.
 
-Each control-flow edge is `(target BLOCK (arguments OPERAND...))`. Branch
-targets can pass different arguments to their successors. Every edge must supply
-exactly one operand per destination binding, including edges not taken at
-runtime. Each variable has one static definition, either a binding or a `let`;
-that definition may execute repeatedly in a loop.
+Each control-flow edge is `(target BLOCK (arguments OPERAND...))`. A `goto`
+accepts any operand as an argument. The arguments of a `branch` can only be
+`(copy %N)` or `(constant N)`; to `move` a variable along one of its edges,
+branch to an explicit edge block which ends in a `goto`. Branch targets can pass
+different arguments to their successors. Every edge must supply exactly one
+operand per destination binding, including edges not taken at runtime. Each
+variable has one static definition, either a binding or a `let`; that definition
+may execute repeatedly in a loop.
 
 A `goto` captures all arguments before writing destination bindings. A branch
 evaluates its condition first, then captures only the chosen target's arguments.
@@ -129,8 +132,8 @@ This preserves repeated sources and cyclic transfers: the following edge swaps
 (goto (target ^1 (arguments (copy %1) (copy %0))))
 ```
 
-For argument transfers, `move` consumes its source after capture and before
-bindings are written. Runtime rules reject writing into a destroyed slot;
+In the arguments of a `goto`, `move` consumes its source after capture and
+before bindings are written. Runtime rules reject writing into a destroyed slot;
 support for consuming and later rebinding a block variable remains deferred, as
 does coverage of pointers passed as block arguments.
 

@@ -28,7 +28,7 @@ A complete function has the following structure:
 | `let`    | `(let %0 (identity (constant 42)))`        | `Variable, Operation`       | Define variable %0 with the value 42                                   |
 | `drop`   | `(drop %0)`                                | `Variable`                  | Destroy variable %0                                                    |
 | `goto`   | `(goto (target ^1 (arguments (copy %0))))` | `Target`                    | Unconditional branch to block #1, passing variable %0                  |
-| `branch` | `(branch (copy %0) (target ^1 (arguments (constant 42))) (target ^2 (arguments)))` | `Boolean, Target, Target` | Branch to block #1 with argument 42 when true, else block #2 with no arguments |
+| `branch` | `(branch (copy %0) (target ^1 (arguments (constant 42))) (target ^2 (arguments)))` | `Boolean, Target, Target` | Branch to block #1 with argument 42 when true, else block #2 with no arguments. Arguments can be `copy` or `constant`, not `move`.|
 | `return` | `(return %0)`                              | `Variable`                         | Return the value of variable %0 from the function                      |
 
 ## Value-Producing Operations
