@@ -113,9 +113,9 @@ function print_arguments([, ...arguments_]: MIR.Arguments): string {
   return print_list("arguments", arguments_.map(print_input));
 }
 
-function print_input(input: MIR.Peek | MIR.Move | MIR.Constant): string {
+function print_input(input: MIR.Copy | MIR.Move | MIR.Constant): string {
   switch (input[0]) {
-    case "peek":
+    case "copy":
       return print_access(input);
     case "move":
       return print_consume(input);
@@ -130,8 +130,8 @@ function print_let([, variable, value]: MIR.Let): string {
   return print_list("let", [variable, print_value(value)]);
 }
 
-function print_access([, variable]: MIR.Peek): string {
-  return `(peek ${variable})`;
+function print_access([, variable]: MIR.Copy): string {
+  return `(copy ${variable})`;
 }
 
 function print_consume([, variable]: MIR.Move): string {

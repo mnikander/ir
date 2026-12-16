@@ -20,7 +20,7 @@ describe("MIR: function call", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (call @1 (arguments (peek %1))))
+        (let %2 (call @1 (arguments (copy %1))))
         (return %2))))
   (function
     (parameters Int)
@@ -45,7 +45,7 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
             ["let", "%1", ["identity", ["constant", 13]]],
-            ["let", "%2", ["call", "@1", ["arguments", ["peek", "%1"]]]],
+            ["let", "%2", ["call", "@1", ["arguments", ["copy", "%1"]]]],
             ["return", "%2"],
           ],
         ],
@@ -86,7 +86,7 @@ describe("MIR: function call", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (call @1 (arguments (peek %0) (peek %1))))
+        (let %2 (call @1 (arguments (copy %0) (copy %1))))
         (return %2))))
   (function
     (parameters Int Int)
@@ -111,8 +111,8 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
             ["let", "%1", ["identity", ["constant", 13]]],
-            ["let", "%2", ["call", "@1", ["arguments", ["peek", "%0"], [
-              "peek",
+            ["let", "%2", ["call", "@1", ["arguments", ["copy", "%0"], [
+              "copy",
               "%1",
             ]]]],
             ["return", "%2"],
@@ -161,7 +161,7 @@ describe("MIR: function call", () => {
       (instructions
         (let %0 (identity (constant 5)))
         (let %1 (identity (constant 1)))
-        (let %2 (call @1 (arguments (peek %0) (peek %1))))
+        (let %2 (call @1 (arguments (copy %0) (copy %1))))
         (return %2))))
   (function
     (parameters Int Int)
@@ -170,15 +170,15 @@ describe("MIR: function call", () => {
     (block
       (bindings %0 %1)
       (instructions
-        (let %3 (equal (peek %0) (constant 1)))
-        (branch (peek %3) (target ^2 (arguments (peek %1))) (target ^1 (arguments)))))
+        (let %3 (equal (copy %0) (constant 1)))
+        (branch (copy %3) (target ^2 (arguments (copy %1))) (target ^1 (arguments)))))
     (block
       (bindings)
       (instructions
-        (let %4 (subtract (peek %0) (constant 1)))
-        (let %5 (multiply (peek %0) (peek %1)))
-        (let %6 (call @1 (arguments (peek %4) (peek %5))))
-        (goto (target ^2 (arguments (peek %6))))))
+        (let %4 (subtract (copy %0) (constant 1)))
+        (let %5 (multiply (copy %0) (copy %1)))
+        (let %6 (call @1 (arguments (copy %4) (copy %5))))
+        (goto (target ^2 (arguments (copy %6))))))
     (block
       (bindings %7)
       (instructions
@@ -198,8 +198,8 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%0", ["identity", ["constant", 5]]],
             ["let", "%1", ["identity", ["constant", 1]]],
-            ["let", "%2", ["call", "@1", ["arguments", ["peek", "%0"], [
-              "peek",
+            ["let", "%2", ["call", "@1", ["arguments", ["copy", "%0"], [
+              "copy",
               "%1",
             ]]]],
             ["return", "%2"],
@@ -216,12 +216,12 @@ describe("MIR: function call", () => {
           ["bindings", "%0", "%1"],
           [
             "instructions",
-            ["let", "%3", ["equal", ["peek", "%0"], ["constant", 1]]],
+            ["let", "%3", ["equal", ["copy", "%0"], ["constant", 1]]],
             [
               "branch",
-              ["peek", "%3"],
+              ["copy", "%3"],
               ["target", "^2", ["arguments", [
-                "peek",
+                "copy",
                 "%1",
               ]]],
               ["target", "^1", ["arguments"]],
@@ -233,13 +233,13 @@ describe("MIR: function call", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%4", ["subtract", ["peek", "%0"], ["constant", 1]]],
-            ["let", "%5", ["multiply", ["peek", "%0"], ["peek", "%1"]]],
-            ["let", "%6", ["call", "@1", ["arguments", ["peek", "%4"], [
-              "peek",
+            ["let", "%4", ["subtract", ["copy", "%0"], ["constant", 1]]],
+            ["let", "%5", ["multiply", ["copy", "%0"], ["copy", "%1"]]],
+            ["let", "%6", ["call", "@1", ["arguments", ["copy", "%4"], [
+              "copy",
               "%5",
             ]]]],
-            ["goto", ["target", "^2", ["arguments", ["peek", "%6"]]]],
+            ["goto", ["target", "^2", ["arguments", ["copy", "%6"]]]],
           ],
         ],
         [

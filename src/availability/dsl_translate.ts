@@ -163,7 +163,7 @@ function translate_call(
 ): Op[] {
   const [, ...o] = call[2];
   const operands: MIR.Operand[] = o; // type check
-  const variables: (MIR.Peek | MIR.Move)[] = operands.filter((o) =>
+  const variables: (MIR.Copy | MIR.Move)[] = operands.filter((o) =>
     o[0] !== "constant"
   );
   const pointee_uses: Op[][] = variables.map((v) =>
@@ -194,7 +194,7 @@ function translate_operand(
   position: number,
 ): Op[] {
   switch (o[0]) {
-    case "peek":
+    case "copy":
       return [...use_pointees(o[1], points_to_set, position), [
         "use",
         o[1],

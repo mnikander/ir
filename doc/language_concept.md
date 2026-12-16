@@ -95,7 +95,7 @@ The language is structured as follows:
 - The _last_ instruction of every block is control-flow instruction (`goto`, `branch`, `return`).
 - A `define` has a value-producing operation on the right hand side.
 - An operation takes operands.
-- An operand is either: 1. a `constant` value, 2. a `peek` (read) of an existing variable, or 3. a `move` of an existing variable.
+- An operand is either: 1. a `constant` value, 2. a `copy` (read) of an existing variable, or 3. a `move` of an existing variable.
 - Operations include an identity function, function calls, referencing and dereferencing, as well as unary and binary operations.
 - The naming convention for functions, blocks, and variables is similar to [Multi-Level Intermediate Representation (MLIR)](https://en.wikipedia.org/wiki/MLIR_(software)) in the LLVM project.
 - Functions can take parameters.
@@ -125,15 +125,15 @@ return      = "return" variableId             ; return from a function
 expression  = identity / call / reference / dereference / unary / binary
 identity    = "identity" operand              ; copy/forward an operand
 call        = "call" functionId *operand      ; function call
-reference   = "reference" peek                ; create reference to a variable
-dereference = "dereference" (peek / move)     ; access the underlying variable
+reference   = "reference" copy                ; create reference to a variable
+dereference = "dereference" (copy / move)     ; access the underlying variable
 unary       = "unary" operand                 ; placebo for: not, negate
 binary      = "binary" operand operand        ; placebo for: add, subtract, ...
 
 ; jump targets, operands, identifiers
 target      = "target" blockId *operand       ; branch-target with arguments
-operand     = peek / move / constant          ; all three kinds of operands
-peek        = "peek" variableId               ; access/read variable
+operand     = copy / move / constant          ; all three kinds of operands
+copy        = "copy" variableId               ; access/read variable
 move        = "move" variableId               ; transfer ownership to operation
 constant    = "constant" 1*DIGIT              ; an 'immediate' value
 variableId  = "%"1*(ALPHA | DIGIT)            ; %x is a variable id
@@ -186,7 +186,7 @@ The second group of errors are well known under terms such as 'use after free' o
 Static analysis of the program can detect these errors.
 To do this, each variable has a state at each point in the program.
 The following diagram illustrates the **lifecycle** which a variable goes through, as the program executes.
-It shows how instructions with `define`, `peek`, `move`, or `drop` change the state of a variable.
+It shows how instructions with `define`, `copy`, `move`, or `drop` change the state of a variable.
 
 <a id="lifecycle-diagram"></a>
 ```mermaid
@@ -198,18 +198,18 @@ flowchart LR;
     E((Error))
     Z --> U;
     U -->|define| A;
-    U -->|peek, move, drop| E;
-    A -->|peek| A;
+    U -->|copy, move, drop| E;
+    A -->|copy| A;
     A -->|define| E;
     A -->|move, drop| D;
     D -->|define| A;
-    D -->|peek, move, drop| E;
+    D -->|copy, move, drop| E;
 ```
 
 The two groups of errors are:
 
-1. (`peek` | `move` | `drop`) without a prior `define`
-2. (`move` | `drop`) followed by (`peek` | `move` | `drop`)
+1. (`copy` | `move` | `drop`) without a prior `define`
+2. (`move` | `drop`) followed by (`copy` | `move` | `drop`)
 
 These transitions must be reported as errors by the static analysis.
 
@@ -217,7 +217,7 @@ It is interesting to note that this diagram is a state machine.
 Conceivably, this could be checked with regex tooling.
 The life-cycle of each individual variable is the regular language:
 ```abnf
-lifecycle = "define" *"peek" *( ("move" / "drop") "define" *"peek" ) ["move" / "drop"]
+lifecycle = "define" *"copy" *( ("move" / "drop") "define" *"copy" ) ["move" / "drop"]
 ```
 
 This diagram also contains a subtle point about `define`.
@@ -238,7 +238,7 @@ Then it is possible to encode that a variable is in one of the three states, or 
 This is a 'power-set [lattice](https://en.wikipedia.org/wiki/Lattice_(order))'.
 
 Looking at the [lifecycle diagram](#lifecycle-diagram), it can be seen that a superposition of Undefined and Dropped allows a `define`.
-For all other superpositions: a `define`, `peek`, `move`, or `drop` is an error.
+For all other superpositions: a `define`, `copy`, `move`, or `drop` is an error.
 More information of control flow joins in SSA, specifically phi-nodes and block parameters can be found in the [primer on static single-assignment form](./intro_to_ssa_form.md).
 
 ## A Thinly Veiled Reference
@@ -248,7 +248,7 @@ A reference is a handle which allows accessing a variable.
 Multiple references to the same variable can be created.
 References are defined to be **non-owning**.
 This is useful when one or more functions need access to the data.
-Dereferencing is effectively a `peek` at the pointed-to variable.
+Dereferencing is effectively a `copy` at the pointed-to variable.
 This allows sharing data, but _not_ sharing ownership.
 References _cannot_ be used to `move` or `drop` the pointed-to variable.
 Only the owning variable is allowed to `move` or `drop` the data.
@@ -363,9 +363,9 @@ This comes at the cost of a more conservative analysis (more false-positives), b
 <a id="call"></a>
 
 In this IR, there are three ways something can be passed into a function:
-1. `peek` at a variable
+1. `copy` at a variable
 2. `move` a variable
-3. `peek` or `move` a reference to a variable
+3. `copy` or `move` a reference to a variable
 
 For example:
 ```
@@ -680,7 +680,7 @@ The following snippet illustrates some of these requirements:
 ```
 x = 42
 r = reference x
-y = call foo (peek r)
+y = call foo (copy r)
 return y
 ```
 In this case, a reference must be taken of variable `x`.
@@ -721,7 +721,7 @@ A variable of a `no_X` type can never be converted to a `can_X` or `must_X` type
 Except for the return value, any variable with a `must_drop` qualifier must not possibly be Available when reaching a function `return`.
 A [linear type](https://en.wikipedia.org/wiki/Substructural_type_system#Linear_type_systems) is just a type which has the `no_copy` and `must_drop` qualifiers.
 An [affine type](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems) has just the `no_copy` qualifier.
-A variable of a `no_copy` type can only be passed via `move`, it cannot be passed via `peek`.
+A variable of a `no_copy` type can only be passed via `move`, it cannot be passed via `copy`.
 
 > **Open Questions**: what exactly are the semantics and enforcement of the `no_copy` qualifier? Should it be possible to `load` from or `borrow` a `no_copy` variable? How can the type-checker enforce the `no_copy` property?
 

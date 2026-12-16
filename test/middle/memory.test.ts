@@ -19,8 +19,8 @@ describe("MIR: pointers", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (peek %0)))
-        (let %2 (load (peek %1)))
+        (let %1 (borrow (copy %0)))
+        (let %2 (load (copy %1)))
         (return %2)))))
 `;
     const input: MIR.Program = [
@@ -36,8 +36,8 @@ describe("MIR: pointers", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["peek", "%0"]]],
-            ["let", "%2", ["load", ["peek", "%1"]]],
+            ["let", "%1", ["borrow", ["copy", "%0"]]],
+            ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -76,7 +76,7 @@ describe("MIR: pointers", () => {
       (instructions
         (let %0 (identity (constant 1)))
         (let %1 (identity (constant 42)))
-        (branch (peek %0) (target ^1 (arguments)) (target ^2 (arguments)))))
+        (branch (copy %0) (target ^1 (arguments)) (target ^2 (arguments)))))
     (block
       (bindings)
       (instructions
@@ -85,7 +85,7 @@ describe("MIR: pointers", () => {
     (block
       (bindings)
       (instructions
-        (let %2 (borrow (peek %1)))
+        (let %2 (borrow (copy %1)))
         (drop %2)
         (drop %1)
         (goto (target ^3 (arguments)))))
@@ -111,7 +111,7 @@ describe("MIR: pointers", () => {
             ["let", "%1", ["identity", ["constant", 42]]],
             [
               "branch",
-              ["peek", "%0"],
+              ["copy", "%0"],
               ["target", "^1", ["arguments"]],
               ["target", "^2", ["arguments"]],
             ],
@@ -131,7 +131,7 @@ describe("MIR: pointers", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["borrow", ["peek", "%1"]]],
+            ["let", "%2", ["borrow", ["copy", "%1"]]],
             ["drop", "%2"],
             ["drop", "%1"],
             ["goto", ["target", "^3", ["arguments"]]],
@@ -210,7 +210,7 @@ describe("MIR: use-after-free", () => {
       (instructions
         (let %0 (identity (constant 0)))
         (drop %0)
-        (let %1 (negate (peek %0)))
+        (let %1 (negate (copy %0)))
         (return %1)))))
 `;
     const input: MIR.Program = [
@@ -227,7 +227,7 @@ describe("MIR: use-after-free", () => {
             "instructions",
             ["let", "%0", ["identity", ["constant", 0]]],
             ["drop", "%0"],
-            ["let", "%1", ["negate", ["peek", "%0"]]],
+            ["let", "%1", ["negate", ["copy", "%0"]]],
             ["return", "%1"],
           ],
         ],
@@ -337,9 +337,9 @@ describe("MIR: use-after-free", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (peek %0)))
+        (let %1 (borrow (copy %0)))
         (drop %0)
-        (let %2 (load (peek %1)))
+        (let %2 (load (copy %1)))
         (return %2)))))
 `;
     const input: MIR.Program = [
@@ -355,9 +355,9 @@ describe("MIR: use-after-free", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["peek", "%0"]]],
+            ["let", "%1", ["borrow", ["copy", "%0"]]],
             ["drop", "%0"],
-            ["let", "%2", ["load", ["peek", "%1"]]],
+            ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -381,9 +381,9 @@ describe("MIR: use-after-free", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (peek %0)))
+        (let %1 (borrow (copy %0)))
         (let %2 (identity (move %0)))
-        (let %3 (load (peek %1)))
+        (let %3 (load (copy %1)))
         (return %3)))))
 `;
     const input: MIR.Program = [
@@ -399,9 +399,9 @@ describe("MIR: use-after-free", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["peek", "%0"]]],
+            ["let", "%1", ["borrow", ["copy", "%0"]]],
             ["let", "%2", ["identity", ["move", "%0"]]],
-            ["let", "%3", ["load", ["peek", "%1"]]],
+            ["let", "%3", ["load", ["copy", "%1"]]],
             ["return", "%3"],
           ],
         ],
@@ -430,10 +430,10 @@ describe("MIR: pointers and functions", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (peek %0)))
-        (let %2 (borrow (peek %1)))
+        (let %1 (borrow (copy %0)))
+        (let %2 (borrow (copy %1)))
         (drop %0)
-        (let %3 (call @1 (arguments (peek %2))))
+        (let %3 (call @1 (arguments (copy %2))))
         (return %3))))
   (function
     (parameters (Borrowed (Borrowed Int)))
@@ -442,8 +442,8 @@ describe("MIR: pointers and functions", () => {
     (block
       (bindings %0)
       (instructions
-        (let %1 (load (peek %0)))
-        (let %2 (load (peek %1)))
+        (let %1 (load (copy %0)))
+        (let %2 (load (copy %1)))
         (return %2)))))
 `;
     const input: MIR.Program = [
@@ -465,10 +465,10 @@ describe("MIR: pointers and functions", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["peek", "%0"]]],
-            ["let", "%2", ["borrow", ["peek", "%1"]]],
+            ["let", "%1", ["borrow", ["copy", "%0"]]],
+            ["let", "%2", ["borrow", ["copy", "%1"]]],
             ["drop", "%0"],
-            ["let", "%3", ["call", "@1", ["arguments", ["peek", "%2"]]]],
+            ["let", "%3", ["call", "@1", ["arguments", ["copy", "%2"]]]],
             ["return", "%3"],
           ],
         ],
@@ -483,8 +483,8 @@ describe("MIR: pointers and functions", () => {
           ["bindings", "%0"],
           [
             "instructions",
-            ["let", "%1", ["load", ["peek", "%0"]]],
-            ["let", "%2", ["load", ["peek", "%1"]]],
+            ["let", "%1", ["load", ["copy", "%0"]]],
+            ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],

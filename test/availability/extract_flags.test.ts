@@ -137,7 +137,7 @@ describe("extraction of block flags", () => {
       "instructions",
       ["let", "%0", ["identity", ["constant", 0]]],
       ["let", "%1", ["identity", ["constant", 1]]],
-      ["let", "%2", ["add", ["peek", "%0"], ["move", "%1"]]],
+      ["let", "%2", ["add", ["copy", "%0"], ["move", "%1"]]],
       ["goto", ["target", "^1", ["arguments"]]],
     ]];
     const result: Result<BlockFlags> = extract_flags(

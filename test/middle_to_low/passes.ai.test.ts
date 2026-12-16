@@ -85,7 +85,7 @@ describe("MIR to LIR micro-passes", () => {
   it("validates variables, block targets, and function references", () => {
     const invalid_programs: MIR.Program[] = [
       program([["let", "%1", ["identity", ["constant", 0]]], ["return", "%0"]]),
-      program([["let", "%0", ["identity", ["peek", "%1"]]], ["return", "%0"]]),
+      program([["let", "%0", ["identity", ["copy", "%1"]]], ["return", "%0"]]),
       program([["drop", "%1"], ["return", "%0"]]),
       program([["return", "%1"]]),
       program([["goto", target("^1")]]),
@@ -96,7 +96,7 @@ describe("MIR to LIR micro-passes", () => {
         block(["%1"], ["return", "%0"]),
       ]),
       with_blocks([
-        block([], ["goto", target("^1", ["peek", "%1"])]),
+        block([], ["goto", target("^1", ["copy", "%1"])]),
         block(["%0"], ["return", "%0"]),
       ]),
     ];
@@ -186,12 +186,12 @@ describe("MIR to LIR micro-passes", () => {
     const input = with_blocks([
       block([], ["let", "%0", ["identity", ["constant", 7]]], [
         "goto",
-        target("^1", ["peek", "%0"], ["peek", "%0"], ["constant", 3]),
+        target("^1", ["copy", "%0"], ["copy", "%0"], ["constant", 3]),
       ]),
       block(
         ["%1", "%2", "%3"],
-        ["let", "%4", ["add", ["peek", "%1"], ["peek", "%2"]]],
-        ["let", "%5", ["add", ["peek", "%4"], ["peek", "%3"]]],
+        ["let", "%4", ["add", ["copy", "%1"], ["copy", "%2"]]],
+        ["let", "%5", ["add", ["copy", "%4"], ["copy", "%3"]]],
         ["return", "%5"],
       ),
     ], 6);
@@ -247,7 +247,7 @@ describe("MIR to LIR micro-passes", () => {
   it("does not read unavailable arguments on an untaken arm", () => {
     for (const condition of [0, 1]) {
       const available = target("^1", ["constant", 42]);
-      const unavailable = target("^1", ["peek", "%0"]);
+      const unavailable = target("^1", ["copy", "%0"]);
       const input = with_blocks([
         block(
           [],
@@ -272,7 +272,7 @@ describe("MIR to LIR micro-passes", () => {
         block([], ["goto", target("^1", ["constant", initial])]),
         block(["%0"], [
           "branch",
-          ["peek", "%0"],
+          ["copy", "%0"],
           target("^1", ["constant", 0]),
           target("^2"),
         ]),
@@ -318,26 +318,26 @@ describe("MIR to LIR micro-passes", () => {
           ),
         ]),
         block([...variables, counter], ["let", next_counter, ["add", [
-          "peek",
+          "copy",
           counter,
-        ], ["constant", 1]]], ["let", condition, ["less", ["peek", counter], [
+        ], ["constant", 1]]], ["let", condition, ["less", ["copy", counter], [
           "constant",
           5,
         ]]], [
           "branch",
-          ["peek", condition],
+          ["copy", condition],
           target(
             "^1",
             ...variables.map((
               _,
               index,
-            ): MIR.Operand => ["peek", variables[(index + 1) % width]]),
-            ["peek", next_counter],
+            ): MIR.Operand => ["copy", variables[(index + 1) % width]]),
+            ["copy", next_counter],
           ),
           target("^2"),
         ]),
-        block([], ["let", result, ["subtract", ["peek", variables[0]], [
-          "peek",
+        block([], ["let", result, ["subtract", ["copy", variables[0]], [
+          "copy",
           variables[width - 1],
         ]]], ["return", result]),
       ], width + 4);
@@ -363,7 +363,7 @@ describe("MIR to LIR micro-passes", () => {
           [],
           ["let", "%0", ["call", "@1", ["arguments"]]],
           ["let", "%1", ["call", "@2", ["arguments"]]],
-          ["let", "%2", ["add", ["peek", "%0"], ["peek", "%1"]]],
+          ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
           ["return", "%2"],
         ),
       ], 3),

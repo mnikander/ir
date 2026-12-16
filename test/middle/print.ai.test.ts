@@ -67,15 +67,15 @@ describe("MIR printer", () => {
           ["bindings", "%0"],
           [
             "instructions",
-            ["let", "%1", ["call", "@0", ["arguments", ["peek", "%0"], [
+            ["let", "%1", ["call", "@0", ["arguments", ["copy", "%0"], [
               "move",
               "%2",
             ]]]],
             ["let", "%2", ["call", "@1", ["arguments"]]],
             ["let", "%3", ["identity", ["constant", 42]]],
-            ["let", "%4", ["identity", ["peek", "%3"]]],
-            ["let", "%5", ["borrow", ["peek", "%4"]]],
-            ["let", "%6", ["borrow", ["peek", "%5"]]],
+            ["let", "%4", ["identity", ["copy", "%3"]]],
+            ["let", "%5", ["borrow", ["copy", "%4"]]],
+            ["let", "%6", ["borrow", ["copy", "%5"]]],
             ["let", "%7", ["load", ["move", "%6"]]],
             ["drop", "%5"],
             ["return", "%7"],
@@ -100,12 +100,12 @@ describe("MIR printer", () => {
     (block
       (bindings %0)
       (instructions
-        (let %1 (call @0 (arguments (peek %0) (move %2))))
+        (let %1 (call @0 (arguments (copy %0) (move %2))))
         (let %2 (call @1 (arguments)))
         (let %3 (identity (constant 42)))
-        (let %4 (identity (peek %3)))
-        (let %5 (borrow (peek %4)))
-        (let %6 (borrow (peek %5)))
+        (let %4 (identity (copy %3)))
+        (let %5 (borrow (copy %4)))
+        (let %6 (borrow (copy %5)))
         (let %7 (load (move %6)))
         (drop %5)
         (return %7)))
@@ -142,10 +142,10 @@ describe("MIR printer", () => {
     const lines: MIR.Line[] = binary_tags.map((tag, index) => [
       "let",
       MIR.variable_id(index),
-      [tag, ["peek", "%0"], ["move", "%1"]],
+      [tag, ["copy", "%0"], ["move", "%1"]],
     ]);
     lines.push(
-      ["let", "%13", ["negate", ["peek", "%2"]]],
+      ["let", "%13", ["negate", ["copy", "%2"]]],
       ["branch", ["constant", 0], ["target", "^1", ["arguments"]], [
         "target",
         "^2",
@@ -160,7 +160,7 @@ describe("MIR printer", () => {
       ], ["instructions", ...lines]]],
     ];
     const expected_lines = binary_tags.map((tag, index) =>
-      `        (let %${index} (${tag} (peek %0) (move %1)))`
+      `        (let %${index} (${tag} (copy %0) (move %1)))`
     );
     expect(print(input)).toBe(`
 (program
@@ -172,7 +172,7 @@ describe("MIR printer", () => {
       (bindings)
       (instructions
 ${expected_lines.join("\n")}
-        (let %13 (negate (peek %2)))
+        (let %13 (negate (copy %2)))
         (branch (constant 0) (target ^1 (arguments)) (target ^2 (arguments)))
         (return %13)))))
 `);
@@ -211,7 +211,7 @@ ${expected_lines.join("\n")}
           ["bindings", "%0", "%1"],
           ["instructions", ["goto", ["target", "^1", [
             "arguments",
-            ["peek", "%0"],
+            ["copy", "%0"],
             ["move", "%1"],
             ["constant", 42],
           ]]]],
@@ -219,11 +219,11 @@ ${expected_lines.join("\n")}
         [
           "block",
           ["bindings", "%2", "%3", "%4"],
-          ["instructions", ["branch", ["peek", "%3"], ["target", "^2", [
+          ["instructions", ["branch", ["copy", "%3"], ["target", "^2", [
             "arguments",
             ["move", "%4"],
             ["constant", 7],
-          ]], ["target", "^3", ["arguments", ["peek", "%2"]]]]],
+          ]], ["target", "^3", ["arguments", ["copy", "%2"]]]]],
         ],
         ["block", ["bindings", "%5", "%6"], ["instructions", ["return", "%5"]]],
         ["block", ["bindings", "%7"], ["instructions", ["return", "%7"]]],
@@ -238,11 +238,11 @@ ${expected_lines.join("\n")}
     (block
       (bindings %0 %1)
       (instructions
-        (goto (target ^1 (arguments (peek %0) (move %1) (constant 42))))))
+        (goto (target ^1 (arguments (copy %0) (move %1) (constant 42))))))
     (block
       (bindings %2 %3 %4)
       (instructions
-        (branch (peek %3) (target ^2 (arguments (move %4) (constant 7))) (target ^3 (arguments (peek %2))))))
+        (branch (copy %3) (target ^2 (arguments (move %4) (constant 7))) (target ^3 (arguments (copy %2))))))
     (block
       (bindings %5 %6)
       (instructions

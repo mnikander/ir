@@ -121,7 +121,7 @@ describe("MIR: literals and exit", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (peek %0)))
+        (let %1 (borrow (copy %0)))
         (return %1)))))
 `;
     const input: MIR.Program = [
@@ -137,7 +137,7 @@ describe("MIR: literals and exit", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["peek", "%0"]]],
+            ["let", "%1", ["borrow", ["copy", "%0"]]],
             ["return", "%1"],
           ],
         ],
@@ -163,7 +163,7 @@ describe("MIR: copying of registers", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (identity (peek %0)))
+        (let %1 (identity (copy %0)))
         (return %1)))))
 `;
     const input: MIR.Program = [
@@ -179,7 +179,7 @@ describe("MIR: copying of registers", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["identity", ["peek", "%0"]]],
+            ["let", "%1", ["identity", ["copy", "%0"]]],
             ["return", "%1"],
           ],
         ],
@@ -246,7 +246,7 @@ describe("MIR: moving of registers", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (add (move %0) (peek %1)))
+        (let %2 (add (move %0) (copy %1)))
         (return %2)))))
 `;
     const input: MIR.Program = [
@@ -263,7 +263,7 @@ describe("MIR: moving of registers", () => {
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
             ["let", "%1", ["identity", ["constant", 13]]],
-            ["let", "%2", ["add", ["move", "%0"], ["peek", "%1"]]],
+            ["let", "%2", ["add", ["move", "%0"], ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -294,7 +294,7 @@ describe("MIR: arithmetic operations", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (add (peek %0) (peek %1)))
+        (let %2 (add (copy %0) (copy %1)))
         (return %2)))))
 `;
     const input: MIR.Program = [
@@ -311,7 +311,7 @@ describe("MIR: arithmetic operations", () => {
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
             ["let", "%1", ["identity", ["constant", 13]]],
-            ["let", "%2", ["add", ["peek", "%0"], ["peek", "%1"]]],
+            ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -335,7 +335,7 @@ describe("MIR: arithmetic operations", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (add (peek %0) (constant 13)))
+        (let %1 (add (copy %0) (constant 13)))
         (return %1)))))
 `;
     const input: MIR.Program = [
@@ -351,7 +351,7 @@ describe("MIR: arithmetic operations", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["add", ["peek", "%0"], ["constant", 13]]],
+            ["let", "%1", ["add", ["copy", "%0"], ["constant", 13]]],
             ["return", "%1"],
           ],
         ],

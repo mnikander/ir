@@ -55,7 +55,7 @@ describe("analysis: address taken", () => {
       (instructions
         (let %0 (identity (constant 0)))
         (let %1 (identity (constant 1)))
-        (let %2 (borrow (peek %1)))
+        (let %2 (borrow (copy %1)))
         (return %1)))))
 `;
     const input: MIR.Program = ["program", [
@@ -70,7 +70,7 @@ describe("analysis: address taken", () => {
           "instructions",
           ["let", "%0", ["identity", ["constant", 0]]],
           ["let", "%1", ["identity", ["constant", 1]]],
-          ["let", "%2", ["borrow", ["peek", "%1"]]],
+          ["let", "%2", ["borrow", ["copy", "%1"]]],
           ["return", "%1"],
         ],
       ],
@@ -96,14 +96,14 @@ describe("analysis: address taken", () => {
       (instructions
         (let %0 (identity (constant 0)))
         (let %1 (identity (constant 1)))
-        (let %2 (borrow (peek %0)))
+        (let %2 (borrow (copy %0)))
         (goto (target ^1 (arguments)))))
     (block
       (bindings)
       (instructions
         (let %3 (identity (constant 3)))
         (let %4 (identity (constant 4)))
-        (let %5 (borrow (peek %4)))
+        (let %5 (borrow (copy %4)))
         (return %1)))))
 `;
     const input: MIR.Program = ["program", [
@@ -126,7 +126,7 @@ describe("analysis: address taken", () => {
           "instructions",
           ["let", "%0", ["identity", ["constant", 0]]],
           ["let", "%1", ["identity", ["constant", 1]]],
-          ["let", "%2", ["borrow", ["peek", "%0"]]],
+          ["let", "%2", ["borrow", ["copy", "%0"]]],
           ["goto", ["target", "^1", ["arguments"]]],
         ],
       ],
@@ -137,7 +137,7 @@ describe("analysis: address taken", () => {
           "instructions",
           ["let", "%3", ["identity", ["constant", 3]]],
           ["let", "%4", ["identity", ["constant", 4]]],
-          ["let", "%5", ["borrow", ["peek", "%4"]]],
+          ["let", "%5", ["borrow", ["copy", "%4"]]],
           ["return", "%1"],
         ],
       ],

@@ -76,8 +76,8 @@ block, and returns it:
     (block
       (bindings %0)
       (instructions
-        (let %1 (add (peek %0) (constant 42)))
-        (goto (target ^1 (arguments (peek %1))))))
+        (let %1 (add (copy %0) (constant 42)))
+        (goto (target ^1 (arguments (copy %1))))))
     (block
       (bindings %2)
       (instructions
@@ -95,7 +95,7 @@ Function bodies use five instruction forms:
 | `(branch OPERAND TARGET TARGET)` | Choose a target based on a condition         |
 
 Every value-producing operation appears on the right-hand side of a `let`.
-Operands are `(peek %N)` for non-consuming access, `(move %N)` for a destructive
+Operands are `(copy %N)` for non-consuming access, `(move %N)` for a destructive
 move, and `(constant N)` for an immediate integer. The `identity` operation
 copies an operand as-is; `call` uses `(call @N (arguments OPERAND...))`. See the
 [instruction reference](doc/instructions.md) for the full operation catalog and
@@ -126,7 +126,7 @@ This preserves repeated sources and cyclic transfers: the following edge swaps
 `%0` and `%1` when the destination has `(bindings %0 %1)`:
 
 ```text
-(goto (target ^1 (arguments (peek %1) (peek %0))))
+(goto (target ^1 (arguments (copy %1) (copy %0))))
 ```
 
 For argument transfers, `move` consumes its source after capture and before
@@ -140,8 +140,8 @@ Symbolic expressions and JSON arrays have identical tagged structure, allowing
 direct translation for test fixtures:
 
 ```text
-(let %2 (add (peek %0) (peek %1)))
-["let", "%2", ["add", ["peek", "%0"], ["peek", "%1"]]]
+(let %2 (add (copy %0) (copy %1)))
+["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]]
 ```
 
 ### Formatting
