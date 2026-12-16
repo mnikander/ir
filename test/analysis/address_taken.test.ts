@@ -2,7 +2,7 @@ import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import * as MIR from "../../src/middle/middle_grammar.ts";
 import { address_taken } from "../../src/analysis/address_taken.ts";
-import { print } from "../../src/middle/print.gen.ts";
+import { print } from "../../src/middle/print.ai.ts";
 
 describe("analysis: address taken", () => {
   it("must identify when no variable is borrowed in a block", () => {

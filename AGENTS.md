@@ -8,7 +8,7 @@
   signatures, or printed surface syntax must update doc/instructions.md in the
   same commit. Changes to instructions.md, if any, should be the minimum needed
   to stay consistent with the grammar and codebase.
-- Files which are completely AI-generated use the `*.gen.ts` or `*.gen.test.ts`
+- Files which are completely AI-generated use the `*.ai.ts` or `*.ai.test.ts`
   suffix.
 
 ## Suggested Workflow
@@ -17,7 +17,7 @@
   [middle_grammar.ts](src/middle/middle_grammar.ts), then consult the MIR tests
   in `test/middle/` and `doc/`.
 - For lowering behavior, start with
-  [lower.gen.ts](src/middle_to_low/lower.gen.ts), then inspect the micro-passes
+  [lower.ai.ts](src/middle_to_low/lower.ai.ts), then inspect the micro-passes
   described in the readme.
 - For execution behavior, start with [low_grammar.ts](src/low/low_grammar.ts),
   [stack.ts](src/low/stack.ts), and [machine.ts](src/low/machine.ts).

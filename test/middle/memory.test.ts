@@ -1,8 +1,8 @@
 import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import * as MIR from "../../src/middle/middle_grammar.ts";
-import { print } from "../../src/middle/print.gen.ts";
-import { lower } from "../../src/middle_to_low/lower.gen.ts";
+import { print } from "../../src/middle/print.ai.ts";
+import { lower } from "../../src/middle_to_low/lower.ai.ts";
 import { evaluate } from "../../src/low/machine.ts";
 import { analyze } from "../../src/analysis/analyze.ts";
 import { is_failure, is_ok, Result } from "../../src/availability/result.ts";

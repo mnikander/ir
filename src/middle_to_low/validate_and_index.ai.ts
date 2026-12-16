@@ -5,7 +5,7 @@ import type {
   IndexedBlock,
   IndexedFunction,
   IndexedProgram,
-} from "./types.gen.ts";
+} from "./types.ai.ts";
 
 export function validate_and_index(program: MIR.Program): IndexedProgram {
   if (program[0] !== "program" || program.length < 2) {

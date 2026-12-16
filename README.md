@@ -160,7 +160,7 @@ trailing newline.
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [middle_grammar.ts](src/middle/middle_grammar.ts) | Defines MIR programs, functions, blocks, instructions, operands, and tagged structural nodes. |
 | [types.ts](src/middle/types.ts)                   | Defines MIR value and ownership types.                                                        |
-| [print.gen.ts](src/middle/print.gen.ts)           | Pretty-prints MIR programs as canonical, indented symbolic expressions.                       |
+| [print.ai.ts](src/middle/print.ai.ts)             | Pretty-prints MIR programs as canonical, indented symbolic expressions.                       |
 
 ### MIR Analysis
 
@@ -175,14 +175,14 @@ trailing newline.
 The pipeline has three passes: validation and indexing, operation and argument
 lowering, and target resolution.
 
-| File / Directory                                                         | Description                                                                                  |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [lower.gen.ts](src/middle_to_low/lower.gen.ts)                           | The pipeline entry point. Runs micro-passes in order.                                        |
-| [validate_and_index.gen.ts](src/middle_to_low/validate_and_index.gen.ts) | 1. Validates references, definitions, and argument counts; indexes functions and blocks.     |
-| [lower_operations.gen.ts](src/middle_to_low/lower_operations.gen.ts)     | 2. Lowers operations, operands, and block argument transfers into LIR with symbolic targets. |
-| [resolve_targets.gen.ts](src/middle_to_low/resolve_targets.gen.ts)       | 3. Resolves function and block targets to concrete instruction addresses.                    |
-| [mod.gen.ts](src/middle_to_low/mod.gen.ts)                               | Exports the individual passes.                                                               |
-| [types.gen.ts](src/middle_to_low/types.gen.ts)                           | Defines intermediate forms for passes.                                                       |
+| File / Directory                                                       | Description                                                                                  |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [lower.ai.ts](src/middle_to_low/lower.ai.ts)                           | The pipeline entry point. Runs micro-passes in order.                                        |
+| [validate_and_index.ai.ts](src/middle_to_low/validate_and_index.ai.ts) | 1. Validates references, definitions, and argument counts; indexes functions and blocks.     |
+| [lower_operations.ai.ts](src/middle_to_low/lower_operations.ai.ts)     | 2. Lowers operations, operands, and block argument transfers into LIR with symbolic targets. |
+| [resolve_targets.ai.ts](src/middle_to_low/resolve_targets.ai.ts)       | 3. Resolves function and block targets to concrete instruction addresses.                    |
+| [mod.ai.ts](src/middle_to_low/mod.ai.ts)                               | Exports the individual passes.                                                               |
+| [types.ai.ts](src/middle_to_low/types.ai.ts)                           | Defines intermediate forms for passes.                                                       |
 
 Notes:
 
@@ -210,11 +210,11 @@ Notes:
 | [control_flow.test.ts](test/middle/control_flow.test.ts)               | End-to-end MIR tests for jumps, branches, loops, and block bindings.          |
 | [functions.test.ts](test/middle/functions.test.ts)                     | End-to-end MIR tests for function calls.                                      |
 | [memory.test.ts](test/middle/memory.test.ts)                           | End-to-end MIR tests for memory and ownership.                                |
-| [print.gen.test.ts](test/middle/print.gen.test.ts)                     | MIR pretty-printer coverage.                                                  |
+| [print.ai.test.ts](test/middle/print.ai.test.ts)                       | MIR pretty-printer coverage.                                                  |
 | [address_taken.test.ts](test/analysis/address_taken.test.ts)           | Tests borrowed variable ID collection with literal MIR fixtures.              |
 | [control_flow_graph.test.ts](test/analysis/control_flow_graph.test.ts) | Tests control-flow predecessor and successor lists with literal MIR fixtures. |
 | [pointer_return.test.ts](test/analysis/pointer_return.test.ts)         | Tests pointer-return detection from declared MIR result types.                |
-| [passes.gen.test.ts](test/middle_to_low/passes.gen.test.ts)            | MIR-to-LIR micro-pass tests.                                                  |
+| [passes.ai.test.ts](test/middle_to_low/passes.ai.test.ts)              | MIR-to-LIR micro-pass tests.                                                  |
 | [runtime.test.ts](test/low/runtime.test.ts)                            | Direct LIR runtime tests.                                                     |
 
 ### Other Repository Areas

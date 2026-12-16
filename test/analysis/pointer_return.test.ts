@@ -1,7 +1,7 @@
 import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import * as MIR from "../../src/middle/middle_grammar.ts";
-import { print } from "../../src/middle/print.gen.ts";
+import { print } from "../../src/middle/print.ai.ts";
 import { may_return_pointer } from "../../src/analysis/pointer_return.ts";
 
 describe("analysis: pointer return", () => {

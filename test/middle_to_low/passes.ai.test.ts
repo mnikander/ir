@@ -4,12 +4,12 @@ import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import * as MIR from "../../src/middle/middle_grammar.ts";
 import { evaluate } from "../../src/low/machine.ts";
-import { lower } from "../../src/middle_to_low/lower.gen.ts";
+import { lower } from "../../src/middle_to_low/lower.ai.ts";
 import {
   lower_operations,
   resolve_targets,
   validate_and_index,
-} from "../../src/middle_to_low/mod.gen.ts";
+} from "../../src/middle_to_low/mod.ai.ts";
 
 function block(bindings: MIR.VariableId[], ...lines: MIR.Line[]): MIR.Block {
   return ["block", ["bindings", ...bindings], ["instructions", ...lines]];

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Marco Nikander
 
 import * as LIR from "../low/low_grammar.ts";
-import type { UnresolvedInstruction, UnresolvedProgram } from "./types.gen.ts";
+import type { UnresolvedInstruction, UnresolvedProgram } from "./types.ai.ts";
 
 export function resolve_targets(program: UnresolvedProgram): LIR.Program {
   const functions = new Map<number, number>();

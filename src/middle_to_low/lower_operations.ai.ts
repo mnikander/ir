@@ -8,7 +8,7 @@ import type {
   IndexedProgram,
   UnresolvedInstruction,
   UnresolvedProgram,
-} from "./types.gen.ts";
+} from "./types.ai.ts";
 
 export function lower_operations(
   program: IndexedProgram,

@@ -6,7 +6,7 @@ import {
   lower_operations,
   resolve_targets,
   validate_and_index,
-} from "./mod.gen.ts";
+} from "./mod.ai.ts";
 
 export function lower(program: MIR.Program): LIR.Program {
   const indexed = validate_and_index(program);

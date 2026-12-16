@@ -1,7 +1,7 @@
 import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import * as MIR from "../../src/middle/middle_grammar.ts";
-import { print } from "../../src/middle/print.gen.ts";
+import { print } from "../../src/middle/print.ai.ts";
 
 describe("MIR printer", () => {
   it("prints empty and typed structural nodes", () => {
