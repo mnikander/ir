@@ -171,7 +171,7 @@ describe("MIR: function call", () => {
       (bindings %0 %1)
       (instructions
         (let %3 (equal (copy %0) (constant 1)))
-        (branch (copy %3) ^2 (arguments (copy %1)) ^1 (arguments))))
+        (branch (copy %3) ^3 ^1)))
     (block
       (bindings)
       (instructions
@@ -182,7 +182,11 @@ describe("MIR: function call", () => {
     (block
       (bindings %7)
       (instructions
-        (return %7)))))
+        (return %7)))
+    (block
+      (bindings)
+      (instructions
+        (goto ^2 (arguments (copy %1)))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -220,13 +224,8 @@ describe("MIR: function call", () => {
             [
               "branch",
               ["copy", "%3"],
-              "^2",
-              ["arguments", [
-                "copy",
-                "%1",
-              ]],
+              "^3",
               "^1",
-              ["arguments"],
             ],
           ],
         ],
@@ -250,6 +249,14 @@ describe("MIR: function call", () => {
           [
             "instructions",
             ["return", "%7"],
+          ],
+        ],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["goto", "^2", ["arguments", ["copy", "%1"]]],
           ],
         ],
       ],

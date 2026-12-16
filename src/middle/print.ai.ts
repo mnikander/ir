@@ -63,9 +63,7 @@ function print_line(line: MIR.Line): string {
       return print_list("branch", [
         print_input(line[1]),
         line[2],
-        print_arguments(line[3]),
-        line[4],
-        print_arguments(line[5]),
+        line[3],
       ]);
     case "goto":
       return print_list("goto", [line[1], print_arguments(line[2])]);

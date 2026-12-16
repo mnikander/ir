@@ -86,13 +86,13 @@ block, and returns it:
 
 Function bodies use five instruction forms:
 
-| Form                                               | Meaning                                      |
-| -------------------------------------------------- | -------------------------------------------- |
-| `(let VARIABLE OPERATION)`                         | Define a variable with an operation's result |
-| `(drop VARIABLE)`                                  | Destroy a variable                           |
-| `(return VARIABLE)`                                | Return a variable's value from the function  |
-| `(goto BLOCK ARGUMENTS)`                           | Jump unconditionally to a block              |
-| `(branch OPERAND BLOCK ARGUMENTS BLOCK ARGUMENTS)` | Choose a block based on a condition          |
+| Form                           | Meaning                                      |
+| ------------------------------ | -------------------------------------------- |
+| `(let VARIABLE OPERATION)`     | Define a variable with an operation's result |
+| `(drop VARIABLE)`              | Destroy a variable                           |
+| `(return VARIABLE)`            | Return a variable's value from the function  |
+| `(goto BLOCK ARGUMENTS)`       | Jump unconditionally to a block              |
+| `(branch OPERAND BLOCK BLOCK)` | Choose a block based on a condition          |
 
 Every value-producing operation appears on the right-hand side of a `let`.
 Operands are `(copy %N)` for non-consuming access, `(move %N)` for a destructive
@@ -114,20 +114,17 @@ The first block binds function arguments to their canonical parameter IDs:
 can bind any declared variable IDs. Calls must supply exactly the declared
 number of parameters.
 
-Each control-flow edge is written as a block ID followed by its arguments:
-`BLOCK (arguments OPERAND...)`. A `goto` has one edge, and a `branch` has two. A
-`goto` accepts any operand as an argument. The arguments of a `branch` can only
-be `(copy %N)` or `(constant N)`; to `move` a variable along one of its edges,
-branch to an explicit edge block which ends in a `goto`. The two edges of a
-`branch` can pass different arguments. Every edge must supply exactly one
-operand per destination binding, including edges not taken at runtime. Each
-variable has one static definition, either a binding or a `let`; that definition
-may execute repeatedly in a loop.
+A `goto` passes arguments to its destination:
+`(goto BLOCK (arguments OPERAND...))`. It accepts any operand and must supply
+exactly one per destination binding. A `branch` passes no arguments, so neither
+of its destinations can have bindings. To pass values along one of its edges,
+branch to an explicit edge block which ends in a `goto`. Each variable has one
+static definition, either a binding or a `let`; that definition may execute
+repeatedly in a loop.
 
-A `goto` captures all arguments before writing destination bindings. A branch
-evaluates its condition first, then captures only the chosen edge's arguments.
-This preserves repeated sources and cyclic transfers: the following edge swaps
-`%0` and `%1` when the destination has `(bindings %0 %1)`:
+A `goto` captures all arguments before writing destination bindings. This
+preserves repeated sources and cyclic transfers: the following edge swaps `%0`
+and `%1` when the destination has `(bindings %0 %1)`:
 
 ```text
 (goto ^1 (arguments (copy %1) (copy %0)))
@@ -190,9 +187,9 @@ lowering, and target resolution.
 
 Notes:
 
-- Unconditional jumps transfer arguments inline.
-- Branch arms with arguments use separate generated LIR blocks so only the
-  chosen arm performs its transfers; arms without arguments jump directly.
+- A `goto` transfers its arguments inline.
+- A `branch` jumps directly to its destinations. Every LIR block corresponds to
+  one MIR block; lowering does not generate any additional blocks.
 - Transfers capture inputs in temporary slots before writing bindings,
   preserving cyclic assignments.
 - Temporary slots stay live across loop iterations.

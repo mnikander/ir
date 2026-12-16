@@ -108,8 +108,9 @@ function validate_terminator(
   if (line[0] === "goto") validate_edge(line[1], line[2], variables, blocks);
   else if (line[0] === "branch") {
     validate_operand(line[1], variables);
-    validate_edge(line[2], line[3], variables, blocks);
-    validate_edge(line[4], line[5], variables, blocks);
+    // A branch passes no arguments, so its targets must not have bindings.
+    validate_edge(line[2], ["arguments"], variables, blocks);
+    validate_edge(line[3], ["arguments"], variables, blocks);
   } else check_variable(line[1], variables, "return");
 }
 

@@ -19,8 +19,6 @@ export function lower_operations(
     const context: Context = {
       function_id: func.id,
       blocks: func.blocks,
-      next_block: func.blocks.length,
-      edges: [],
     };
     output.push([null, "noop", `fun ${func.id} [${func.parameter_count}]`]);
     for (const block of func.blocks) {
@@ -31,7 +29,6 @@ export function lower_operations(
         next_temporary = lowered.next_temporary;
       }
     }
-    output.push(...context.edges);
   }
   return output;
 }
@@ -39,8 +36,6 @@ export function lower_operations(
 type Context = {
   function_id: number;
   blocks: IndexedBlock[];
-  next_block: number;
-  edges: UnresolvedInstruction[];
 };
 
 type Result = { instructions: UnresolvedInstruction[]; next_temporary: number };
@@ -57,36 +52,18 @@ function lower_line(line: MIR.Line, context: Context, next: number): Result {
   }
   if (line[0] === "branch") {
     const prepared = prepare_operands([line[1]], next, "moves");
-    next = prepared.next;
-    const lower_arm = (
-      block: MIR.BlockId,
-      arguments_: MIR.BranchArguments,
-    ): BlockTarget => {
-      if (arguments_.length === 1) {
-        return {
-          function_id: context.function_id,
-          block_id: MIR.to_index(block),
-        };
-      }
-      const edge_id = context.next_block++;
-      const lowered = lower_transfer(block, arguments_, context, next);
-      next = lowered.next_temporary;
-      context.edges.push(
-        [null, "noop", `block ${edge_id}`],
-        ...lowered.instructions,
-      );
-      return { function_id: context.function_id, block_id: edge_id };
-    };
-    const then_target = lower_arm(line[2], line[3]);
-    const else_target = lower_arm(line[4], line[5]);
+    const target = (block: MIR.BlockId): BlockTarget => ({
+      function_id: context.function_id,
+      block_id: MIR.to_index(block),
+    });
     return {
       instructions: [...prepared.before, ...prepared.after, [
         null,
         "branch",
         prepared.offsets[0],
-        [then_target, else_target],
+        [target(line[2]), target(line[3])],
       ]],
-      next_temporary: next,
+      next_temporary: prepared.next,
     };
   }
   if (line[0] === "return") {
@@ -106,7 +83,7 @@ function lower_transfer(
 ): Result {
   const block_id = MIR.to_index(block);
   const bindings = context.blocks[block_id].bindings;
-  // Snapshot the chosen edge before consuming sources or writing bindings.
+  // Snapshot all arguments before consuming sources or writing bindings.
   const prepared = prepare_operands(
     arguments_.slice(1) as MIR.Operand[],
     next,

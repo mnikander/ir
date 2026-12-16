@@ -48,7 +48,7 @@ function extract_successors(block: MIR.Block): MIR.BlockId[] {
     if (line[0] === "return") {
       return [];
     } else if (line[0] === "branch") {
-      return [line[2], line[4]];
+      return [line[2], line[3]];
     } else if (line[0] === "goto") {
       return [line[1]];
     } else {

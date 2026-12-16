@@ -90,9 +90,7 @@ describe("MIR to LIR micro-passes", () => {
         "branch",
         ["constant", 1],
         "^0",
-        ["arguments"],
         "^1",
-        ["arguments"],
       ]]),
       program([["let", "%0", ["call", "@1", ["arguments"]]], ["return", "%0"]]),
       with_blocks([
@@ -141,33 +139,31 @@ describe("MIR to LIR micro-passes", () => {
     }
   });
 
-  it("rejects missing and excess arguments on every edge", () => {
+  it("rejects missing and excess goto arguments", () => {
     for (
       const args of [[], [["constant", 1], [
         "constant",
         2,
-      ]]] as (MIR.Copy | MIR.Constant)[][]
+      ]]] as MIR.Operand[][]
     ) {
-      for (
-        const terminator of [
-          ["goto", "^1", ["arguments", ...args]],
-          [
-            "branch",
-            ["constant", 1],
-            "^1",
-            ["arguments", ["constant", 1]],
-            "^1",
-            ["arguments", ...args],
-          ],
-        ] as MIR.Terminator[]
-      ) {
-        expect(() =>
-          validate_and_index(with_blocks([
-            block([], terminator),
-            block(["%0"], ["return", "%0"]),
-          ]))
-        ).toThrow("Argument count");
-      }
+      expect(() =>
+        validate_and_index(with_blocks([
+          block([], ["goto", "^1", ["arguments", ...args]]),
+          block(["%0"], ["return", "%0"]),
+        ]))
+      ).toThrow("Argument count");
+    }
+  });
+
+  it("rejects branch targets with bindings on either arm", () => {
+    for (const targets of [["^1", "^2"], ["^2", "^1"]] as MIR.BlockId[][]) {
+      expect(() =>
+        validate_and_index(with_blocks([
+          block([], ["branch", ["constant", 1], targets[0], targets[1]]),
+          block(["%0"], ["return", "%0"]),
+          block([], ["goto", "^1", ["arguments", ["constant", 1]]]),
+        ]))
+      ).toThrow("Argument count");
     }
   });
 
@@ -225,15 +221,13 @@ describe("MIR to LIR micro-passes", () => {
     expect(evaluate(resolve_targets(output))).toBe(17);
   });
 
-  it("keeps empty-argument branches direct", () => {
+  it("lowers branches without generating extra blocks", () => {
     const input = with_blocks([
       block([], [
         "branch",
         ["constant", 1],
         "^1",
-        ["arguments"],
         "^2",
-        ["arguments"],
       ]),
       block([], ["let", "%0", ["identity", ["constant", 11]]], [
         "return",
@@ -252,33 +246,28 @@ describe("MIR to LIR micro-passes", () => {
     expect(evaluate(resolve_targets(output))).toBe(11);
   });
 
-  it("keeps different arguments on branch arms targeting the same block", () => {
+  it("passes different arguments to the same block via edge blocks", () => {
     for (const condition of [0, 1]) {
       const input = with_blocks([
         block([], [
           "branch",
           ["constant", condition],
-          "^1",
-          ["arguments", ["constant", 11]],
-          "^1",
-          ["arguments", ["constant", 13]],
+          "^2",
+          "^3",
         ]),
         block(["%0"], ["return", "%0"]),
+        block([], ["goto", "^1", ["arguments", ["constant", 11]]]),
+        block([], ["goto", "^1", ["arguments", ["constant", 13]]]),
       ]);
       const output = lower_operations(validate_and_index(input));
-      const branch = output.find((op) => op[1] === "branch");
-      expect(branch?.[1]).toBe("branch");
-      if (branch?.[1] === "branch") {
-        expect(branch[3][0].block_id).not.toBe(branch[3][1].block_id);
-      }
       expect(evaluate(resolve_targets(output))).toBe(condition ? 11 : 13);
     }
   });
 
-  it("does not read unavailable arguments on an untaken arm", () => {
+  it("does not read unavailable arguments in an untaken edge block", () => {
     for (const condition of [0, 1]) {
-      const available: MIR.BranchArguments = ["arguments", ["constant", 42]];
-      const unavailable: MIR.BranchArguments = ["arguments", ["copy", "%0"]];
+      const available: MIR.Arguments = ["arguments", ["constant", 42]];
+      const unavailable: MIR.Arguments = ["arguments", ["copy", "%0"]];
       const input = with_blocks([
         block(
           [],
@@ -287,13 +276,13 @@ describe("MIR to LIR micro-passes", () => {
           [
             "branch",
             ["constant", condition],
-            "^1",
-            condition ? available : unavailable,
-            "^1",
-            condition ? unavailable : available,
+            "^2",
+            "^3",
           ],
         ),
         block(["%1"], ["return", "%1"]),
+        block([], ["goto", "^1", condition ? available : unavailable]),
+        block([], ["goto", "^1", condition ? unavailable : available]),
       ], 2);
       expect(evaluate(lower(input))).toBe(42);
     }
@@ -306,12 +295,11 @@ describe("MIR to LIR micro-passes", () => {
         block(["%0"], [
           "branch",
           ["copy", "%0"],
-          "^1",
-          ["arguments", ["constant", 0]],
+          "^3",
           "^2",
-          ["arguments"],
         ]),
         block([], ["return", "%0"]),
+        block([], ["goto", "^1", ["arguments", ["constant", 0]]]),
       ]);
       expect(evaluate(lower(input))).toBe(0);
     }
@@ -322,12 +310,12 @@ describe("MIR to LIR micro-passes", () => {
       block([], ["let", "%0", ["identity", ["constant", 1]]], [
         "branch",
         ["move", "%0"],
-        "^1",
-        ["arguments", ["constant", 11]],
-        "^1",
-        ["arguments", ["constant", 13]],
+        "^2",
+        "^3",
       ]),
       block(["%1"], ["return", "%1"]),
+      block([], ["goto", "^1", ["arguments", ["constant", 11]]]),
+      block([], ["goto", "^1", ["arguments", ["constant", 13]]]),
     ], 2);
     expect(evaluate(lower(input))).toBe(11);
   });
@@ -364,39 +352,42 @@ describe("MIR to LIR micro-passes", () => {
         ]]], [
           "branch",
           ["copy", condition],
+          "^3",
+          "^2",
+        ]),
+        block([], ["let", result, ["subtract", ["copy", variables[0]], [
+          "copy",
+          variables[width - 1],
+        ]]], ["return", result]),
+        block([], [
+          "goto",
           "^1",
           [
             "arguments",
             ...variables.map((
               _,
               index,
-            ): MIR.Copy => ["copy", variables[(index + 1) % width]]),
+            ): MIR.Operand => ["copy", variables[(index + 1) % width]]),
             ["copy", next_counter],
           ],
-          "^2",
-          ["arguments"],
         ]),
-        block([], ["let", result, ["subtract", ["copy", variables[0]], [
-          "copy",
-          variables[width - 1],
-        ]]], ["return", result]),
       ], width + 4);
       expect(evaluate(lower(input))).toBe(1);
     });
   }
 
-  it("resolves generated edge labels within the correct function", () => {
+  it("resolves block labels within the correct function", () => {
     const branching = (value: number): MIR.Function =>
       func([
         block([], [
           "branch",
           ["constant", 1],
-          "^1",
-          ["arguments", ["constant", value]],
-          "^1",
-          ["arguments", ["constant", 0]],
+          "^2",
+          "^3",
         ]),
         block(["%0"], ["return", "%0"]),
+        block([], ["goto", "^1", ["arguments", ["constant", value]]]),
+        block([], ["goto", "^1", ["arguments", ["constant", 0]]]),
       ]);
     const input: MIR.Program = [
       "program",

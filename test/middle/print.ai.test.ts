@@ -146,7 +146,7 @@ describe("MIR printer", () => {
     ]);
     lines.push(
       ["let", "%13", ["negate", ["copy", "%2"]]],
-      ["branch", ["constant", 0], "^1", ["arguments"], "^2", ["arguments"]],
+      ["branch", ["constant", 0], "^1", "^2"],
       ["return", "%13"],
     );
     const input: MIR.Program = [
@@ -169,7 +169,7 @@ describe("MIR printer", () => {
       (instructions
 ${expected_lines.join("\n")}
         (let %13 (negate (copy %2)))
-        (branch (constant 0) ^1 (arguments) ^2 (arguments))
+        (branch (constant 0) ^1 ^2)
         (return %13)))))
 `);
   });
@@ -194,7 +194,7 @@ ${expected_lines.join("\n")}
 `);
   });
 
-  it("prints ordered bindings and independent edge arguments", () => {
+  it("prints ordered bindings, edge arguments, and branch targets", () => {
     const input: MIR.Program = [
       "program",
       [
@@ -218,14 +218,28 @@ ${expected_lines.join("\n")}
           ["instructions", [
             "branch",
             ["copy", "%3"],
-            "^2",
-            ["arguments", ["copy", "%4"], ["constant", 7]],
-            "^3",
-            ["arguments", ["copy", "%2"]],
+            "^4",
+            "^5",
           ]],
         ],
         ["block", ["bindings", "%5", "%6"], ["instructions", ["return", "%5"]]],
         ["block", ["bindings", "%7"], ["instructions", ["return", "%7"]]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["goto", "^2", ["arguments", ["copy", "%4"], ["constant", 7]]],
+          ],
+        ],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["goto", "^3", ["arguments", ["copy", "%2"]]],
+          ],
+        ],
       ],
     ];
     expect(print(input)).toBe(`
@@ -241,7 +255,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings %2 %3 %4)
       (instructions
-        (branch (copy %3) ^2 (arguments (copy %4) (constant 7)) ^3 (arguments (copy %2)))))
+        (branch (copy %3) ^4 ^5)))
     (block
       (bindings %5 %6)
       (instructions
@@ -249,7 +263,15 @@ ${expected_lines.join("\n")}
     (block
       (bindings %7)
       (instructions
-        (return %7)))))
+        (return %7)))
+    (block
+      (bindings)
+      (instructions
+        (goto ^2 (arguments (copy %4) (constant 7)))))
+    (block
+      (bindings)
+      (instructions
+        (goto ^3 (arguments (copy %2)))))))
 `);
   });
 });

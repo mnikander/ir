@@ -67,13 +67,7 @@ function translate_branch(
   position: number,
 ): Op[] {
   const cond: MIR.Operand = line[1];
-  const left_args: MIR.BranchArguments = line[3];
-  const right_args: MIR.BranchArguments = line[5];
-  return [
-    ...translate_operand(cond, points_to_set, position),
-    ...translate_arguments(left_args, points_to_set, position),
-    ...translate_arguments(right_args, points_to_set, position),
-  ];
+  return translate_operand(cond, points_to_set, position);
 }
 
 // Currently does not actually 'drop' the variables, because computing a valid

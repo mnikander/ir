@@ -41,7 +41,7 @@ describe("must compute control flow graphs for programs with one function", () =
     expect(() => make_cfg(program[1])).toThrow();
   });
 
-  it("must preserve duplicate branch edges with different arguments", () => {
+  it("must preserve duplicate branch edges to the same block", () => {
     const program: MIR.Program = ["program", [
       "function",
       ["parameters"],
@@ -49,16 +49,13 @@ describe("must compute control flow graphs for programs with one function", () =
       ["result", ["Int"]],
       ["block", ["bindings"], [
         "instructions",
-        [
-          "branch",
-          ["constant", 1],
-          "^1",
-          ["arguments", ["constant", 11]],
-          "^1",
-          ["arguments", ["constant", 13]],
-        ],
+        ["branch", ["constant", 1], "^1", "^1"],
       ]],
-      ["block", ["bindings", "%0"], ["instructions", ["return", "%0"]]],
+      ["block", ["bindings"], [
+        "instructions",
+        ["let", "%0", ["identity", ["constant", 11]]],
+        ["return", "%0"],
+      ]],
     ]];
 
     const expected: Graph = [
@@ -138,9 +135,7 @@ describe("must compute control flow graphs for programs with one function", () =
             "branch",
             ["constant", 0],
             "^1",
-            ["arguments"],
             "^2",
-            ["arguments"],
           ],
         ],
       ],
@@ -197,9 +192,7 @@ describe("must compute control flow graphs for programs with one function", () =
             "branch",
             ["constant", 0],
             "^1",
-            ["arguments"],
             "^2",
-            ["arguments"],
           ],
         ],
       ],
@@ -256,10 +249,8 @@ describe("must compute control flow graphs for programs with one function", () =
           [
             "branch",
             ["copy", "%3"],
-            "^1",
-            ["arguments", ["copy", "%2"]],
+            "^3",
             "^2",
-            ["arguments"],
           ],
         ],
       ],
@@ -271,12 +262,21 @@ describe("must compute control flow graphs for programs with one function", () =
           ["return", "%1"],
         ],
       ],
+      [
+        "block",
+        ["bindings"],
+        [
+          "instructions",
+          ["goto", "^1", ["arguments", ["copy", "%2"]]],
+        ],
+      ],
     ]];
 
     const expected: Graph = [
       { pred: [], succ: ["^1"] },
-      { pred: ["^0", "^1"], succ: ["^1", "^2"] },
+      { pred: ["^0", "^3"], succ: ["^3", "^2"] },
       { pred: ["^1"], succ: [] },
+      { pred: ["^1"], succ: ["^1"] },
     ];
 
     expect(make_cfg(program[1])).toEqual(expected);

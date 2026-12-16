@@ -898,7 +898,7 @@ describe("branch", () => {
   it("must accept branch via a constant", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], "^1", ["arguments"], "^2", ["arguments"]],
+      ["branch", ["constant", 1], "^1", "^2"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -912,7 +912,7 @@ describe("branch", () => {
   it("must accept branch via a peeked Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["copy", "%0"], "^1", ["arguments"], "^2", ["arguments"]],
+      ["branch", ["copy", "%0"], "^1", "^2"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -926,7 +926,7 @@ describe("branch", () => {
   it("must accept branch via a moved Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["move", "%0"], "^1", ["arguments"], "^2", ["arguments"]],
+      ["branch", ["move", "%0"], "^1", "^2"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -940,7 +940,7 @@ describe("branch", () => {
   it("must reject branch via an Undefined variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["move", "%0"], "^1", ["arguments"], "^2", ["arguments"]],
+      ["branch", ["move", "%0"], "^1", "^2"],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -951,171 +951,171 @@ describe("branch", () => {
   });
 });
 
-describe("branch with arguments", () => {
-  it("must accept a constant argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        "^1",
-        ["arguments", ["constant", 42]],
-        "^2",
-        ["arguments", ["constant", 42]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [],
-      [],
-    );
-    expect(is_ok(result)).toBe(true);
-  });
+// describe("branch with arguments", () => {
+//   it("must accept a constant argument", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["constant", 1],
+//         "^1",
+//         ["arguments", ["constant", 42]],
+//         "^2",
+//         ["arguments", ["constant", 42]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [],
+//       [],
+//     );
+//     expect(is_ok(result)).toBe(true);
+//   });
 
-  it("must reject Undefined argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        "^1",
-        ["arguments", ["copy", "%0"]],
-        "^2",
-        ["arguments", ["copy", "%0"]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[]],
-      ["Undefined"],
-    );
-    expect(is_failure(result)).toBe(true);
-  });
+//   it("must reject Undefined argument", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["constant", 1],
+//         "^1",
+//         ["arguments", ["copy", "%0"]],
+//         "^2",
+//         ["arguments", ["copy", "%0"]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[]],
+//       ["Undefined"],
+//     );
+//     expect(is_failure(result)).toBe(true);
+//   });
 
-  it("must accept Available argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        "^1",
-        ["arguments", ["copy", "%0"]],
-        "^2",
-        ["arguments", ["copy", "%0"]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[]],
-      ["Available"],
-    );
-    expect(is_ok(result)).toBe(true);
-    expect(result[1][0]).toEqual("Available");
-  });
+//   it("must accept Available argument", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["constant", 1],
+//         "^1",
+//         ["arguments", ["copy", "%0"]],
+//         "^2",
+//         ["arguments", ["copy", "%0"]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[]],
+//       ["Available"],
+//     );
+//     expect(is_ok(result)).toBe(true);
+//     expect(result[1][0]).toEqual("Available");
+//   });
 
-  it("must reject Destroyed argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        "^1",
-        ["arguments", ["copy", "%0"]],
-        "^2",
-        ["arguments", ["copy", "%0"]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[]],
-      ["Destroyed"],
-    );
-    expect(is_failure(result)).toBe(true);
-  });
+//   it("must reject Destroyed argument", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["constant", 1],
+//         "^1",
+//         ["arguments", ["copy", "%0"]],
+//         "^2",
+//         ["arguments", ["copy", "%0"]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[]],
+//       ["Destroyed"],
+//     );
+//     expect(is_failure(result)).toBe(true);
+//   });
 
-  it("must reject Ambiguous argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        "^1",
-        ["arguments", ["copy", "%0"]],
-        "^2",
-        ["arguments", ["copy", "%0"]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[]],
-      ["Ambiguous"],
-    );
-    expect(is_failure(result)).toBe(true);
-  });
+//   it("must reject Ambiguous argument", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["constant", 1],
+//         "^1",
+//         ["arguments", ["copy", "%0"]],
+//         "^2",
+//         ["arguments", ["copy", "%0"]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[]],
+//       ["Ambiguous"],
+//     );
+//     expect(is_failure(result)).toBe(true);
+//   });
 
-  it("must accept multiple arguments", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["constant", 1],
-        "^1",
-        ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
-        "^2",
-        ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[], []],
-      ["Available", "Available"],
-    );
-    expect(is_ok(result)).toBe(true);
-    expect(result[1][0]).toEqual("Available");
-    expect(result[1][1]).toEqual("Available");
-  });
+//   it("must accept multiple arguments", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["constant", 1],
+//         "^1",
+//         ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
+//         "^2",
+//         ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[], []],
+//       ["Available", "Available"],
+//     );
+//     expect(is_ok(result)).toBe(true);
+//     expect(result[1][0]).toEqual("Available");
+//     expect(result[1][1]).toEqual("Available");
+//   });
 
-  it("must reject borrows invalidated during the branch instruction", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        // %0 is moved so %1 becomes dangling
-        ["move", "%0"],
-        "^1",
-        ["arguments", ["copy", "%1"]],
-        "^2",
-        ["arguments", ["copy", "%1"]],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[], ["%0"]],
-      ["Available", "Available"],
-    );
-    expect(is_failure(result)).toBe(true);
-  });
+//   it("must reject borrows invalidated during the branch instruction", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         // %0 is moved so %1 becomes dangling
+//         ["move", "%0"],
+//         "^1",
+//         ["arguments", ["copy", "%1"]],
+//         "^2",
+//         ["arguments", ["copy", "%1"]],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[], ["%0"]],
+//       ["Available", "Available"],
+//     );
+//     expect(is_failure(result)).toBe(true);
+//   });
 
-  it("must reject an argument which is moved by the condition", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      [
-        "branch",
-        ["move", "%0"],
-        "^1",
-        ["arguments", ["copy", "%0"]],
-        "^2",
-        ["arguments"],
-      ],
-    ]];
-    const result: Result<VariableState[]> = linewise_availability(
-      code,
-      [[]],
-      ["Available"],
-    );
-    expect(is_failure(result)).toBe(true);
-  });
-});
+//   it("must reject an argument which is moved by the condition", () => {
+//     const code: Block = ["block", ["bindings"], [
+//       "instructions",
+//       [
+//         "branch",
+//         ["move", "%0"],
+//         "^1",
+//         ["arguments", ["copy", "%0"]],
+//         "^2",
+//         ["arguments"],
+//       ],
+//     ]];
+//     const result: Result<VariableState[]> = linewise_availability(
+//       code,
+//       [[]],
+//       ["Available"],
+//     );
+//     expect(is_failure(result)).toBe(true);
+//   });
+// });
 
 describe("block bindings", () => {
   it("must accept single binding", () => {

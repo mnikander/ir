@@ -137,7 +137,7 @@ describe("MIR: pointers", () => {
       (instructions
         (let %0 (identity (constant 1)))
         (let %1 (identity (constant 42)))
-        (branch (copy %0) ^1 (arguments) ^2 (arguments))))
+        (branch (copy %0) ^1 ^2)))
     (block
       (bindings)
       (instructions
@@ -174,9 +174,7 @@ describe("MIR: pointers", () => {
               "branch",
               ["copy", "%0"],
               "^1",
-              ["arguments"],
               "^2",
-              ["arguments"],
             ],
           ],
         ],
