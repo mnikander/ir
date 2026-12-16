@@ -491,12 +491,6 @@ The return value must be consistent with the function signature, including [qual
 ## Known Issues
 <a id="issues"></a>
 
-### An edge-block is needed for a `branch` with `move` argument
-A `branch` instruction with a `move` of one of its arguments, cannot be translated into the DSL directly.
-Blocks can have multiple outgoing or incoming edges.
-A `move` in a branch instruction needs to occur _along_ the control flow edge, i.e. exactly when _that_ control flow edge is taken.
-The `move` needs to happen _after_ leaving the block, but _before_ entering the successor block.
-
 ### Partly resolved: the pointer graph is not always a DAG
 Blocks which take arguments may end up with a variable which includes itself in its points-to set.
 A block `^B` which takes a reference `%r` as a parameter, could create a reference to that reference `%rr`, and branch to `^B` with `%rr` as an argument.
