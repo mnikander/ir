@@ -59,9 +59,9 @@ Currently, there is no command-line interface, only tests.
 
 An MIR program is an array of functions, with `@0` as its entry point. In the
 [block-parameter grammar](src/middle/middle_grammar.ts), numeric IDs identify
-resources (`%N`), functions (`@N`), and blocks (`^N`) by their zero-based
-positions. Function IDs are program-wide; block and resource IDs are local to a
-function. Resources are stack-frame slots, numbered with parameters first, then
+variables (`%N`), functions (`@N`), and blocks (`^N`) by their zero-based
+positions. Function IDs are program-wide; block and variable IDs are local to a
+function. Variables are stack-frame slots, numbered with parameters first, then
 locals.
 
 This function adds 42 to its `Int` parameter, passes the result to a second
@@ -88,9 +88,9 @@ Function bodies use five instruction forms:
 
 | Form                             | Meaning                                      |
 | -------------------------------- | -------------------------------------------- |
-| `(let RESOURCE OPERATION)`       | Define a resource with an operation's result |
-| `(drop RESOURCE)`                | Destroy a resource                           |
-| `(return RESOURCE)`              | Return a resource's value from the function  |
+| `(let VARIABLE OPERATION)`       | Define a variable with an operation's result |
+| `(drop VARIABLE)`                | Destroy a variable                           |
+| `(return VARIABLE)`              | Return a variable's value from the function  |
 | `(jump TARGET)`                  | Jump unconditionally to a block              |
 | `(branch OPERAND TARGET TARGET)` | Choose a target based on a condition         |
 
@@ -104,20 +104,20 @@ type signatures.
 ### Blocks and Argument Binding
 
 A block has the structure
-`(block (bindings RESOURCE...) (instructions LINE...))`. Incoming arguments bind
-to the listed resources in order before the first instruction, like
-let-bindings. The function's `parameters` and `locals` lists declare resource
+`(block (bindings VARIABLE...) (instructions LINE...))`. Incoming arguments bind
+to the listed variables in order before the first instruction, like
+let-bindings. The function's `parameters` and `locals` lists declare variable
 types, and `result` declares its return type.
 
 The first block binds function arguments to their canonical parameter IDs:
 `(bindings %0 %1)` for two parameters, or `(bindings)` for none. Other blocks
-can bind any declared resource IDs. Calls must supply exactly the declared
+can bind any declared variable IDs. Calls must supply exactly the declared
 number of parameters.
 
 Each control-flow edge is `(target BLOCK (arguments OPERAND...))`. Branch
 targets can pass different arguments to their successors. Every edge must supply
 exactly one operand per destination binding, including edges not taken at
-runtime. Each resource has one static definition, either a binding or a `let`;
+runtime. Each variable has one static definition, either a binding or a `let`;
 that definition may execute repeatedly in a loop.
 
 A jump captures all arguments before writing destination bindings. A branch
@@ -131,7 +131,7 @@ This preserves repeated sources and cyclic transfers: the following edge swaps
 
 For argument transfers, `move` consumes its source after capture and before
 bindings are written. Runtime rules reject writing into a destroyed slot;
-support for consuming and later rebinding a block resource remains deferred, as
+support for consuming and later rebinding a block variable remains deferred, as
 does coverage of pointers passed as block arguments.
 
 ### Symbolic expressions vs. JSON
@@ -166,7 +166,7 @@ trailing newline.
 
 | File / Directory                                            | Description                                                       |
 | ----------------------------------------------------------- | ----------------------------------------------------------------- |
-| [address_taken.ts](src/analysis/address_taken.ts)           | Collects borrowed resource IDs from block instructions.           |
+| [address_taken.ts](src/analysis/address_taken.ts)           | Collects borrowed variable IDs from block instructions.           |
 | [control_flow_graph.ts](src/analysis/control_flow_graph.ts) | Builds predecessor and successor lists from control-flow targets. |
 | [pointer_return.ts](src/analysis/pointer_return.ts)         | Checks whether the declared result type contains a borrow.        |
 
@@ -211,7 +211,7 @@ Notes:
 | [functions.test.ts](test/middle/functions.test.ts)                     | End-to-end MIR tests for function calls.                                      |
 | [memory.test.ts](test/middle/memory.test.ts)                           | End-to-end MIR tests for memory and ownership.                                |
 | [print.gen.test.ts](test/middle/print.gen.test.ts)                     | MIR pretty-printer coverage.                                                  |
-| [address_taken.test.ts](test/analysis/address_taken.test.ts)           | Tests borrowed resource ID collection with literal MIR fixtures.              |
+| [address_taken.test.ts](test/analysis/address_taken.test.ts)           | Tests borrowed variable ID collection with literal MIR fixtures.              |
 | [control_flow_graph.test.ts](test/analysis/control_flow_graph.test.ts) | Tests control-flow predecessor and successor lists with literal MIR fixtures. |
 | [pointer_return.test.ts](test/analysis/pointer_return.test.ts)         | Tests pointer-return detection from declared MIR result types.                |
 | [passes.gen.test.ts](test/middle_to_low/passes.gen.test.ts)            | MIR-to-LIR micro-pass tests.                                                  |

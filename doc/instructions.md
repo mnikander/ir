@@ -2,7 +2,7 @@
 
 MIR uses tagged symbolic expressions defined in
 [middle_grammar.ts](../src/middle/middle_grammar.ts).
-Resources (i.e. variables) are identified by `%` followed by their zero-based
+Variables are identified by `%` followed by their zero-based
 position in their respective function.
 Functions are identified by `@` followed by their zero-based position in the
 program, and blocks by `^` followed by their zero-based position in their
@@ -25,16 +25,16 @@ A complete function has the following structure:
 
 | Symbol   | Example                                    | Parameters                  | Comment                                                                |
 | :------- | :----------------------------------        | :-------------------------- | :--------------------------------------------------------------------- |
-| `let`    | `(let %0 (identity (constant 42)))`        | `Resource, Operation`       | Define resource %0 with the value 42                                   |
-| `drop`   | `(drop %0)`                                | `Resource`                  | Destroy resource %0                                                    |
-| `jump`   | `(jump (target ^1 (arguments (peek %0))))` | `Target`                    | Unconditional branch to block #1, passing resource %0                  |
+| `let`    | `(let %0 (identity (constant 42)))`        | `Variable, Operation`       | Define variable %0 with the value 42                                   |
+| `drop`   | `(drop %0)`                                | `Variable`                  | Destroy variable %0                                                    |
+| `jump`   | `(jump (target ^1 (arguments (peek %0))))` | `Target`                    | Unconditional branch to block #1, passing variable %0                  |
 | `branch` | `(branch (peek %0) (target ^1 (arguments (constant 42))) (target ^2 (arguments)))` | `Boolean, Target, Target` | Branch to block #1 with argument 42 when true, else block #2 with no arguments |
-| `return` | `(return %0)`                              | `Resource`                         | Return the value of resource %0 from the function                      |
+| `return` | `(return %0)`                              | `Variable`                         | Return the value of variable %0 from the function                      |
 
 ## Value-Producing Operations
 
-Every value-producing operation is bound to a resource with:
-`(let RESOURCE (OPERATION OPERANDS...))`
+Every value-producing operation is bound to a variable with:
+`(let VARIABLE (OPERATION OPERANDS...))`
 The right-hand side of a let-binding is always an operation.
 The `identity` operation allows duplicating / copying a Value.
 
@@ -43,7 +43,7 @@ The `identity` operation allows duplicating / copying a Value.
 | `call`          | `(let %0 (call @1 (arguments (peek %1) (move %2))))`               | `T...`             | `U`           | Function call                          |
 | `borrow`        | `(let %0 (borrow (peek %1)))`                                      | `T`                | `Borrowed T`  | Create a read-only, non-owning pointer |
 | `load`          | `(let %0 (load (peek %1)))`                                        | `Borrowed T`       | `T`           | Load the value referenced by a pointer |
-| `identity`      | `(let %0 (identity (constant 42)))`                                | `T`                | `T`           | Copy an operand into a resource        |
+| `identity`      | `(let %0 (identity (constant 42)))`                                | `T`                | `T`           | Copy an operand into a variable        |
 | `add`           | `(let %0 (add (peek %1) (constant 2)))`                            | `Int, Int`         | `Int`         |                                        |
 | `subtract`      | `(let %0 (subtract (peek %1) (move %2)))`                          | `Int, Int`         | `Int`         |                                        |
 | `multiply`      | `(let %0 (multiply (peek %1) (constant 2)))`                       | `Int, Int`         | `Int`         |                                        |
@@ -61,17 +61,17 @@ The `identity` operation allows duplicating / copying a Value.
 
 ## Operands and References
 
-The resource's type is supplied by the function's `parameters` and `locals` lists.
+The variable's type is supplied by the function's `parameters` and `locals` lists.
 Operands can:
 
-1. access a Resource via `peek`
-2. access and destroy a Resource via `move`
+1. access a variable via `peek`
+2. access and destroy a variable via `move`
 3. use a temporary/immediate value via `constant`
 
 | Symbol     | Example           | Meaning                                  |
 | :--------- | :---------------- | :--------------------------------------- |
-| `peek`     | `(peek %0)`       | Access resource %0 without consuming it  |
-| `move`     | `(move %0)`       | Destructively move resource %0           |
+| `peek`     | `(peek %0)`       | Access variable %0 without consuming it  |
+| `move`     | `(move %0)`       | Destructively move variable %0           |
 | `constant` | `(constant 42)`   | Immediate integer value 42               |
 
 Function and block references are written with the `@` and `^` sigils:
