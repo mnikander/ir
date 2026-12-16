@@ -66,6 +66,8 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #425 | MIR     | using a variable creates a temporary value          | Semantics aligned to hardware. A temporary value in a register can be used for computation. Similar to "rvalue" in C and "expression value" in Rust.|
 | 2026-12-16 | #b4e | term    | use the terms `copy` and `move` for variable access | Well-known terms. They create a temporary value which can be used for computation.|
 | 2026-12-16 | #345 | MIR     | the `identity` instruction binds a temporary value  | Consistent structure in MIR grammar. `(let %1 (identity (copy %0))` looks strange at first, but the `copy` creates a temporary value from `%0` and `identity` stores it.|
+| 2026-11-27 | #8fb | MIR     | `borrow` is not a `copy` of the variable            | Borrowing a variable, i.e. taking its address, does not involve copying. A `no_copy` variable can be borrowed. Availability analysis must ensure the variable is Available.|
+|            |        |         |                                                     | |
 
 The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
 
@@ -74,7 +76,6 @@ The instruction `identity (copy %0)` looks a bit weird at first, but it is corre
 The following decisions have not been implemented yet. Most of them are not even in the language concept yet.
 None of them are in the implementation.
 
-| 2026-11-27 | #8fb | MIR     | TODO: `borrow` is not a `copy` of the variable            | A `no_copy` variable can still be borrowed. The act of borrowing a variable, i.e. taking its address, does not involve copying. Availability analysis must ensure that the argument to `borrow` is Available.|
 | 2026-11-29 | #0bc | MIR     | TODO: forbid re-`define` from Available state             | Soundness. Loops can re-`define` variables. `drop` must not be skipped. References must point to Available variables, not dangle to variables from the previous iteration.|
 | 2026-11-27 | #fe9 | MIR     | TODO: analyze transitive points-to set for Availability   | Soundness. This is unsafe: `%x = 42; %r = borrow x; %rr = borrow r; drop %x; y = call F %rr`. The transitive points-to set of `%rr` must be Available when `F` is called.|
 | 2026-11-29 | #3ab | MIR     | TODO: compiler decides memory allocation                  | Performance. Keeps IR simple. Provides room for aggressive compiler optimizations. Can use a 'ladder' of memory allocation strategies,similar to the Swift compiler.|
