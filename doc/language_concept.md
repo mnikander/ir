@@ -731,8 +731,8 @@ It can chooses whether a variable is erased, inlined, becomes a register, a stac
 
 The `can_escape` and `no_escape` type-qualifiers on function parameters are similar to lifetime annotations in Rust.
 The difference is that there is only one lifetime, and a parameter can either be part of it, or not.
-When returning an aggregate type, such as a tuple, every part of that aggregate has the same lifetime requirement.
-If the `no_escape` qualifier is applied to a reference or an aggregate, the qualifier 'poisons' all of its constituent reference types.
+When returning a composite type, such as a tuple, every part of that composite has the same lifetime requirement.
+If the `no_escape` qualifier is applied to a reference or a composite, the qualifier 'poisons' all of its constituent reference types.
 This means a `no_escape<reference<reference<int>>>` is the same thing as a `no_escape<reference<no_escape<reference<int>>>>`.
 A value whose type contains `no_escape` at any level cannot be returned.
 
@@ -744,7 +744,7 @@ A value whose type contains `no_escape` at any level cannot be returned.
 <a id="lifetime"></a>
 
 A function can take multiple references as arguments.
-A function could also take an argument which is an aggregate type containing several references.
+A function could also take an argument which is a composite type containing several references.
 Functions which take multiple references, and return one of those references complicate the reasoning about lifetimes.
 The following example is valid in Go, but presents a problem for this IR:
 
@@ -851,7 +851,7 @@ func positive_deref(int* ref) int {
 The points-to set of `ref` could be modelled as an 'anonymous variable', of the corresponding type, which is treated as always Available.
 Outside of the function, once the result has been returnd, the points-to set of the [return value](#return) is the union of the points-to sets of all of the function's arguments.
 
-> _**Open Questions**: What if an aggregate type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
+> _**Open Questions**: What if a composite type or nested pointers are passed into the function, and those are destructured? How can/must the points-to sets of the components be modelled then?_
 
 In this IR, a reference points to a variable and not its memory address. 
 This means that a reference becomes invalid when the variable is moved.
