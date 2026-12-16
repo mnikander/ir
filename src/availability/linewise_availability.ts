@@ -2,7 +2,7 @@
 
 import { assert } from "@std/assert";
 import { VariableState } from "./lattices.ts";
-import { Block, Line, ResourceId, to_index } from "../middle/middle_grammar.ts";
+import { Block, Line, to_index, VariableId } from "../middle/middle_grammar.ts";
 import { is_ok, Result } from "./result.ts";
 import * as DSL from "./dsl_grammar.ts";
 import { update } from "./dsl_evaluator.ts";
@@ -10,7 +10,7 @@ import { translate } from "./dsl_translate.ts";
 
 export function linewise_availability(
   code: Block,
-  points_to_set: ResourceId[][],
+  points_to_set: VariableId[][],
   state: VariableState[],
 ): Result<VariableState[]> {
   assert(

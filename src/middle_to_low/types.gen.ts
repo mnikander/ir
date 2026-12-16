@@ -12,7 +12,7 @@ export type IndexedFunction = {
 };
 export type IndexedBlock = {
   id: number;
-  bindings: MIR.ResourceId[];
+  bindings: MIR.VariableId[];
   lines: MIR.Line[];
 };
 

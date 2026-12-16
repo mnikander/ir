@@ -15,7 +15,7 @@ export function analyze(fun: MIR.Function): Result<undefined> {
   const [, ...locals] = l;
   const block_count: number = blocks.length;
   const variable_count: number = parameters.length + locals.length;
-  const pt: MIR.ResourceId[][] = points_to_set(fun);
+  const pt: MIR.VariableId[][] = points_to_set(fun);
   const cfg: Graph = make_cfg(fun);
 
   const flags: BlockFlags[] = [...Array(block_count)].map((_) =>
@@ -63,7 +63,7 @@ function construct_entry_state(
 function blockwise_availability(
   blocks: MIR.Block[],
   cfg_states: BlockState[],
-  pt_set: MIR.ResourceId[][],
+  pt_set: MIR.VariableId[][],
 ): Result<undefined> {
   for (let b = 0; b < blocks.length; b++) {
     const state: BlockState = cfg_states[b];

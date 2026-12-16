@@ -6,7 +6,7 @@ import { Define, Drop, Op, Use } from "./dsl_grammar.ts";
 
 export function translate(
   line: MIR.Line,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   state: VariableState[],
   position: number,
 ): Op[] {
@@ -30,7 +30,7 @@ export function translate(
 
 function translate_let(
   line: MIR.Let,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const lhs: Define[] = [["define", line[1], position]];
@@ -40,7 +40,7 @@ function translate_let(
 
 function translate_drop(
   line: MIR.Drop,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   return [...use_pointees(line[1], points_to_set, position), [
@@ -52,7 +52,7 @@ function translate_drop(
 
 function translate_jump(
   line: MIR.Jump,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const args: MIR.Arguments = line[1][2];
@@ -63,7 +63,7 @@ function translate_jump(
 
 function translate_branch(
   line: MIR.Branch,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const cond: MIR.Operand = line[1];
@@ -84,11 +84,11 @@ function translate_branch(
 // 'use' the entire points-to set of any borrows which are still available.
 function translate_return(
   line: MIR.Return,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   state: VariableState[],
   position: number,
 ): Op[] {
-  type Triplet = [number, VariableState, MIR.ResourceId[]];
+  type Triplet = [number, VariableState, MIR.VariableId[]];
   const zipped: Triplet[] = state.map((
     _,
     i,
@@ -119,7 +119,7 @@ function translate_return(
 
 function translate_operation(
   rhs: MIR.Operation,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   switch (rhs[0]) {
@@ -158,7 +158,7 @@ function translate_operation(
 
 function translate_call(
   call: MIR.Call,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const [, ...o] = call[2];
@@ -178,7 +178,7 @@ function translate_call(
 
 function translate_arguments(
   args: MIR.Arguments,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const os: MIR.Operand[] = [...args.slice(1)] as MIR.Operand[];
@@ -190,7 +190,7 @@ function translate_arguments(
 
 function translate_operand(
   o: MIR.Operand,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   switch (o[0]) {
@@ -217,7 +217,7 @@ function translate_operand(
 
 function translate_load(
   load: MIR.Load,
-  points_to_set: MIR.ResourceId[][],
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const pointer: MIR.Operand = load[1];
@@ -228,8 +228,8 @@ function translate_load(
 
 // 'drop' of a variable MUST trigger a 'use' on the entire points-to set of that variable
 function use_pointees(
-  variable: MIR.ResourceId,
-  points_to_set: MIR.ResourceId[][],
+  variable: MIR.VariableId,
+  points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
   const index = MIR.to_index(variable);

@@ -12,7 +12,7 @@ export type Parameters   = [ tag: "parameters", ...Type[]];
 export type Result       = [ tag: "result", Type ];
 export type Locals       = [ tag: "locals", ...Type[]];
 export type Block        = [ tag: "block", Bindings, Instructions];
-export type Bindings     = [ tag: "bindings",     ...ResourceId[]];
+export type Bindings     = [ tag: "bindings",     ...VariableId[]];
 export type Instructions = [ tag: "instructions", ...Line[] ];
 
 export type Line         = Let | Drop | Terminator;
@@ -22,9 +22,9 @@ export type Comparison   = Equal | Unequal | Less | LessEqual | Greater | Greate
 export type Terminator   = Return | Jump | Branch;
 export type Operand      = Peek | Move | Constant;
 
-export type Let          = [ tag: "let",           ResourceId, value: Operation ]; // define a Resource
-export type Drop         = [ tag: "drop",          ResourceId ];
-export type Return       = [ tag: "return",        ResourceId ];
+export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a Resource
+export type Drop         = [ tag: "drop",          VariableId ];
+export type Return       = [ tag: "return",        VariableId ];
 export type Jump         = [ tag: "jump",          target: Target ];
 export type Branch       = [ tag: "branch",        condition: Operand, thenBlock: Target, elseBlock: Target ];
 export type Call         = [ tag: "call",          function: FunctionId, arguments: Arguments ];
@@ -46,12 +46,12 @@ export type LessEqual    = [ tag: "less_equal",    Operand, Operand ];
 export type Greater      = [ tag: "greater",       Operand, Operand ];
 export type GreaterEqual = [ tag: "greater_equal", Operand, Operand ];
 
-export type Peek         = [ tag: "peek",          ResourceId ]; // access a Resource
-export type Move         = [ tag: "move",          ResourceId ]; // access and destroy a Resource
+export type Peek         = [ tag: "peek",          VariableId ]; // access a Resource
+export type Move         = [ tag: "move",          VariableId ]; // access and destroy a Resource
 export type Constant     = [ tag: "constant",      value: number ];
 export type Target       = [ tag: "target",        block: BlockId, Arguments ];
 export type Arguments    = [ tag: "arguments",     ...Operand[]];
-export type ResourceId   = `%${number}`;
+export type VariableId   = `%${number}`;
 export type FunctionId   = `@${number}`;
 export type BlockId      = `^${number}`;
 
@@ -69,7 +69,7 @@ export function is_borrow(op: Operation): op is Borrow {
     return op[Get.Tag] == "borrow";
 }
 
-export function resource_id(index: number): ResourceId {
+export function resource_id(index: number): VariableId {
     return `%${index}`;
 }
 
@@ -81,6 +81,6 @@ export function function_id(index: number): FunctionId {
     return `@${index}`;
 }
 
-export function to_index(id: ResourceId | FunctionId | BlockId): number {
+export function to_index(id: VariableId | FunctionId | BlockId): number {
     return Number(id.slice(1));
 }

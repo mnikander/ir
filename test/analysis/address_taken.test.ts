@@ -36,7 +36,7 @@ describe("analysis: address taken", () => {
       ],
     ]];
 
-    const borrows: MIR.ResourceId[] = address_taken(input[1]);
+    const borrows: MIR.VariableId[] = address_taken(input[1]);
 
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
@@ -76,7 +76,7 @@ describe("analysis: address taken", () => {
       ],
     ]];
 
-    const borrows: MIR.ResourceId[] = address_taken(input[1]);
+    const borrows: MIR.VariableId[] = address_taken(input[1]);
 
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);
@@ -143,7 +143,7 @@ describe("analysis: address taken", () => {
       ],
     ]];
 
-    const borrows: MIR.ResourceId[] = address_taken(input[1]);
+    const borrows: MIR.VariableId[] = address_taken(input[1]);
 
     expect(input).toBeDefined();
     expect(print(input)).toEqual(text);

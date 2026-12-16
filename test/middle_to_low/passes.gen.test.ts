@@ -11,7 +11,7 @@ import {
   validate_and_index,
 } from "../../src/middle_to_low/mod.gen.ts";
 
-function block(bindings: MIR.ResourceId[], ...lines: MIR.Line[]): MIR.Block {
+function block(bindings: MIR.VariableId[], ...lines: MIR.Line[]): MIR.Block {
   return ["block", ["bindings", ...bindings], ["instructions", ...lines]];
 }
 
@@ -111,7 +111,7 @@ describe("MIR to LIR micro-passes", () => {
       const bindings of [[], ["%0"], ["%1", "%0"], [
         "%0",
         "%2",
-      ]] as MIR.ResourceId[][]
+      ]] as MIR.VariableId[][]
     ) {
       const invalid: MIR.Function = [...callee];
       invalid[4] = block(bindings, ["return", "%0"]);

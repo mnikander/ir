@@ -30,10 +30,10 @@ function validate_function(
     throw Error(`Function ${id} has no entry block`);
   }
 
-  const defined = new Set<MIR.ResourceId>();
+  const defined = new Set<MIR.VariableId>();
   const blocks: IndexedBlock[] = source_blocks.map((block, id) => ({
     id,
-    bindings: block[1].slice(1) as MIR.ResourceId[],
+    bindings: block[1].slice(1) as MIR.VariableId[],
     lines: block[2].slice(1) as MIR.Line[],
   }));
 
@@ -47,7 +47,7 @@ function validate_function(
     );
   }
 
-  function define(resource: MIR.ResourceId): void {
+  function define(resource: MIR.VariableId): void {
     check_resource(resource, resource_count, `destination in function ${id}`);
     if (defined.has(resource)) {
       throw Error(
@@ -131,7 +131,7 @@ function validate_operand(operand: MIR.Operand, resources: number): void {
 }
 
 function check_resource(
-  resource: MIR.ResourceId,
+  resource: MIR.VariableId,
   count: number,
   context: string,
 ): void {

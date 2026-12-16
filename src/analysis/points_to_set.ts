@@ -4,13 +4,13 @@ import * as MIR from "../middle/middle_grammar.ts";
 import { address_taken } from "./address_taken.ts";
 
 // TODO: needs tests
-export function points_to_set(fun: MIR.Function): MIR.ResourceId[][] {
+export function points_to_set(fun: MIR.Function): MIR.VariableId[][] {
   const [, p, l, ,] = fun;
   const [, ...parameters] = p;
   const [, ...locals] = l;
   const variable_count: number = parameters.length + locals.length;
-  const pt: MIR.ResourceId[][] = [...Array(variable_count)].map((_) => []);
-  const pointees: MIR.ResourceId[] = address_taken(fun);
+  const pt: MIR.VariableId[][] = [...Array(variable_count)].map((_) => []);
+  const pointees: MIR.VariableId[] = address_taken(fun);
   for (let r = 0; r < variable_count; ++r) {
     if (
       r < parameters.length && parameters[r][0] === "Borrowed" ||

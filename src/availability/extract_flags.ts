@@ -22,7 +22,7 @@ export function extract_flags(
   );
 
   // construct an empty points-to set and state, since we don't need them for this extraction
-  const points_to_set: MIR.ResourceId[][] = [...Array(variable_count)].map(
+  const points_to_set: MIR.VariableId[][] = [...Array(variable_count)].map(
     () => [],
   );
   const state: VariableState[] = [...Array(variable_count)].map(
@@ -40,7 +40,7 @@ export function extract_flags(
     const line: MIR.Line = lines[line_number];
     const ops: Op[] = translate(line, points_to_set, state, line_number); // re-use translate() from the line-by-line analysis
     for (const o of ops) {
-      const id: MIR.ResourceId = o[1];
+      const id: MIR.VariableId = o[1];
       const index: number = MIR.to_index(id);
       assert(
         result[index] !== undefined,
