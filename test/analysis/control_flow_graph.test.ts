@@ -98,7 +98,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["goto", "^1", ["arguments"]],
+          ["goto", "^1"],
         ],
       ],
       [
@@ -145,7 +145,7 @@ describe("must compute control flow graphs for programs with one function", () =
         [
           "instructions",
           ["let", "%1", ["add", ["copy", "%0"], ["literal", 1]]],
-          ["goto", "^3", ["arguments", ["copy", "%1"]]],
+          ["goto", "^3", ["copy", "%1"]],
         ],
       ],
       [
@@ -154,7 +154,7 @@ describe("must compute control flow graphs for programs with one function", () =
         [
           "instructions",
           ["let", "%2", ["add", ["copy", "%0"], ["literal", 2]]],
-          ["goto", "^3", ["arguments", ["copy", "%2"]]],
+          ["goto", "^3", ["copy", "%2"]],
         ],
       ],
       [
@@ -236,7 +236,7 @@ describe("must compute control flow graphs for programs with one function", () =
         [
           "instructions",
           ["let", "%0", ["identity", ["literal", 0]]],
-          ["goto", "^1", ["arguments", ["copy", "%0"]]],
+          ["goto", "^1", ["copy", "%0"]],
         ],
       ],
       [
@@ -267,7 +267,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["goto", "^1", ["arguments", ["copy", "%2"]]],
+          ["goto", "^1", ["copy", "%2"]],
         ],
       ],
     ]];

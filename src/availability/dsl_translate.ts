@@ -55,10 +55,8 @@ function translate_jump(
   points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
-  const args: MIR.Arguments = line[2];
-  return [
-    ...translate_arguments(args, points_to_set, position),
-  ];
+  const [, , ...args] = line;
+  return translate_arguments(args, points_to_set, position);
 }
 
 function translate_branch(
@@ -158,9 +156,8 @@ function translate_call(
   points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
-  const [, ...o] = call[2];
-  const operands: MIR.Operand[] = o; // type check
-  const variables: (MIR.Copy | MIR.Move)[] = operands.filter((o) =>
+  const [, , ...args] = call;
+  const variables: (MIR.Copy | MIR.Move)[] = args.filter((o) =>
     o[0] !== "literal"
   );
   const pointee_uses: Op[][] = variables.map((v) =>
@@ -169,17 +166,16 @@ function translate_call(
 
   return [
     ...pointee_uses.flat(1),
-    ...translate_arguments(call[2], points_to_set, position),
+    ...translate_arguments(args, points_to_set, position),
   ];
 }
 
 function translate_arguments(
-  args: MIR.Arguments,
+  args: MIR.Operand[],
   points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
-  const os: MIR.Operand[] = [...args.slice(1)] as MIR.Operand[];
-  const ops: Op[][] = os.map((x) =>
+  const ops: Op[][] = args.map((x) =>
     translate_operand(x, points_to_set, position)
   );
   return ops.flat(1);

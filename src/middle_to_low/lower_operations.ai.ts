@@ -48,7 +48,8 @@ function lower_line(line: MIR.Line, context: Context, next: number): Result {
     };
   }
   if (line[0] === "goto") {
-    return lower_transfer(line[1], line[2], context, next);
+    const [, block, ...operands] = line;
+    return lower_transfer(block, operands, context, next);
   }
   if (line[0] === "branch") {
     const prepared = prepare_operands([line[1]], next, "moves");
@@ -77,7 +78,7 @@ function lower_line(line: MIR.Line, context: Context, next: number): Result {
 
 function lower_transfer(
   block: MIR.BlockId,
-  arguments_: MIR.Arguments,
+  operands: MIR.Operand[],
   context: Context,
   next: number,
 ): Result {
@@ -85,7 +86,7 @@ function lower_transfer(
   const bindings = context.blocks[block_id].bindings;
   // Snapshot all arguments before consuming sources or writing bindings.
   const prepared = prepare_operands(
-    arguments_.slice(1) as MIR.Operand[],
+    operands,
     next,
     "all",
   );
@@ -110,7 +111,8 @@ function lower_let(line: MIR.Let, next: number): Result {
   const destination = MIR.to_index(line[1]);
   const op = line[2];
   if (op[0] === "call") {
-    const prepared = prepare_operands(op[2].slice(1) as MIR.Operand[], next);
+    const [, , ...operands] = op;
+    const prepared = prepare_operands(operands, next);
     return {
       instructions: [...prepared.before, [
         destination,

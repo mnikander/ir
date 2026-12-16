@@ -85,20 +85,20 @@ describe("MIR to LIR micro-passes", () => {
       program([["let", "%0", ["borrow", "%1"]], ["return", "%0"]]),
       program([["drop", "%1"], ["return", "%0"]]),
       program([["return", "%1"]]),
-      program([["goto", "^1", ["arguments"]]]),
+      program([["goto", "^1"]]),
       program([[
         "branch",
         ["literal", 1],
         "^0",
         "^1",
       ]]),
-      program([["let", "%0", ["call", "@1", ["arguments"]]], ["return", "%0"]]),
+      program([["let", "%0", ["call", "@1"]], ["return", "%0"]]),
       with_blocks([
         block([], ["return", "%0"]),
         block(["%1"], ["return", "%0"]),
       ]),
       with_blocks([
-        block([], ["goto", "^1", ["arguments", ["copy", "%1"]]]),
+        block([], ["goto", "^1", ["copy", "%1"]]),
         block(["%0"], ["return", "%0"]),
       ]),
     ];
@@ -128,7 +128,7 @@ describe("MIR to LIR micro-passes", () => {
         () => ["literal", 1],
       );
       const caller = func([
-        block([], ["let", "%0", ["call", "@1", ["arguments", ...args]]], [
+        block([], ["let", "%0", ["call", "@1", ...args]], [
           "return",
           "%0",
         ]),
@@ -148,7 +148,7 @@ describe("MIR to LIR micro-passes", () => {
     ) {
       expect(() =>
         validate_and_index(with_blocks([
-          block([], ["goto", "^1", ["arguments", ...args]]),
+          block([], ["goto", "^1", ...args]),
           block(["%0"], ["return", "%0"]),
         ]))
       ).toThrow("Argument count");
@@ -161,7 +161,7 @@ describe("MIR to LIR micro-passes", () => {
         validate_and_index(with_blocks([
           block([], ["branch", ["literal", 1], targets[0], targets[1]]),
           block(["%0"], ["return", "%0"]),
-          block([], ["goto", "^1", ["arguments", ["literal", 1]]]),
+          block([], ["goto", "^1", ["literal", 1]]),
         ]))
       ).toThrow("Argument count");
     }
@@ -204,7 +204,9 @@ describe("MIR to LIR micro-passes", () => {
       block([], ["let", "%0", ["identity", ["literal", 7]]], [
         "goto",
         "^1",
-        ["arguments", ["copy", "%0"], ["copy", "%0"], ["literal", 3]],
+        ["copy", "%0"],
+        ["copy", "%0"],
+        ["literal", 3],
       ]),
       block(
         ["%1", "%2", "%3"],
@@ -256,8 +258,8 @@ describe("MIR to LIR micro-passes", () => {
           "^3",
         ]),
         block(["%0"], ["return", "%0"]),
-        block([], ["goto", "^1", ["arguments", ["literal", 11]]]),
-        block([], ["goto", "^1", ["arguments", ["literal", 13]]]),
+        block([], ["goto", "^1", ["literal", 11]]),
+        block([], ["goto", "^1", ["literal", 13]]),
       ]);
       const output = lower_operations(validate_and_index(input));
       expect(evaluate(resolve_targets(output))).toBe(condition ? 11 : 13);
@@ -266,8 +268,8 @@ describe("MIR to LIR micro-passes", () => {
 
   it("does not read unavailable arguments in an untaken edge block", () => {
     for (const condition of [0, 1]) {
-      const available: MIR.Arguments = ["arguments", ["literal", 42]];
-      const unavailable: MIR.Arguments = ["arguments", ["copy", "%0"]];
+      const available: MIR.Operand[] = [["literal", 42]];
+      const unavailable: MIR.Operand[] = [["copy", "%0"]];
       const input = with_blocks([
         block(
           [],
@@ -281,8 +283,8 @@ describe("MIR to LIR micro-passes", () => {
           ],
         ),
         block(["%1"], ["return", "%1"]),
-        block([], ["goto", "^1", condition ? available : unavailable]),
-        block([], ["goto", "^1", condition ? unavailable : available]),
+        block([], ["goto", "^1", ...(condition ? available : unavailable)]),
+        block([], ["goto", "^1", ...(condition ? unavailable : available)]),
       ], 2);
       expect(evaluate(lower(input))).toBe(42);
     }
@@ -291,7 +293,7 @@ describe("MIR to LIR micro-passes", () => {
   it("selects the branch before a transfer overwrites its condition", () => {
     for (const initial of [0, 1]) {
       const input = with_blocks([
-        block([], ["goto", "^1", ["arguments", ["literal", initial]]]),
+        block([], ["goto", "^1", ["literal", initial]]),
         block(["%0"], [
           "branch",
           ["copy", "%0"],
@@ -299,7 +301,7 @@ describe("MIR to LIR micro-passes", () => {
           "^2",
         ]),
         block([], ["return", "%0"]),
-        block([], ["goto", "^1", ["arguments", ["literal", 0]]]),
+        block([], ["goto", "^1", ["literal", 0]]),
       ]);
       expect(evaluate(lower(input))).toBe(0);
     }
@@ -314,8 +316,8 @@ describe("MIR to LIR micro-passes", () => {
         "^3",
       ]),
       block(["%1"], ["return", "%1"]),
-      block([], ["goto", "^1", ["arguments", ["literal", 11]]]),
-      block([], ["goto", "^1", ["arguments", ["literal", 13]]]),
+      block([], ["goto", "^1", ["literal", 11]]),
+      block([], ["goto", "^1", ["literal", 13]]),
     ], 2);
     expect(evaluate(lower(input))).toBe(11);
   });
@@ -334,14 +336,11 @@ describe("MIR to LIR micro-passes", () => {
         block([], [
           "goto",
           "^1",
-          [
-            "arguments",
-            ...variables.map((
-              _,
-              index,
-            ): MIR.Operand => ["literal", index + 1]),
-            ["literal", 0],
-          ],
+          ...variables.map((
+            _,
+            index,
+          ): MIR.Operand => ["literal", index + 1]),
+          ["literal", 0],
         ]),
         block([...variables, counter], ["let", next_counter, ["add", [
           "copy",
@@ -362,14 +361,11 @@ describe("MIR to LIR micro-passes", () => {
         block([], [
           "goto",
           "^1",
-          [
-            "arguments",
-            ...variables.map((
-              _,
-              index,
-            ): MIR.Operand => ["copy", variables[(index + 1) % width]]),
-            ["copy", next_counter],
-          ],
+          ...variables.map((
+            _,
+            index,
+          ): MIR.Operand => ["copy", variables[(index + 1) % width]]),
+          ["copy", next_counter],
         ]),
       ], width + 4);
       expect(evaluate(lower(input))).toBe(1);
@@ -386,16 +382,16 @@ describe("MIR to LIR micro-passes", () => {
           "^3",
         ]),
         block(["%0"], ["return", "%0"]),
-        block([], ["goto", "^1", ["arguments", ["literal", value]]]),
-        block([], ["goto", "^1", ["arguments", ["literal", 0]]]),
+        block([], ["goto", "^1", ["literal", value]]),
+        block([], ["goto", "^1", ["literal", 0]]),
       ]);
     const input: MIR.Program = [
       "program",
       func([
         block(
           [],
-          ["let", "%0", ["call", "@1", ["arguments"]]],
-          ["let", "%1", ["call", "@2", ["arguments"]]],
+          ["let", "%0", ["call", "@1"]],
+          ["let", "%1", ["call", "@2"]],
           ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
           ["return", "%2"],
         ),

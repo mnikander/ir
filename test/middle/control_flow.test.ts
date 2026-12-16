@@ -19,7 +19,7 @@ describe("MIR: goto", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments))))
+        (goto ^2)))
     (block
       (bindings)
       (instructions
@@ -43,7 +43,7 @@ describe("MIR: goto", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments"]],
+            ["goto", "^2"],
           ],
         ],
         [
@@ -234,12 +234,12 @@ describe("MIR: branch", () => {
       (bindings)
       (instructions
         (let %3 (add (copy %0) (copy %1)))
-        (goto ^3 (arguments (copy %3)))))
+        (goto ^3 (copy %3))))
     (block
       (bindings)
       (instructions
         (let %4 (add (copy %1) (copy %2)))
-        (goto ^3 (arguments (copy %4)))))
+        (goto ^3 (copy %4))))
     (block
       (bindings %5)
       (instructions
@@ -274,7 +274,7 @@ describe("MIR: branch", () => {
           [
             "instructions",
             ["let", "%3", ["add", ["copy", "%0"], ["copy", "%1"]]],
-            ["goto", "^3", ["arguments", ["copy", "%3"]]],
+            ["goto", "^3", ["copy", "%3"]],
           ],
         ],
         [
@@ -283,7 +283,7 @@ describe("MIR: branch", () => {
           [
             "instructions",
             ["let", "%4", ["add", ["copy", "%1"], ["copy", "%2"]]],
-            ["goto", "^3", ["arguments", ["copy", "%4"]]],
+            ["goto", "^3", ["copy", "%4"]],
           ],
         ],
         [
@@ -385,17 +385,17 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments))))
+        (goto ^2)))
     (block
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (goto ^3 (arguments (copy %0)))))
+        (goto ^3 (copy %0))))
     (block
       (bindings)
       (instructions
         (let %1 (identity (constant 13)))
-        (goto ^3 (arguments (copy %1)))))
+        (goto ^3 (copy %1))))
     (block
       (bindings %2)
       (instructions
@@ -413,7 +413,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments"]],
+            ["goto", "^2"],
           ],
         ],
         [
@@ -422,7 +422,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
-            ["goto", "^3", ["arguments", ["copy", "%0"]]],
+            ["goto", "^3", ["copy", "%0"]],
           ],
         ],
         [
@@ -431,7 +431,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%1", ["identity", ["literal", 13]]],
-            ["goto", "^3", ["arguments", ["copy", "%1"]]],
+            ["goto", "^3", ["copy", "%1"]],
           ],
         ],
         [
@@ -479,7 +479,7 @@ describe("MIR: block parameters (control flow join)", () => {
         (let %0 (identity (constant 0)))
         (let %1 (identity (constant 1)))
         (let %2 (identity (constant 3)))
-        (goto ^1 (arguments (copy %0)))))
+        (goto ^1 (copy %0))))
     (block
       (bindings %3)
       (instructions
@@ -493,7 +493,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^1 (arguments (copy %4)))))))
+        (goto ^1 (copy %4))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -510,7 +510,7 @@ describe("MIR: block parameters (control flow join)", () => {
             ["let", "%0", ["identity", ["literal", 0]]],
             ["let", "%1", ["identity", ["literal", 1]]],
             ["let", "%2", ["identity", ["literal", 3]]],
-            ["goto", "^1", ["arguments", ["copy", "%0"]]],
+            ["goto", "^1", ["copy", "%0"]],
           ],
         ],
         [
@@ -541,7 +541,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^1", ["arguments", ["copy", "%4"]]],
+            ["goto", "^1", ["copy", "%4"]],
           ],
         ],
       ],
@@ -580,17 +580,17 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %1 (identity (constant 11)))
-        (goto ^4 (arguments (copy %1) (copy %1)))))
+        (goto ^4 (copy %1) (copy %1))))
     (block
       (bindings)
       (instructions
         (let %2 (identity (constant 13)))
-        (goto ^3 (arguments))))
+        (goto ^3)))
     (block
       (bindings)
       (instructions
         (let %3 (identity (constant 281)))
-        (goto ^4 (arguments (copy %2) (copy %3)))))
+        (goto ^4 (copy %2) (copy %3))))
     (block
       (bindings %4 %5)
       (instructions
@@ -627,10 +627,10 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%1", ["identity", ["literal", 11]]],
-            ["goto", "^4", ["arguments", ["copy", "%1"], [
+            ["goto", "^4", ["copy", "%1"], [
               "copy",
               "%1",
-            ]]],
+            ]],
           ],
         ],
         [
@@ -639,7 +639,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["literal", 13]]],
-            ["goto", "^3", ["arguments"]],
+            ["goto", "^3"],
           ],
         ],
         [
@@ -648,10 +648,10 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%3", ["identity", ["literal", 281]]],
-            ["goto", "^4", ["arguments", ["copy", "%2"], [
+            ["goto", "^4", ["copy", "%2"], [
               "copy",
               "%3",
-            ]]],
+            ]],
           ],
         ],
         [
@@ -692,7 +692,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^1 (arguments))))
+        (goto ^1)))
     (block
       (bindings)
       (instructions
@@ -703,7 +703,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %2 (identity (constant 13)))
-        (goto ^3 (arguments (copy %2)))))
+        (goto ^3 (copy %2))))
     (block
       (bindings %3)
       (instructions
@@ -711,7 +711,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^3 (arguments (copy %0)))))))
+        (goto ^3 (copy %0))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -725,7 +725,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^1", ["arguments"]],
+            ["goto", "^1"],
           ],
         ],
         [
@@ -749,7 +749,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["literal", 13]]],
-            ["goto", "^3", ["arguments", ["copy", "%2"]]],
+            ["goto", "^3", ["copy", "%2"]],
           ],
         ],
         [
@@ -765,7 +765,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^3", ["arguments", ["copy", "%0"]]],
+            ["goto", "^3", ["copy", "%0"]],
           ],
         ],
       ],
@@ -792,7 +792,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments (move %0)))))
+        (goto ^2 (move %0))))
     (block
       (bindings %1)
       (instructions
@@ -800,7 +800,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments (constant 13)))))))
+        (goto ^2 (constant 13))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -828,7 +828,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["move", "%0"]]],
+            ["goto", "^2", ["move", "%0"]],
           ],
         ],
         [
@@ -844,7 +844,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["literal", 13]]],
+            ["goto", "^2", ["literal", 13]],
           ],
         ],
       ],
@@ -871,7 +871,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments (move %0)))))
+        (goto ^2 (move %0))))
     (block
       (bindings %1)
       (instructions
@@ -879,7 +879,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments (constant 13)))))))
+        (goto ^2 (constant 13))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -907,7 +907,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["move", "%0"]]],
+            ["goto", "^2", ["move", "%0"]],
           ],
         ],
         [
@@ -923,7 +923,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["literal", 13]]],
+            ["goto", "^2", ["literal", 13]],
           ],
         ],
       ],
@@ -966,7 +966,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %2 (identity (constant 1)))
-        (goto ^3 (arguments (copy %2)))))
+        (goto ^3 (copy %2))))
     (block
       (bindings %3)
       (instructions
@@ -974,11 +974,11 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^3 (arguments (copy %0)))))
+        (goto ^3 (copy %0))))
     (block
       (bindings)
       (instructions
-        (goto ^3 (arguments (copy %1)))))))
+        (goto ^3 (copy %1))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -1021,7 +1021,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["literal", 1]]],
-            ["goto", "^3", ["arguments", ["copy", "%2"]]],
+            ["goto", "^3", ["copy", "%2"]],
           ],
         ],
         [
@@ -1037,7 +1037,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^3", ["arguments", ["copy", "%0"]]],
+            ["goto", "^3", ["copy", "%0"]],
           ],
         ],
         [
@@ -1045,7 +1045,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^3", ["arguments", ["copy", "%1"]]],
+            ["goto", "^3", ["copy", "%1"]],
           ],
         ],
       ],
@@ -1088,7 +1088,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (instructions
         (let %2 (identity (constant 1)))
-        (goto ^3 (arguments (copy %2)))))
+        (goto ^3 (copy %2))))
     (block
       (bindings %3)
       (instructions
@@ -1096,7 +1096,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (instructions
-        (goto ^3 (arguments (copy %1)))))))
+        (goto ^3 (copy %1))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -1134,7 +1134,7 @@ describe("MIR: block parameters (control flow join)", () => {
           [
             "instructions",
             ["let", "%2", ["identity", ["literal", 1]]],
-            ["goto", "^3", ["arguments", ["copy", "%2"]]],
+            ["goto", "^3", ["copy", "%2"]],
           ],
         ],
         [
@@ -1150,7 +1150,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^3", ["arguments", ["copy", "%1"]]],
+            ["goto", "^3", ["copy", "%1"]],
           ],
         ],
       ],

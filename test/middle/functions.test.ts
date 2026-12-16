@@ -20,7 +20,7 @@ describe("MIR: function call", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (call @1 (arguments (copy %1))))
+        (let %2 (call @1 (copy %1)))
         (return %2))))
   (function
     (parameters Int)
@@ -45,7 +45,7 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["call", "@1", ["arguments", ["copy", "%1"]]]],
+            ["let", "%2", ["call", "@1", ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -86,7 +86,7 @@ describe("MIR: function call", () => {
       (instructions
         (let %0 (identity (constant 11)))
         (let %1 (identity (constant 13)))
-        (let %2 (call @1 (arguments (copy %0) (copy %1))))
+        (let %2 (call @1 (copy %0) (copy %1)))
         (return %2))))
   (function
     (parameters Int Int)
@@ -111,10 +111,7 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["call", "@1", ["arguments", ["copy", "%0"], [
-              "copy",
-              "%1",
-            ]]]],
+            ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -161,7 +158,7 @@ describe("MIR: function call", () => {
       (instructions
         (let %0 (identity (constant 5)))
         (let %1 (identity (constant 1)))
-        (let %2 (call @1 (arguments (copy %0) (copy %1))))
+        (let %2 (call @1 (copy %0) (copy %1)))
         (return %2))))
   (function
     (parameters Int Int)
@@ -177,8 +174,8 @@ describe("MIR: function call", () => {
       (instructions
         (let %4 (subtract (copy %0) (constant 1)))
         (let %5 (multiply (copy %0) (copy %1)))
-        (let %6 (call @1 (arguments (copy %4) (copy %5))))
-        (goto ^2 (arguments (copy %6)))))
+        (let %6 (call @1 (copy %4) (copy %5)))
+        (goto ^2 (copy %6))))
     (block
       (bindings %7)
       (instructions
@@ -186,7 +183,7 @@ describe("MIR: function call", () => {
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments (copy %1)))))))
+        (goto ^2 (copy %1))))))
 `;
     const input: MIR.Program = [
       "program",
@@ -202,10 +199,7 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%0", ["identity", ["literal", 5]]],
             ["let", "%1", ["identity", ["literal", 1]]],
-            ["let", "%2", ["call", "@1", ["arguments", ["copy", "%0"], [
-              "copy",
-              "%1",
-            ]]]],
+            ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
             ["return", "%2"],
           ],
         ],
@@ -236,11 +230,8 @@ describe("MIR: function call", () => {
             "instructions",
             ["let", "%4", ["subtract", ["copy", "%0"], ["literal", 1]]],
             ["let", "%5", ["multiply", ["copy", "%0"], ["copy", "%1"]]],
-            ["let", "%6", ["call", "@1", ["arguments", ["copy", "%4"], [
-              "copy",
-              "%5",
-            ]]]],
-            ["goto", "^2", ["arguments", ["copy", "%6"]]],
+            ["let", "%6", ["call", "@1", ["copy", "%4"], ["copy", "%5"]]],
+            ["goto", "^2", ["copy", "%6"]],
           ],
         ],
         [
@@ -256,7 +247,7 @@ describe("MIR: function call", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["copy", "%1"]]],
+            ["goto", "^2", ["copy", "%1"]],
           ],
         ],
       ],

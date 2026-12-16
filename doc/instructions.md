@@ -27,7 +27,7 @@ A complete function has the following structure:
 | :------- | :----------------------------------        | :-------------------------- | :--------------------------------------------------------------------- |
 | `let`    | `(let %0 (identity (constant 42)))`        | `Variable, Operation`       | Define variable %0 with the value 42                                   |
 | `drop`   | `(drop %0)`                                | `Variable`                  | Destroy variable %0                                                    |
-| `goto`   | `(goto ^1 (arguments (copy %0)))`          | `Block, Arguments`          | Unconditional branch to block #1, passing variable %0 as a block argument |
+| `goto`   | `(goto ^1 (copy %0))`                      | `Block, Operand...`         | Unconditional branch to block #1, passing variable %0 as a block argument |
 | `branch` | `(branch (copy %0) ^1 ^2)`                 | `Boolean, Block, Block`     | Branch to block #1 when true, else block #2|
 | `return` | `(return %0)`                              | `Variable`                         | Return the value of variable %0 from the function                      |
 
@@ -40,7 +40,7 @@ The `identity` operation allows duplicating / copying a Value.
 
 | Symbol          | Example                                                            | Input              | Output        | Comment                                |
 | :-------------- | :----------------------------------------------------------------- | :----------------- | :------------ | :------------------------------------- |
-| `call`          | `(let %0 (call @1 (arguments (copy %1) (move %2))))`               | `T...`             | `U`           | Function call                          |
+| `call`          | `(let %0 (call @1 (copy %1) (move %2)))`                           | `T...`             | `U`           | Function call                          |
 | `borrow`        | `(let %0 (borrow %1))`                                             | `T`                | `Borrowed T`  | Create a read-only, non-owning pointer |
 | `load`          | `(let %0 (load (copy %1)))`                                        | `Borrowed T`       | `T`           | Load the value referenced by a pointer |
 | `identity`      | `(let %0 (identity (constant 42)))`                                | `T`                | `T`           | Copy an operand into a variable        |

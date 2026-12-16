@@ -67,11 +67,11 @@ describe("MIR printer", () => {
           ["bindings", "%0"],
           [
             "instructions",
-            ["let", "%1", ["call", "@0", ["arguments", ["copy", "%0"], [
+            ["let", "%1", ["call", "@0", ["copy", "%0"], [
               "move",
               "%2",
-            ]]]],
-            ["let", "%2", ["call", "@1", ["arguments"]]],
+            ]]],
+            ["let", "%2", ["call", "@1"]],
             ["let", "%3", ["identity", ["literal", 42]]],
             ["let", "%4", ["identity", ["copy", "%3"]]],
             ["let", "%5", ["borrow", "%4"]],
@@ -100,8 +100,8 @@ describe("MIR printer", () => {
     (block
       (bindings %0)
       (instructions
-        (let %1 (call @0 (arguments (copy %0) (move %2))))
-        (let %2 (call @1 (arguments)))
+        (let %1 (call @0 (copy %0) (move %2)))
+        (let %2 (call @1))
         (let %3 (identity (constant 42)))
         (let %4 (identity (copy %3)))
         (let %5 (borrow %4))
@@ -174,12 +174,12 @@ ${expected_lines.join("\n")}
 `);
   });
 
-  it("prints a goto with empty arguments", () => {
+  it("prints a goto without arguments", () => {
     const input: MIR.Program = [
       "program",
       ["function", ["parameters"], ["locals"], ["result", ["Int"]], ["block", [
         "bindings",
-      ], ["instructions", ["goto", "^42", ["arguments"]]]]],
+      ], ["instructions", ["goto", "^42"]]]],
     ];
     expect(print(input)).toBe(`
 (program
@@ -190,7 +190,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings)
       (instructions
-        (goto ^42 (arguments))))))
+        (goto ^42)))))
 `);
   });
 
@@ -205,11 +205,9 @@ ${expected_lines.join("\n")}
         [
           "block",
           ["bindings", "%0", "%1"],
-          ["instructions", ["goto", "^1", [
-            "arguments",
-            ["copy", "%0"],
-            ["move", "%1"],
-            ["literal", 42],
+          ["instructions", ["goto", "^1", ["copy", "%0"], ["move", "%1"], [
+            "literal",
+            42,
           ]]],
         ],
         [
@@ -229,7 +227,7 @@ ${expected_lines.join("\n")}
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["copy", "%4"], ["literal", 7]]],
+            ["goto", "^2", ["copy", "%4"], ["literal", 7]],
           ],
         ],
         [
@@ -237,7 +235,7 @@ ${expected_lines.join("\n")}
           ["bindings"],
           [
             "instructions",
-            ["goto", "^3", ["arguments", ["copy", "%2"]]],
+            ["goto", "^3", ["copy", "%2"]],
           ],
         ],
       ],
@@ -251,7 +249,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings %0 %1)
       (instructions
-        (goto ^1 (arguments (copy %0) (move %1) (constant 42)))))
+        (goto ^1 (copy %0) (move %1) (constant 42))))
     (block
       (bindings %2 %3 %4)
       (instructions
@@ -267,11 +265,11 @@ ${expected_lines.join("\n")}
     (block
       (bindings)
       (instructions
-        (goto ^2 (arguments (copy %4) (constant 7)))))
+        (goto ^2 (copy %4) (constant 7))))
     (block
       (bindings)
       (instructions
-        (goto ^3 (arguments (copy %2)))))))
+        (goto ^3 (copy %2))))))
 `);
   });
 });

@@ -65,8 +65,10 @@ function print_line(line: MIR.Line): string {
         line[2],
         line[3],
       ]);
-    case "goto":
-      return print_list("goto", [line[1], print_arguments(line[2])]);
+    case "goto": {
+      const [, block, ...operands] = line;
+      return print_list("goto", [block, ...operands.map(print_input)]);
+    }
     default:
       return assert_never(line);
   }
@@ -74,11 +76,10 @@ function print_line(line: MIR.Line): string {
 
 function print_value(value: MIR.Operation): string {
   switch (value[0]) {
-    case "call":
-      return print_list("call", [
-        value[1],
-        print_arguments(value[2]),
-      ]);
+    case "call": {
+      const [, function_, ...operands] = value;
+      return print_list("call", [function_, ...operands.map(print_input)]);
+    }
     case "borrow":
       return print_list("borrow", [value[1]]);
     case "identity":
@@ -106,10 +107,6 @@ function print_value(value: MIR.Operation): string {
     default:
       return assert_never(value);
   }
-}
-
-function print_arguments([, ...arguments_]: MIR.Arguments): string {
-  return print_list("arguments", arguments_.map(print_input));
 }
 
 function print_input(input: MIR.Copy | MIR.Move | MIR.Literal): string {

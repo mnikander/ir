@@ -77,7 +77,7 @@ block, and returns it:
       (bindings %0)
       (instructions
         (let %1 (add (copy %0) (constant 42)))
-        (goto ^1 (arguments (copy %1)))))
+        (goto ^1 (copy %1))))
     (block
       (bindings %2)
       (instructions
@@ -91,13 +91,13 @@ Function bodies use five instruction forms:
 | `(let VARIABLE OPERATION)`     | Define a variable with an operation's result |
 | `(drop VARIABLE)`              | Destroy a variable                           |
 | `(return VARIABLE)`            | Return a variable's value from the function  |
-| `(goto BLOCK ARGUMENTS)`       | Jump unconditionally to a block              |
+| `(goto BLOCK OPERAND...)`      | Jump unconditionally to a block              |
 | `(branch OPERAND BLOCK BLOCK)` | Choose a block based on a condition          |
 
 Every value-producing operation appears on the right-hand side of a `let`.
 Operands are `(copy %N)` for non-consuming access, `(move %N)` for a destructive
 move, and `(constant N)` for an immediate integer. The `identity` operation
-copies an operand as-is; `call` uses `(call @N (arguments OPERAND...))`. See the
+copies an operand as-is; `call` uses `(call @N OPERAND...)`. See the
 [instruction reference](doc/instructions.md) for the full operation catalog and
 type signatures.
 
@@ -114,20 +114,19 @@ The first block binds function arguments to their canonical parameter IDs:
 can bind any declared variable IDs. Calls must supply exactly the declared
 number of parameters.
 
-A `goto` passes arguments to its destination:
-`(goto BLOCK (arguments OPERAND...))`. It accepts any operand and must supply
-exactly one per destination binding. A `branch` passes no arguments, so neither
-of its destinations can have bindings. To pass values along one of its edges,
-branch to an explicit edge block which ends in a `goto`. Each variable has one
-static definition, either a binding or a `let`; that definition may execute
-repeatedly in a loop.
+A `goto` can pass arguments to its destination block: `(goto BLOCK OPERAND...)`.
+It accepts any operand and must supply exactly one per destination binding. A
+`branch` passes no arguments, so neither of its destinations can have bindings.
+To pass values along one of its edges, branch to an explicit edge block which
+ends in a `goto`. Each variable has one static definition, either a binding or a
+`let`; that definition may execute repeatedly in a loop.
 
 A `goto` captures all arguments before writing destination bindings. This
 preserves repeated sources and cyclic transfers: the following edge swaps `%0`
 and `%1` when the destination has `(bindings %0 %1)`:
 
 ```text
-(goto ^1 (arguments (copy %1) (copy %0)))
+(goto ^1 (copy %1) (copy %0))
 ```
 
 In the arguments of a `goto`, `move` consumes its source after capture and

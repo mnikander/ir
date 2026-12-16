@@ -142,14 +142,14 @@ describe("MIR: pointers", () => {
       (bindings)
       (instructions
         (drop %1)
-        (goto ^3 (arguments))))
+        (goto ^3)))
     (block
       (bindings)
       (instructions
         (let %2 (borrow %1))
         (drop %2)
         (drop %1)
-        (goto ^3 (arguments))))
+        (goto ^3)))
     (block
       (bindings)
       (instructions
@@ -184,7 +184,7 @@ describe("MIR: pointers", () => {
           [
             "instructions",
             ["drop", "%1"],
-            ["goto", "^3", ["arguments"]],
+            ["goto", "^3"],
           ],
         ],
         [
@@ -195,7 +195,7 @@ describe("MIR: pointers", () => {
             ["let", "%2", ["borrow", "%1"]],
             ["drop", "%2"],
             ["drop", "%1"],
-            ["goto", "^3", ["arguments"]],
+            ["goto", "^3"],
           ],
         ],
         [
@@ -494,7 +494,7 @@ describe("MIR: pointers and functions", () => {
         (let %1 (borrow %0))
         (let %2 (borrow %1))
         (drop %0)
-        (let %3 (call @1 (arguments (copy %2))))
+        (let %3 (call @1 (copy %2)))
         (return %3))))
   (function
     (parameters (Borrowed (Borrowed Int)))
@@ -529,7 +529,7 @@ describe("MIR: pointers and functions", () => {
             ["let", "%1", ["borrow", "%0"]],
             ["let", "%2", ["borrow", "%1"]],
             ["drop", "%0"],
-            ["let", "%3", ["call", "@1", ["arguments", ["copy", "%2"]]]],
+            ["let", "%3", ["call", "@1", ["copy", "%2"]]],
             ["return", "%3"],
           ],
         ],

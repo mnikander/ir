@@ -84,11 +84,11 @@ function validate_operation(
 ): void {
   if (op[0] === "call") {
     check_function(op[1], parameter_counts.length);
-    const arguments_ = op[2].slice(1) as MIR.Operand[];
-    if (arguments_.length !== parameter_counts[MIR.to_index(op[1])]) {
+    const [, , ...operands] = op;
+    if (operands.length !== parameter_counts[MIR.to_index(op[1])]) {
       throw Error(`Argument count does not match function ${op[1]}`);
     }
-    for (const operand of arguments_) {
+    for (const operand of operands) {
       validate_operand(operand, variables);
     }
   } else if (op[0] === "borrow") {
@@ -105,23 +105,24 @@ function validate_terminator(
   variables: number,
   blocks: IndexedBlock[],
 ): void {
-  if (line[0] === "goto") validate_edge(line[1], line[2], variables, blocks);
-  else if (line[0] === "branch") {
+  if (line[0] === "goto") {
+    const [, block, ...operands] = line;
+    validate_edge(block, operands, variables, blocks);
+  } else if (line[0] === "branch") {
     validate_operand(line[1], variables);
     // A branch passes no arguments, so its targets must not have bindings.
-    validate_edge(line[2], ["arguments"], variables, blocks);
-    validate_edge(line[3], ["arguments"], variables, blocks);
+    validate_edge(line[2], [], variables, blocks);
+    validate_edge(line[3], [], variables, blocks);
   } else check_variable(line[1], variables, "return");
 }
 
 function validate_edge(
   block: MIR.BlockId,
-  arguments_: MIR.Arguments,
+  operands: MIR.Operand[],
   variables: number,
   blocks: IndexedBlock[],
 ): void {
   check_block(block, blocks.length);
-  const operands = arguments_.slice(1) as MIR.Operand[];
   if (operands.length !== blocks[MIR.to_index(block)].bindings.length) {
     throw Error(`Argument count does not match bindings of block ${block}`);
   }
