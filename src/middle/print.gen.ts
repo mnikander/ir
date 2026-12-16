@@ -126,16 +126,16 @@ function print_input(input: MIR.Peek | MIR.Move | MIR.Constant): string {
   }
 }
 
-function print_let([, resource, value]: MIR.Let): string {
-  return print_list("let", [resource, print_value(value)]);
+function print_let([, variable, value]: MIR.Let): string {
+  return print_list("let", [variable, print_value(value)]);
 }
 
-function print_access([, resource]: MIR.Peek): string {
-  return `(peek ${resource})`;
+function print_access([, variable]: MIR.Peek): string {
+  return `(peek ${variable})`;
 }
 
-function print_consume([, resource]: MIR.Move): string {
-  return `(move ${resource})`;
+function print_consume([, variable]: MIR.Move): string {
+  return `(move ${variable})`;
 }
 
 function print_literal([, value]: MIR.Constant): string {

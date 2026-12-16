@@ -22,13 +22,13 @@ export type Comparison   = Equal | Unequal | Less | LessEqual | Greater | Greate
 export type Terminator   = Return | Jump | Branch;
 export type Operand      = Peek | Move | Constant;
 
-export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a Resource
+export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a variable
 export type Drop         = [ tag: "drop",          VariableId ];
 export type Return       = [ tag: "return",        VariableId ];
 export type Jump         = [ tag: "jump",          target: Target ];
 export type Branch       = [ tag: "branch",        condition: Operand, thenBlock: Target, elseBlock: Target ];
 export type Call         = [ tag: "call",          function: FunctionId, arguments: Arguments ];
-export type Borrow       = [ tag: "borrow",        Peek ]; // take the address of a resource and create a read-only pointer
+export type Borrow       = [ tag: "borrow",        Peek ]; // take the address of a variable and create a read-only pointer
 export type Load         = [ tag: "load",          Peek | Move ]; // dereference a pointer and load the value
 export type Identity     = [ tag: "identity",      Operand ];
 export type Add          = [ tag: "add",           Operand, Operand ];
@@ -46,8 +46,8 @@ export type LessEqual    = [ tag: "less_equal",    Operand, Operand ];
 export type Greater      = [ tag: "greater",       Operand, Operand ];
 export type GreaterEqual = [ tag: "greater_equal", Operand, Operand ];
 
-export type Peek         = [ tag: "peek",          VariableId ]; // access a Resource
-export type Move         = [ tag: "move",          VariableId ]; // access and destroy a Resource
+export type Peek         = [ tag: "peek",          VariableId ]; // access a variable
+export type Move         = [ tag: "move",          VariableId ]; // access and destroy a variable
 export type Constant     = [ tag: "constant",      value: number ];
 export type Target       = [ tag: "target",        block: BlockId, Arguments ];
 export type Arguments    = [ tag: "arguments",     ...Operand[]];
@@ -69,7 +69,7 @@ export function is_borrow(op: Operation): op is Borrow {
     return op[Get.Tag] == "borrow";
 }
 
-export function resource_id(index: number): VariableId {
+export function variable_id(index: number): VariableId {
     return `%${index}`;
 }
 

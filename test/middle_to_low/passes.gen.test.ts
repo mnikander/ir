@@ -40,11 +40,11 @@ function with_blocks(blocks: MIR.Block[], locals = 1): MIR.Program {
 }
 
 describe("MIR to LIR micro-passes", () => {
-  it("indexes resources and rejects duplicate let definitions", () => {
+  it("indexes variables and rejects duplicate let definitions", () => {
     const indexed = validate_and_index(
       program([["let", "%0", ["identity", ["constant", 1]]], ["return", "%0"]]),
     );
-    expect(indexed[0].resource_count).toBe(1);
+    expect(indexed[0].variable_count).toBe(1);
     expect(indexed[0].blocks[0].bindings).toEqual([]);
     expect(() =>
       validate_and_index(
@@ -82,7 +82,7 @@ describe("MIR to LIR micro-passes", () => {
     ).toThrow("defined more than once");
   });
 
-  it("validates resources, block targets, and function references", () => {
+  it("validates variables, block targets, and function references", () => {
     const invalid_programs: MIR.Program[] = [
       program([["let", "%1", ["identity", ["constant", 0]]], ["return", "%0"]]),
       program([["let", "%0", ["identity", ["peek", "%1"]]], ["return", "%0"]]),
@@ -162,7 +162,7 @@ describe("MIR to LIR micro-passes", () => {
     }
   });
 
-  it("materializes literals above declared resources", () => {
+  it("materializes literals above declared variables", () => {
     const output = lower_operations(validate_and_index(program([
       ["let", "%0", ["add", ["constant", 2], ["constant", 3]]],
       ["return", "%0"],
@@ -297,27 +297,27 @@ describe("MIR to LIR micro-passes", () => {
 
   for (const width of [2, 3]) {
     it(`snapshots a ${width}-value cycle across repeated loop edges`, () => {
-      const resources = Array.from(
+      const variables = Array.from(
         { length: width },
-        (_, index) => MIR.resource_id(index),
+        (_, index) => MIR.variable_id(index),
       );
-      const counter = MIR.resource_id(width);
-      const next_counter = MIR.resource_id(width + 1);
-      const condition = MIR.resource_id(width + 2);
-      const result = MIR.resource_id(width + 3);
+      const counter = MIR.variable_id(width);
+      const next_counter = MIR.variable_id(width + 1);
+      const condition = MIR.variable_id(width + 2);
+      const result = MIR.variable_id(width + 3);
       const input = with_blocks([
         block([], [
           "jump",
           target(
             "^1",
-            ...resources.map((
+            ...variables.map((
               _,
               index,
             ): MIR.Operand => ["constant", index + 1]),
             ["constant", 0],
           ),
         ]),
-        block([...resources, counter], ["let", next_counter, ["add", [
+        block([...variables, counter], ["let", next_counter, ["add", [
           "peek",
           counter,
         ], ["constant", 1]]], ["let", condition, ["less", ["peek", counter], [
@@ -328,17 +328,17 @@ describe("MIR to LIR micro-passes", () => {
           ["peek", condition],
           target(
             "^1",
-            ...resources.map((
+            ...variables.map((
               _,
               index,
-            ): MIR.Operand => ["peek", resources[(index + 1) % width]]),
+            ): MIR.Operand => ["peek", variables[(index + 1) % width]]),
             ["peek", next_counter],
           ),
           target("^2"),
         ]),
-        block([], ["let", result, ["subtract", ["peek", resources[0]], [
+        block([], ["let", result, ["subtract", ["peek", variables[0]], [
           "peek",
-          resources[width - 1],
+          variables[width - 1],
         ]]], ["return", result]),
       ], width + 4);
       expect(evaluate(lower(input))).toBe(1);

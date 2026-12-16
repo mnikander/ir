@@ -381,7 +381,7 @@ describe("drop", () => {
 });
 
 describe("borrow", () => {
-  it("must reject a borrow to Undefined resource", () => {
+  it("must reject a borrow to Undefined variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -395,7 +395,7 @@ describe("borrow", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must accept borrow to Available resource", () => {
+  it("must accept borrow to Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -412,7 +412,7 @@ describe("borrow", () => {
     expect(result[1][1]).toEqual("Available");
   });
 
-  it("must reject borrow to Destroyed resource", () => {
+  it("must reject borrow to Destroyed variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -426,7 +426,7 @@ describe("borrow", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must reject borrow to Ambiguous resource", () => {
+  it("must reject borrow to Ambiguous variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -440,7 +440,7 @@ describe("borrow", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must accept borrow to resource defined in block", () => {
+  it("must accept borrow to variable defined in block", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
@@ -458,7 +458,7 @@ describe("borrow", () => {
     expect(result[1][1]).toEqual("Available");
   });
 
-  it("must reject borrow to a not-yet defined resource in the block", () => {
+  it("must reject borrow to a not-yet defined variable in the block", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -508,7 +508,7 @@ describe("borrow", () => {
     expect(result[1][2]).toEqual("Available");
   });
 
-  it("must reject drop of a borrowed resource, where the borrow was copied", () => {
+  it("must reject drop of a borrowed variable, where the borrow was copied", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -560,7 +560,7 @@ describe("borrow", () => {
 });
 
 describe("load", () => {
-  it("must reject borrow to Undefined resource", () => {
+  it("must reject borrow to Undefined variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -575,7 +575,7 @@ describe("load", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must accept borrow to Available resource", () => {
+  it("must accept borrow to Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -594,7 +594,7 @@ describe("load", () => {
     expect(result[1][2]).toEqual("Available");
   });
 
-  it("must reject borrow to Destroyed resource", () => {
+  it("must reject borrow to Destroyed variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -609,7 +609,7 @@ describe("load", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must reject borrow to Ambiguous resource", () => {
+  it("must reject borrow to Ambiguous variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -624,7 +624,7 @@ describe("load", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must accept borrow to resource defined in the block", () => {
+  it("must accept borrow to variable defined in the block", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
@@ -644,7 +644,7 @@ describe("load", () => {
     expect(result[1][2]).toEqual("Available");
   });
 
-  it("must reject borrow to a resource not-yet defined in the block", () => {
+  it("must reject borrow to a variable not-yet defined in the block", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%1", ["borrow", ["peek", "%0"]]],
@@ -693,7 +693,7 @@ describe("load", () => {
     expect(is_failure(result)).toBe(true);
   });
 
-  it("must accept borrowed borrowed resource", () => {
+  it("must accept borrowed borrowed variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],
@@ -717,7 +717,7 @@ describe("load", () => {
     expect(result[1][4]).toEqual("Available");
   });
 
-  it("must reject borrowed borrowed invalid resource", () => {
+  it("must reject borrowed borrowed invalid variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
       ["let", "%0", ["identity", ["constant", 42]]],

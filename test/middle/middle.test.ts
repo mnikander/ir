@@ -46,7 +46,7 @@ describe("MIR: literals and exit", () => {
     expect(evaluate(lower(input))).toBe(11);
   });
 
-  it("must throw an error when re-assigning a resource", () => {
+  it("must throw an error when re-assigning a variable", () => {
     const text: string = `
 (program
   (function

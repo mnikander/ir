@@ -141,7 +141,7 @@ describe("MIR printer", () => {
     ] as const;
     const lines: MIR.Line[] = binary_tags.map((tag, index) => [
       "let",
-      MIR.resource_id(index),
+      MIR.variable_id(index),
       [tag, ["peek", "%0"], ["move", "%1"]],
     ]);
     lines.push(

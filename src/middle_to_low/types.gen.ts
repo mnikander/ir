@@ -7,7 +7,7 @@ export type IndexedProgram = readonly IndexedFunction[];
 export type IndexedFunction = {
   id: number;
   parameter_count: number;
-  resource_count: number;
+  variable_count: number;
   blocks: IndexedBlock[];
 };
 export type IndexedBlock = {

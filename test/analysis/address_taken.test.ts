@@ -5,7 +5,7 @@ import { address_taken } from "../../src/analysis/address_taken.ts";
 import { print } from "../../src/middle/print.gen.ts";
 
 describe("analysis: address taken", () => {
-  it("must identify when no resource is borrowed in a block", () => {
+  it("must identify when no variable is borrowed in a block", () => {
     const text: string = `
 (program
   (function
@@ -43,7 +43,7 @@ describe("analysis: address taken", () => {
     expect(borrows.length).toBe(0);
   });
 
-  it("must identify which resource is borrowed in a block", () => {
+  it("must identify which variable is borrowed in a block", () => {
     const text: string = `
 (program
   (function
@@ -84,7 +84,7 @@ describe("analysis: address taken", () => {
     expect(borrows[0]).toBe("%1");
   });
 
-  it("must identify which resources are borrowed in multiple blocks", () => {
+  it("must identify which variables are borrowed in multiple blocks", () => {
     const text: string = `
 (program
   (function

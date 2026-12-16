@@ -15,7 +15,7 @@ export function lower_operations(
 ): UnresolvedProgram {
   const output: UnresolvedInstruction[] = [];
   for (const func of program) {
-    let next_temporary = func.resource_count;
+    let next_temporary = func.variable_count;
     const context: Context = {
       function_id: func.id,
       blocks: func.blocks,
