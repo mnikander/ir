@@ -51,7 +51,7 @@ describe("MIR: goto", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["return", "%0"],
           ],
         ],
@@ -60,7 +60,7 @@ describe("MIR: goto", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["return", "%1"],
           ],
         ],
@@ -112,7 +112,7 @@ describe("MIR: branch", () => {
             "instructions",
             [
               "branch",
-              ["constant", 1],
+              ["literal", 1],
               "^1",
               "^2",
             ],
@@ -123,7 +123,7 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["return", "%0"],
           ],
         ],
@@ -132,7 +132,7 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["return", "%1"],
           ],
         ],
@@ -182,7 +182,7 @@ describe("MIR: branch", () => {
             "instructions",
             [
               "branch",
-              ["constant", 0],
+              ["literal", 0],
               "^1",
               "^2",
             ],
@@ -193,7 +193,7 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["return", "%0"],
           ],
         ],
@@ -202,7 +202,7 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["return", "%1"],
           ],
         ],
@@ -257,12 +257,12 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["identity", ["constant", 13]]],
-            ["let", "%2", ["identity", ["constant", 281]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
+            ["let", "%2", ["identity", ["literal", 281]]],
             [
               "branch",
-              ["constant", 0],
+              ["literal", 0],
               "^1",
               "^2",
             ],
@@ -340,7 +340,7 @@ describe("MIR: branch", () => {
             "instructions",
             [
               "branch",
-              ["constant", 2],
+              ["literal", 2],
               "^1",
               "^2",
             ],
@@ -351,7 +351,7 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["return", "%0"],
           ],
         ],
@@ -360,7 +360,7 @@ describe("MIR: branch", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["return", "%1"],
           ],
         ],
@@ -421,7 +421,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["goto", "^3", ["arguments", ["copy", "%0"]]],
           ],
         ],
@@ -430,7 +430,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["goto", "^3", ["arguments", ["copy", "%1"]]],
           ],
         ],
@@ -507,9 +507,9 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 0]]],
-            ["let", "%1", ["identity", ["constant", 1]]],
-            ["let", "%2", ["identity", ["constant", 3]]],
+            ["let", "%0", ["identity", ["literal", 0]]],
+            ["let", "%1", ["identity", ["literal", 1]]],
+            ["let", "%2", ["identity", ["literal", 3]]],
             ["goto", "^1", ["arguments", ["copy", "%0"]]],
           ],
         ],
@@ -612,7 +612,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 0]]],
+            ["let", "%0", ["identity", ["literal", 0]]],
             [
               "branch",
               ["copy", "%0"],
@@ -626,7 +626,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 11]]],
+            ["let", "%1", ["identity", ["literal", 11]]],
             ["goto", "^4", ["arguments", ["copy", "%1"], [
               "copy",
               "%1",
@@ -638,7 +638,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["identity", ["constant", 13]]],
+            ["let", "%2", ["identity", ["literal", 13]]],
             ["goto", "^3", ["arguments"]],
           ],
         ],
@@ -647,7 +647,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%3", ["identity", ["constant", 281]]],
+            ["let", "%3", ["identity", ["literal", 281]]],
             ["goto", "^4", ["arguments", ["copy", "%2"], [
               "copy",
               "%3",
@@ -733,8 +733,8 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["identity", ["constant", 1]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["identity", ["literal", 1]]],
             [
               "branch",
               ["copy", "%1"],
@@ -748,7 +748,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["identity", ["constant", 13]]],
+            ["let", "%2", ["identity", ["literal", 13]]],
             ["goto", "^3", ["arguments", ["copy", "%2"]]],
           ],
         ],
@@ -814,10 +814,10 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             [
               "branch",
-              ["constant", 1],
+              ["literal", 1],
               "^1",
               "^3",
             ],
@@ -844,7 +844,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["constant", 13]]],
+            ["goto", "^2", ["arguments", ["literal", 13]]],
           ],
         ],
       ],
@@ -893,10 +893,10 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             [
               "branch",
-              ["constant", 0],
+              ["literal", 0],
               "^1",
               "^3",
             ],
@@ -923,7 +923,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["constant", 13]]],
+            ["goto", "^2", ["arguments", ["literal", 13]]],
           ],
         ],
       ],
@@ -992,7 +992,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 0]]],
+            ["let", "%0", ["identity", ["literal", 0]]],
             [
               "branch",
               ["copy", "%0"],
@@ -1006,7 +1006,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 1]]],
+            ["let", "%1", ["identity", ["literal", 1]]],
             [
               "branch",
               ["copy", "%1"],
@@ -1020,7 +1020,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["identity", ["constant", 1]]],
+            ["let", "%2", ["identity", ["literal", 1]]],
             ["goto", "^3", ["arguments", ["copy", "%2"]]],
           ],
         ],
@@ -1110,7 +1110,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 0]]],
+            ["let", "%0", ["identity", ["literal", 0]]],
             [
               "branch",
               ["copy", "%0"],
@@ -1124,7 +1124,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%1", ["identity", ["constant", 1]]],
+            ["let", "%1", ["identity", ["literal", 1]]],
             ["branch", ["copy", "%1"], "^2", "^4"],
           ],
         ],
@@ -1133,7 +1133,7 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["identity", ["constant", 1]]],
+            ["let", "%2", ["identity", ["literal", 1]]],
             ["goto", "^3", ["arguments", ["copy", "%2"]]],
           ],
         ],

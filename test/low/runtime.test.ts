@@ -23,7 +23,7 @@ describe("constants and exit", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
     ];
     expect(() => evaluate(input)).toThrow();
   });
@@ -36,7 +36,7 @@ describe("constants and exit", () => {
 
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [null, "return", 0],
     ];
     expect(() => evaluate(input)).toThrow();
@@ -52,7 +52,7 @@ describe("constants and exit", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "address_of", 0],
       [null, "return", 1],
     ];
@@ -72,7 +72,7 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [null, "return", 0],
     ];
     expect(evaluate(input)).toBe(small);
@@ -83,8 +83,8 @@ describe("memory operations", () => {
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
       [0, "drop"],
-      [0, "constant", { value: small }], // error
-      [42, "constant", { value: huge }],
+      [0, "literal", { value: small }], // error
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -100,7 +100,7 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "copy", 0],
       [null, "return", 1],
     ];
@@ -113,7 +113,7 @@ describe("memory operations", () => {
       [null, "noop", "@entry"],
       [0, "drop"],
       [1, "copy", 0], // error
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -123,10 +123,10 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "drop"],
       [1, "copy", 0], // error
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -143,7 +143,7 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "address_of", 0],
       [2, "load", 1],
       [null, "return", 2],
@@ -163,8 +163,8 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "address_of", 0],
       [2, "store", 1],
       [null, "return", 0],
@@ -176,7 +176,7 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "load", 0],
       [null, "return", 1],
     ];
@@ -187,8 +187,8 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [0, "store", 1],
       [null, "return", 1],
     ];
@@ -199,9 +199,9 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "address_of", 0],
-      [0, "constant", { value: large }], // over-write the original value and invalidate pointer
+      [0, "literal", { value: large }], // over-write the original value and invalidate pointer
       [2, "load", 1],
       [null, "return", 2],
     ];
@@ -214,7 +214,7 @@ describe("memory operations", () => {
       [null, "noop", "@entry"],
       [0, "drop"],
       [1, "load", 0],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -224,11 +224,11 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "address_of", 0],
       [2, "drop"],
       [2, "load", 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -238,10 +238,10 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "address_of", 1],
-      [1, "constant", { value: huge }], // over-write the original value and invalidate pointer
+      [1, "literal", { value: huge }], // over-write the original value and invalidate pointer
       [2, "store", 0],
       [null, "return", 1],
     ];
@@ -254,7 +254,7 @@ describe("memory operations", () => {
       [null, "noop", "@entry"],
       [0, "drop"],
       [1, "store", 0],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -264,10 +264,10 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "drop"],
       [1, "store", 0],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -279,7 +279,7 @@ describe("memory operations", () => {
       [null, "noop", "@entry"],
       [0, "drop"],
       [1, "address_of", 0],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -289,10 +289,10 @@ describe("memory operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "drop"],
       [1, "address_of", 0],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -311,8 +311,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "add", 0, 1],
       [null, "return", 2],
     ];
@@ -323,8 +323,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: large }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: large }],
+      [1, "literal", { value: small }],
       [2, "subtract", 0, 1],
       [null, "return", 2],
     ];
@@ -335,8 +335,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "multiply", 0, 1],
       [null, "return", 2],
     ];
@@ -347,8 +347,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small * large }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small * large }],
+      [1, "literal", { value: large }],
       [2, "divide", 0, 1],
       [null, "return", 2],
     ];
@@ -359,8 +359,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: large }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: large }],
+      [1, "literal", { value: small }],
       [2, "remainder", 0, 1],
       [null, "return", 2],
     ];
@@ -371,8 +371,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "minimum", 0, 1],
       [null, "return", 2],
     ];
@@ -383,8 +383,8 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "maximum", 0, 1],
       [null, "return", 2],
     ];
@@ -395,7 +395,7 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "negate", 0],
       [null, "return", 1],
     ];
@@ -408,7 +408,7 @@ describe("arithmetic operations", () => {
       [null, "noop", "@entry"],
       [0, "drop"],
       [1, "negate", 0], // error
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -418,10 +418,10 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "drop"],
       [1, "negate", 0], // error
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -432,9 +432,9 @@ describe("arithmetic operations", () => {
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
       [0, "drop"],
-      [1, "constant", { value: small }],
+      [1, "literal", { value: small }],
       [2, "add", 0, 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -444,10 +444,10 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "drop"],
       [2, "add", 0, 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -457,11 +457,11 @@ describe("arithmetic operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "drop"],
       [2, "add", 0, 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -473,8 +473,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: small }],
       [2, "equal", 0, 1],
       [null, "return", 2],
     ];
@@ -485,8 +485,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "equal", 0, 1],
       [null, "return", 2],
     ];
@@ -497,8 +497,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "unequal", 0, 1],
       [null, "return", 2],
     ];
@@ -509,8 +509,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: small }],
       [2, "unequal", 0, 1],
       [null, "return", 2],
     ];
@@ -521,8 +521,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "less", 0, 1],
       [null, "return", 2],
     ];
@@ -533,8 +533,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: small }],
       [2, "less", 0, 1],
       [null, "return", 2],
     ];
@@ -545,8 +545,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: large }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: large }],
+      [1, "literal", { value: small }],
       [2, "less", 0, 1],
       [null, "return", 2],
     ];
@@ -557,8 +557,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "less_equal", 0, 1],
       [null, "return", 2],
     ];
@@ -569,8 +569,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: small }],
       [2, "less_equal", 0, 1],
       [null, "return", 2],
     ];
@@ -581,8 +581,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: large }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: large }],
+      [1, "literal", { value: small }],
       [2, "less_equal", 0, 1],
       [null, "return", 2],
     ];
@@ -593,8 +593,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: large }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: large }],
+      [1, "literal", { value: small }],
       [2, "greater", 0, 1],
       [null, "return", 2],
     ];
@@ -605,8 +605,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: small }],
       [2, "greater", 0, 1],
       [null, "return", 2],
     ];
@@ -617,8 +617,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "greater", 0, 1],
       [null, "return", 2],
     ];
@@ -629,8 +629,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: large }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: large }],
+      [1, "literal", { value: small }],
       [2, "greater_equal", 0, 1],
       [null, "return", 2],
     ];
@@ -641,8 +641,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: small }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: small }],
       [2, "greater_equal", 0, 1],
       [null, "return", 2],
     ];
@@ -653,8 +653,8 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "greater_equal", 0, 1],
       [null, "return", 2],
     ];
@@ -666,9 +666,9 @@ describe("comparison operations", () => {
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
       [0, "drop"],
-      [1, "constant", { value: small }],
+      [1, "literal", { value: small }],
       [2, "equal", 0, 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -678,10 +678,10 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
+      [0, "literal", { value: small }],
       [1, "drop"],
       [2, "equal", 0, 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -691,11 +691,11 @@ describe("comparison operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "drop"],
       [2, "equal", 0, 1],
-      [42, "constant", { value: huge }],
+      [42, "literal", { value: huge }],
       [null, "return", 42],
     ];
     expect(() => evaluate(input)).toThrow(/Dead/);
@@ -722,11 +722,11 @@ describe("control flow operations", () => {
       [null, "goto", { line: 6 }],
 
       [null, "noop", "@first"],
-      [1, "constant", { value: small }],
+      [1, "literal", { value: small }],
       [null, "return", 1],
 
       [null, "noop", "@second"],
-      [2, "constant", { value: large }],
+      [2, "literal", { value: large }],
       [null, "return", 2],
     ];
     expect(evaluate(input)).toBe(large);
@@ -755,10 +755,10 @@ describe("control flow operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: 1 }], // true
-      [1, "constant", { value: small }],
-      [2, "constant", { value: large }],
-      [3, "constant", { value: huge }],
+      [0, "literal", { value: 1 }], // true
+      [1, "literal", { value: small }],
+      [2, "literal", { value: large }],
+      [3, "literal", { value: huge }],
       [null, "branch", 0, [{ line: 7 }, { line: 10 }]],
       [null, "noop", "@then"],
       [4, "add", 1, 2],
@@ -795,10 +795,10 @@ describe("control flow operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: 0 }], // false
-      [1, "constant", { value: small }],
-      [2, "constant", { value: large }],
-      [3, "constant", { value: huge }],
+      [0, "literal", { value: 0 }], // false
+      [1, "literal", { value: small }],
+      [2, "literal", { value: large }],
+      [3, "literal", { value: huge }],
       [null, "branch", 0, [{ line: 7 }, { line: 10 }]],
       [null, "noop", "@then"],
       [4, "add", 1, 2],
@@ -827,8 +827,8 @@ describe("control flow operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }], // @entry
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }], // @entry
+      [1, "literal", { value: large }],
       [2, "call", { line: 6 }, [1], "@identity"],
       [null, "return", 2],
       [null, "noop", "fun @identity [%a, %b]"],
@@ -853,8 +853,8 @@ describe("control flow operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: small }],
-      [1, "constant", { value: large }],
+      [0, "literal", { value: small }],
+      [1, "literal", { value: large }],
       [2, "call", { line: 6 }, [0, 1], "@first"],
       [null, "return", 2],
       [null, "noop", "fun @first [%a, %b]"],
@@ -900,14 +900,14 @@ describe("control flow operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [0, "constant", { value: 5 }], // main
-      [1, "constant", { value: 1 }],
+      [0, "literal", { value: 5 }], // main
+      [1, "literal", { value: 1 }],
       [2, "call", { line: 6 }, [0, 1], "@factorial"],
       [null, "return", 2],
 
       [null, "noop", "fun @factorial [%n, %acc]"],
       [null, "noop", "@entry"],
-      [2, "constant", { value: 1 }],
+      [2, "literal", { value: 1 }],
       [3, "equal", 0, 2],
       [7, "copy", 1],
       [null, "branch", 3, [{ line: 18 }, { line: 12 }]],

@@ -112,13 +112,13 @@ function print_arguments([, ...arguments_]: MIR.Arguments): string {
   return print_list("arguments", arguments_.map(print_input));
 }
 
-function print_input(input: MIR.Copy | MIR.Move | MIR.Constant): string {
+function print_input(input: MIR.Copy | MIR.Move | MIR.Literal): string {
   switch (input[0]) {
     case "copy":
       return print_access(input);
     case "move":
       return print_consume(input);
-    case "constant":
+    case "literal":
       return print_literal(input);
     default:
       return assert_never(input);
@@ -137,7 +137,7 @@ function print_consume([, variable]: MIR.Move): string {
   return `(move ${variable})`;
 }
 
-function print_literal([, value]: MIR.Constant): string {
+function print_literal([, value]: MIR.Literal): string {
   return `(constant ${value})`;
 }
 

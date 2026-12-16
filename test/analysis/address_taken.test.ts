@@ -29,8 +29,8 @@ describe("analysis: address taken", () => {
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 0]]],
-          ["let", "%1", ["identity", ["constant", 1]]],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["let", "%1", ["identity", ["literal", 1]]],
           ["return", "%1"],
         ],
       ],
@@ -68,8 +68,8 @@ describe("analysis: address taken", () => {
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 0]]],
-          ["let", "%1", ["identity", ["constant", 1]]],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["let", "%1", ["identity", ["literal", 1]]],
           ["let", "%2", ["borrow", "%1"]],
           ["return", "%1"],
         ],
@@ -124,8 +124,8 @@ describe("analysis: address taken", () => {
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 0]]],
-          ["let", "%1", ["identity", ["constant", 1]]],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["let", "%1", ["identity", ["literal", 1]]],
           ["let", "%2", ["borrow", "%0"]],
           ["goto", "^1", ["arguments"]],
         ],
@@ -135,8 +135,8 @@ describe("analysis: address taken", () => {
         ["bindings"],
         [
           "instructions",
-          ["let", "%3", ["identity", ["constant", 3]]],
-          ["let", "%4", ["identity", ["constant", 4]]],
+          ["let", "%3", ["identity", ["literal", 3]]],
+          ["let", "%4", ["identity", ["literal", 4]]],
           ["let", "%5", ["borrow", "%4"]],
           ["return", "%1"],
         ],

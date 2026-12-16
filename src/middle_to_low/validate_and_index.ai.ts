@@ -129,7 +129,7 @@ function validate_edge(
 }
 
 function validate_operand(operand: MIR.Operand, variables: number): void {
-  if (operand[0] !== "constant") {
+  if (operand[0] !== "literal") {
     check_variable(operand[1], variables, "operand");
   }
 }

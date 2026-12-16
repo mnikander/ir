@@ -72,7 +72,7 @@ describe("MIR printer", () => {
               "%2",
             ]]]],
             ["let", "%2", ["call", "@1", ["arguments"]]],
-            ["let", "%3", ["identity", ["constant", 42]]],
+            ["let", "%3", ["identity", ["literal", 42]]],
             ["let", "%4", ["identity", ["copy", "%3"]]],
             ["let", "%5", ["borrow", "%4"]],
             ["let", "%6", ["borrow", "%5"]],
@@ -146,7 +146,7 @@ describe("MIR printer", () => {
     ]);
     lines.push(
       ["let", "%13", ["negate", ["copy", "%2"]]],
-      ["branch", ["constant", 0], "^1", "^2"],
+      ["branch", ["literal", 0], "^1", "^2"],
       ["return", "%13"],
     );
     const input: MIR.Program = [
@@ -209,7 +209,7 @@ ${expected_lines.join("\n")}
             "arguments",
             ["copy", "%0"],
             ["move", "%1"],
-            ["constant", 42],
+            ["literal", 42],
           ]]],
         ],
         [
@@ -229,7 +229,7 @@ ${expected_lines.join("\n")}
           ["bindings"],
           [
             "instructions",
-            ["goto", "^2", ["arguments", ["copy", "%4"], ["constant", 7]]],
+            ["goto", "^2", ["arguments", ["copy", "%4"], ["literal", 7]]],
           ],
         ],
         [

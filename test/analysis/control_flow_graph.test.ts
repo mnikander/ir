@@ -34,7 +34,7 @@ describe("must compute control flow graphs for programs with one function", () =
       ["result", ["Int"]],
       ["block", ["bindings"], [
         "instructions",
-        ["let", "%0", ["identity", ["constant", 11]]],
+        ["let", "%0", ["identity", ["literal", 11]]],
       ]],
     ]];
 
@@ -49,11 +49,11 @@ describe("must compute control flow graphs for programs with one function", () =
       ["result", ["Int"]],
       ["block", ["bindings"], [
         "instructions",
-        ["branch", ["constant", 1], "^1", "^1"],
+        ["branch", ["literal", 1], "^1", "^1"],
       ]],
       ["block", ["bindings"], [
         "instructions",
-        ["let", "%0", ["identity", ["constant", 11]]],
+        ["let", "%0", ["identity", ["literal", 11]]],
         ["return", "%0"],
       ]],
     ]];
@@ -76,7 +76,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 11]]],
+          ["let", "%0", ["identity", ["literal", 11]]],
           ["return", "%0"],
         ],
       ],
@@ -106,7 +106,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 11]]],
+          ["let", "%0", ["identity", ["literal", 11]]],
           ["return", "%0"],
         ],
       ],
@@ -130,10 +130,10 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 10]]],
+          ["let", "%0", ["identity", ["literal", 10]]],
           [
             "branch",
-            ["constant", 0],
+            ["literal", 0],
             "^1",
             "^2",
           ],
@@ -144,7 +144,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%1", ["add", ["copy", "%0"], ["constant", 1]]],
+          ["let", "%1", ["add", ["copy", "%0"], ["literal", 1]]],
           ["goto", "^3", ["arguments", ["copy", "%1"]]],
         ],
       ],
@@ -153,7 +153,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%2", ["add", ["copy", "%0"], ["constant", 2]]],
+          ["let", "%2", ["add", ["copy", "%0"], ["literal", 2]]],
           ["goto", "^3", ["arguments", ["copy", "%2"]]],
         ],
       ],
@@ -190,7 +190,7 @@ describe("must compute control flow graphs for programs with one function", () =
           "instructions",
           [
             "branch",
-            ["constant", 0],
+            ["literal", 0],
             "^1",
             "^2",
           ],
@@ -201,7 +201,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 11]]],
+          ["let", "%0", ["identity", ["literal", 11]]],
           ["return", "%0"],
         ],
       ],
@@ -210,7 +210,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%1", ["identity", ["constant", 13]]],
+          ["let", "%1", ["identity", ["literal", 13]]],
           ["return", "%1"],
         ],
       ],
@@ -235,7 +235,7 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings"],
         [
           "instructions",
-          ["let", "%0", ["identity", ["constant", 0]]],
+          ["let", "%0", ["identity", ["literal", 0]]],
           ["goto", "^1", ["arguments", ["copy", "%0"]]],
         ],
       ],
@@ -244,8 +244,8 @@ describe("must compute control flow graphs for programs with one function", () =
         ["bindings", "%1"],
         [
           "instructions",
-          ["let", "%2", ["add", ["copy", "%1"], ["constant", 1]]], // %2 = %1 + 1
-          ["let", "%3", ["less", ["copy", "%2"], ["constant", 5]]], // %3 = %2 < 5
+          ["let", "%2", ["add", ["copy", "%1"], ["literal", 1]]], // %2 = %1 + 1
+          ["let", "%3", ["less", ["copy", "%2"], ["literal", 5]]], // %3 = %2 < 5
           [
             "branch",
             ["copy", "%3"],

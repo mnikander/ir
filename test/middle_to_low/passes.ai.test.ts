@@ -38,15 +38,15 @@ function with_blocks(blocks: MIR.Block[], locals = 1): MIR.Program {
 describe("MIR to LIR micro-passes", () => {
   it("indexes variables and rejects duplicate let definitions", () => {
     const indexed = validate_and_index(
-      program([["let", "%0", ["identity", ["constant", 1]]], ["return", "%0"]]),
+      program([["let", "%0", ["identity", ["literal", 1]]], ["return", "%0"]]),
     );
     expect(indexed[0].variable_count).toBe(1);
     expect(indexed[0].blocks[0].bindings).toEqual([]);
     expect(() =>
       validate_and_index(
         program([
-          ["let", "%0", ["identity", ["constant", 1]]],
-          ["let", "%0", ["identity", ["constant", 2]]],
+          ["let", "%0", ["identity", ["literal", 1]]],
+          ["let", "%0", ["identity", ["literal", 2]]],
           ["return", "%0"],
         ]),
       )
@@ -56,7 +56,7 @@ describe("MIR to LIR micro-passes", () => {
   it("rejects duplicate bindings and binding/let collisions", () => {
     const invalid_blocks = [
       block(["%0", "%0"], ["return", "%0"]),
-      block(["%0"], ["let", "%0", ["identity", ["constant", 2]]], [
+      block(["%0"], ["let", "%0", ["identity", ["literal", 2]]], [
         "return",
         "%0",
       ]),
@@ -80,7 +80,7 @@ describe("MIR to LIR micro-passes", () => {
 
   it("validates variables, block targets, and function references", () => {
     const invalid_programs: MIR.Program[] = [
-      program([["let", "%1", ["identity", ["constant", 0]]], ["return", "%0"]]),
+      program([["let", "%1", ["identity", ["literal", 0]]], ["return", "%0"]]),
       program([["let", "%0", ["identity", ["copy", "%1"]]], ["return", "%0"]]),
       program([["let", "%0", ["borrow", "%1"]], ["return", "%0"]]),
       program([["drop", "%1"], ["return", "%0"]]),
@@ -88,7 +88,7 @@ describe("MIR to LIR micro-passes", () => {
       program([["goto", "^1", ["arguments"]]]),
       program([[
         "branch",
-        ["constant", 1],
+        ["literal", 1],
         "^0",
         "^1",
       ]]),
@@ -125,7 +125,7 @@ describe("MIR to LIR micro-passes", () => {
     for (const count of [1, 3]) {
       const args: MIR.Operand[] = Array.from(
         { length: count },
-        () => ["constant", 1],
+        () => ["literal", 1],
       );
       const caller = func([
         block([], ["let", "%0", ["call", "@1", ["arguments", ...args]]], [
@@ -141,8 +141,8 @@ describe("MIR to LIR micro-passes", () => {
 
   it("rejects missing and excess goto arguments", () => {
     for (
-      const args of [[], [["constant", 1], [
-        "constant",
+      const args of [[], [["literal", 1], [
+        "literal",
         2,
       ]]] as MIR.Operand[][]
     ) {
@@ -159,9 +159,9 @@ describe("MIR to LIR micro-passes", () => {
     for (const targets of [["^1", "^2"], ["^2", "^1"]] as MIR.BlockId[][]) {
       expect(() =>
         validate_and_index(with_blocks([
-          block([], ["branch", ["constant", 1], targets[0], targets[1]]),
+          block([], ["branch", ["literal", 1], targets[0], targets[1]]),
           block(["%0"], ["return", "%0"]),
-          block([], ["goto", "^1", ["arguments", ["constant", 1]]]),
+          block([], ["goto", "^1", ["arguments", ["literal", 1]]]),
         ]))
       ).toThrow("Argument count");
     }
@@ -169,18 +169,18 @@ describe("MIR to LIR micro-passes", () => {
 
   it("materializes literals above declared variables", () => {
     const output = lower_operations(validate_and_index(program([
-      ["let", "%0", ["add", ["constant", 2], ["constant", 3]]],
+      ["let", "%0", ["add", ["literal", 2], ["literal", 3]]],
       ["return", "%0"],
     ])));
-    expect(output).toContainEqual([1, "constant", { value: 2 }]);
-    expect(output).toContainEqual([2, "constant", { value: 3 }]);
+    expect(output).toContainEqual([1, "literal", { value: 2 }]);
+    expect(output).toContainEqual([2, "literal", { value: 3 }]);
     expect(output).toContainEqual([0, "add", 1, 2]);
   });
 
   it("drops consumed operands but preserves accessed operands", () => {
     const output = lower_operations(validate_and_index(program([
-      ["let", "%0", ["identity", ["constant", 7]]],
-      ["let", "%1", ["add", ["move", "%0"], ["constant", 1]]],
+      ["let", "%0", ["identity", ["literal", 7]]],
+      ["let", "%1", ["add", ["move", "%0"], ["literal", 1]]],
       ["return", "%1"],
     ], 2)));
     expect(output).toContainEqual([0, "drop"]);
@@ -189,8 +189,8 @@ describe("MIR to LIR micro-passes", () => {
 
   it("takes the address of the borrowed variable", () => {
     const output = lower_operations(validate_and_index(program([
-      ["let", "%0", ["identity", ["constant", 7]]],
-      ["let", "%1", ["identity", ["constant", 11]]],
+      ["let", "%0", ["identity", ["literal", 7]]],
+      ["let", "%1", ["identity", ["literal", 11]]],
       ["let", "%2", ["borrow", "%1"]],
       ["let", "%3", ["load", ["copy", "%2"]]],
       ["return", "%3"],
@@ -201,10 +201,10 @@ describe("MIR to LIR micro-passes", () => {
 
   it("lowers goto bindings inline with constants and repeated sources", () => {
     const input = with_blocks([
-      block([], ["let", "%0", ["identity", ["constant", 7]]], [
+      block([], ["let", "%0", ["identity", ["literal", 7]]], [
         "goto",
         "^1",
-        ["arguments", ["copy", "%0"], ["copy", "%0"], ["constant", 3]],
+        ["arguments", ["copy", "%0"], ["copy", "%0"], ["literal", 3]],
       ]),
       block(
         ["%1", "%2", "%3"],
@@ -225,15 +225,15 @@ describe("MIR to LIR micro-passes", () => {
     const input = with_blocks([
       block([], [
         "branch",
-        ["constant", 1],
+        ["literal", 1],
         "^1",
         "^2",
       ]),
-      block([], ["let", "%0", ["identity", ["constant", 11]]], [
+      block([], ["let", "%0", ["identity", ["literal", 11]]], [
         "return",
         "%0",
       ]),
-      block([], ["let", "%1", ["identity", ["constant", 13]]], [
+      block([], ["let", "%1", ["identity", ["literal", 13]]], [
         "return",
         "%1",
       ]),
@@ -251,13 +251,13 @@ describe("MIR to LIR micro-passes", () => {
       const input = with_blocks([
         block([], [
           "branch",
-          ["constant", condition],
+          ["literal", condition],
           "^2",
           "^3",
         ]),
         block(["%0"], ["return", "%0"]),
-        block([], ["goto", "^1", ["arguments", ["constant", 11]]]),
-        block([], ["goto", "^1", ["arguments", ["constant", 13]]]),
+        block([], ["goto", "^1", ["arguments", ["literal", 11]]]),
+        block([], ["goto", "^1", ["arguments", ["literal", 13]]]),
       ]);
       const output = lower_operations(validate_and_index(input));
       expect(evaluate(resolve_targets(output))).toBe(condition ? 11 : 13);
@@ -266,16 +266,16 @@ describe("MIR to LIR micro-passes", () => {
 
   it("does not read unavailable arguments in an untaken edge block", () => {
     for (const condition of [0, 1]) {
-      const available: MIR.Arguments = ["arguments", ["constant", 42]];
+      const available: MIR.Arguments = ["arguments", ["literal", 42]];
       const unavailable: MIR.Arguments = ["arguments", ["copy", "%0"]];
       const input = with_blocks([
         block(
           [],
-          ["let", "%0", ["identity", ["constant", 7]]],
+          ["let", "%0", ["identity", ["literal", 7]]],
           ["drop", "%0"],
           [
             "branch",
-            ["constant", condition],
+            ["literal", condition],
             "^2",
             "^3",
           ],
@@ -291,7 +291,7 @@ describe("MIR to LIR micro-passes", () => {
   it("selects the branch before a transfer overwrites its condition", () => {
     for (const initial of [0, 1]) {
       const input = with_blocks([
-        block([], ["goto", "^1", ["arguments", ["constant", initial]]]),
+        block([], ["goto", "^1", ["arguments", ["literal", initial]]]),
         block(["%0"], [
           "branch",
           ["copy", "%0"],
@@ -299,7 +299,7 @@ describe("MIR to LIR micro-passes", () => {
           "^2",
         ]),
         block([], ["return", "%0"]),
-        block([], ["goto", "^1", ["arguments", ["constant", 0]]]),
+        block([], ["goto", "^1", ["arguments", ["literal", 0]]]),
       ]);
       expect(evaluate(lower(input))).toBe(0);
     }
@@ -307,15 +307,15 @@ describe("MIR to LIR micro-passes", () => {
 
   it("preserves a consumed branch condition until the branch executes", () => {
     const input = with_blocks([
-      block([], ["let", "%0", ["identity", ["constant", 1]]], [
+      block([], ["let", "%0", ["identity", ["literal", 1]]], [
         "branch",
         ["move", "%0"],
         "^2",
         "^3",
       ]),
       block(["%1"], ["return", "%1"]),
-      block([], ["goto", "^1", ["arguments", ["constant", 11]]]),
-      block([], ["goto", "^1", ["arguments", ["constant", 13]]]),
+      block([], ["goto", "^1", ["arguments", ["literal", 11]]]),
+      block([], ["goto", "^1", ["arguments", ["literal", 13]]]),
     ], 2);
     expect(evaluate(lower(input))).toBe(11);
   });
@@ -339,15 +339,15 @@ describe("MIR to LIR micro-passes", () => {
             ...variables.map((
               _,
               index,
-            ): MIR.Operand => ["constant", index + 1]),
-            ["constant", 0],
+            ): MIR.Operand => ["literal", index + 1]),
+            ["literal", 0],
           ],
         ]),
         block([...variables, counter], ["let", next_counter, ["add", [
           "copy",
           counter,
-        ], ["constant", 1]]], ["let", condition, ["less", ["copy", counter], [
-          "constant",
+        ], ["literal", 1]]], ["let", condition, ["less", ["copy", counter], [
+          "literal",
           5,
         ]]], [
           "branch",
@@ -381,13 +381,13 @@ describe("MIR to LIR micro-passes", () => {
       func([
         block([], [
           "branch",
-          ["constant", 1],
+          ["literal", 1],
           "^2",
           "^3",
         ]),
         block(["%0"], ["return", "%0"]),
-        block([], ["goto", "^1", ["arguments", ["constant", value]]]),
-        block([], ["goto", "^1", ["arguments", ["constant", 0]]]),
+        block([], ["goto", "^1", ["arguments", ["literal", value]]]),
+        block([], ["goto", "^1", ["arguments", ["literal", 0]]]),
       ]);
     const input: MIR.Program = [
       "program",

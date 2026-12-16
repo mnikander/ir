@@ -179,9 +179,9 @@ function prepare_operands(
   const before: UnresolvedInstruction[] = [];
   const after: UnresolvedInstruction[] = [];
   const offsets = operands.map((operand) => {
-    if (operand[0] === "constant") {
+    if (operand[0] === "literal") {
       const temporary = next++;
-      before.push([temporary, "constant", { value: operand[1] }]);
+      before.push([temporary, "literal", { value: operand[1] }]);
       return temporary;
     }
     const source = MIR.to_index(operand[1]);

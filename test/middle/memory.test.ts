@@ -35,7 +35,7 @@ describe("MIR: pointers", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["borrow", "%0"]],
             ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
@@ -92,8 +92,8 @@ describe("MIR: pointers", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["let", "%2", ["borrow", "%1"]],
             ["let", "%3", ["borrow", "%0"]],
             ["let", "%4", ["load", ["copy", "%2"]]],
@@ -168,8 +168,8 @@ describe("MIR: pointers", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 1]]],
-            ["let", "%1", ["identity", ["constant", 42]]],
+            ["let", "%0", ["identity", ["literal", 1]]],
+            ["let", "%1", ["identity", ["literal", 42]]],
             [
               "branch",
               ["copy", "%0"],
@@ -244,7 +244,7 @@ describe("MIR: use-after-free", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 0]]],
+            ["let", "%0", ["identity", ["literal", 0]]],
             ["drop", "%0"],
             ["return", "%0"],
           ],
@@ -286,7 +286,7 @@ describe("MIR: use-after-free", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 0]]],
+            ["let", "%0", ["identity", ["literal", 0]]],
             ["drop", "%0"],
             ["let", "%1", ["negate", ["copy", "%0"]]],
             ["return", "%1"],
@@ -330,10 +330,10 @@ describe("MIR: use-after-free", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["drop", "%0"],
             ["drop", "%0"],
-            ["let", "%1", ["identity", ["constant", 11]]],
+            ["let", "%1", ["identity", ["literal", 11]]],
             ["return", "%1"],
           ],
         ],
@@ -373,7 +373,7 @@ describe("MIR: use-after-free", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["identity", ["move", "%0"]]],
             ["return", "%0"],
           ],
@@ -415,7 +415,7 @@ describe("MIR: use-after-free", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["borrow", "%0"]],
             ["drop", "%0"],
             ["let", "%2", ["load", ["copy", "%1"]]],
@@ -459,7 +459,7 @@ describe("MIR: use-after-free", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["borrow", "%0"]],
             ["let", "%2", ["identity", ["move", "%0"]]],
             ["let", "%3", ["load", ["copy", "%1"]]],
@@ -525,7 +525,7 @@ describe("MIR: pointers and functions", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
             ["let", "%1", ["borrow", "%0"]],
             ["let", "%2", ["borrow", "%1"]],
             ["drop", "%0"],

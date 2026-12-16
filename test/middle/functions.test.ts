@@ -43,8 +43,8 @@ describe("MIR: function call", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["let", "%2", ["call", "@1", ["arguments", ["copy", "%1"]]]],
             ["return", "%2"],
           ],
@@ -109,8 +109,8 @@ describe("MIR: function call", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["identity", ["constant", 13]]],
+            ["let", "%0", ["identity", ["literal", 11]]],
+            ["let", "%1", ["identity", ["literal", 13]]],
             ["let", "%2", ["call", "@1", ["arguments", ["copy", "%0"], [
               "copy",
               "%1",
@@ -200,8 +200,8 @@ describe("MIR: function call", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%0", ["identity", ["constant", 5]]],
-            ["let", "%1", ["identity", ["constant", 1]]],
+            ["let", "%0", ["identity", ["literal", 5]]],
+            ["let", "%1", ["identity", ["literal", 1]]],
             ["let", "%2", ["call", "@1", ["arguments", ["copy", "%0"], [
               "copy",
               "%1",
@@ -220,7 +220,7 @@ describe("MIR: function call", () => {
           ["bindings", "%0", "%1"],
           [
             "instructions",
-            ["let", "%3", ["equal", ["copy", "%0"], ["constant", 1]]],
+            ["let", "%3", ["equal", ["copy", "%0"], ["literal", 1]]],
             [
               "branch",
               ["copy", "%3"],
@@ -234,7 +234,7 @@ describe("MIR: function call", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%4", ["subtract", ["copy", "%0"], ["constant", 1]]],
+            ["let", "%4", ["subtract", ["copy", "%0"], ["literal", 1]]],
             ["let", "%5", ["multiply", ["copy", "%0"], ["copy", "%1"]]],
             ["let", "%6", ["call", "@1", ["arguments", ["copy", "%4"], [
               "copy",

@@ -20,7 +20,7 @@ export type Operation    = Call | Borrow | Load | Identity | Arithmetic | Compar
 export type Arithmetic   = Add | Subtract | Multiply | Divide | Remainder | Minimum | Maximum | Negative;
 export type Comparison   = Equal | Unequal | Less | LessEqual | Greater | GreaterEqual;
 export type Terminator   = Return | Goto | Branch;
-export type Operand      = Copy | Move | Constant;
+export type Operand      = Copy | Move | Literal;
 
 export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a variable
 export type Drop         = [ tag: "drop",          VariableId ];
@@ -48,7 +48,7 @@ export type GreaterEqual = [ tag: "greater_equal", Operand, Operand ];
 
 export type Copy         = [ tag: "copy",          VariableId ]; // access a variable
 export type Move         = [ tag: "move",          VariableId ]; // access and destroy a variable
-export type Constant     = [ tag: "constant",      value: number ];
+export type Literal      = [ tag: "literal",       value: number ];
 export type Arguments    = [ tag: "arguments",     ...Operand[]];
 export type VariableId   = `%${number}`;
 export type FunctionId   = `@${number}`;

@@ -26,7 +26,7 @@ export function evaluate(program: LOW.Program): number {
       const op: LOW.Instruction = program[top(stack).pc];
       switch (op[LOW.Get.Tag]) {
         case "noop":          stack =          noop(stack, op); break;
-        case "constant":      stack =      constant(stack, op); break;
+        case "literal":       stack =      constant(stack, op); break;
         case "copy":          stack =          copy(stack, op); break;
         case "load":          stack =          load(stack, op); break;
         case "store":         stack =         store(stack, op); break;
@@ -67,7 +67,7 @@ function noop(stack: Stack, _op: LOW.Noop): Stack {
   return stack;
 }
 
-function constant(stack: Stack, op: LOW.Constant): Stack {
+function constant(stack: Stack, op: LOW.Literal): Stack {
   const base: number = top(stack).base_address;
   const dest: number = base + op[LOW.Get.Dest];
   const value: Value = { tag: "Value", value: op[LOW.Get.Left].value };
