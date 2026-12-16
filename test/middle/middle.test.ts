@@ -18,7 +18,7 @@ describe("MIR: literals and exit", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
+        (let %0 (identity (literal 11)))
         (return %0)))))
 `;
     const input: MIR.Program = [
@@ -56,8 +56,8 @@ describe("MIR: literals and exit", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
-        (let %0 (identity (constant 13)))
+        (let %0 (identity (literal 11)))
+        (let %0 (identity (literal 13)))
         (return %1)))))
 `;
     const input: MIR.Program = [
@@ -120,7 +120,7 @@ describe("MIR: literals and exit", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
+        (let %0 (identity (literal 11)))
         (let %1 (identity (borrow %0)))
         (return %1)))))
 `;
@@ -162,7 +162,7 @@ describe("MIR: copying of registers", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
+        (let %0 (identity (literal 11)))
         (let %1 (identity (copy %0)))
         (return %1)))))
 `;
@@ -204,7 +204,7 @@ describe("MIR: moving of registers", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
+        (let %0 (identity (literal 11)))
         (let %1 (identity (move %0)))
         (return %1)))))
 `;
@@ -244,8 +244,8 @@ describe("MIR: moving of registers", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
-        (let %1 (identity (constant 13)))
+        (let %0 (identity (literal 11)))
+        (let %1 (identity (literal 13)))
         (let %2 (add (move %0) (copy %1)))
         (return %2)))))
 `;
@@ -292,8 +292,8 @@ describe("MIR: arithmetic operations", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
-        (let %1 (identity (constant 13)))
+        (let %0 (identity (literal 11)))
+        (let %1 (identity (literal 13)))
         (let %2 (add (copy %0) (copy %1)))
         (return %2)))))
 `;
@@ -334,8 +334,8 @@ describe("MIR: arithmetic operations", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 11)))
-        (let %1 (add (copy %0) (constant 13)))
+        (let %0 (identity (literal 11)))
+        (let %1 (add (copy %0) (literal 13)))
         (return %1)))))
 `;
     const input: MIR.Program = [

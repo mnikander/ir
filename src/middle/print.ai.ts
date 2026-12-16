@@ -139,7 +139,7 @@ function print_borrow([, variable]: MIR.Borrow): string {
 }
 
 function print_literal([, value]: MIR.Literal): string {
-  return `(constant ${value})`;
+  return `(literal ${value})`;
 }
 
 function print_type(type: Type): string {

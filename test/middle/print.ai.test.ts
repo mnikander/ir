@@ -102,7 +102,7 @@ describe("MIR printer", () => {
       (instructions
         (let %1 (call @0 (copy %0) (move %2)))
         (let %2 (call @1))
-        (let %3 (identity (constant 42)))
+        (let %3 (identity (literal 42)))
         (let %4 (identity (copy %3)))
         (let %5 (identity (borrow %4)))
         (let %6 (identity (borrow %5)))
@@ -169,7 +169,7 @@ describe("MIR printer", () => {
       (instructions
 ${expected_lines.join("\n")}
         (let %13 (negate (copy %2)))
-        (branch (constant 0) ^1 ^2)
+        (branch (literal 0) ^1 ^2)
         (return %13)))))
 `);
   });
@@ -249,7 +249,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings %0 %1)
       (instructions
-        (goto ^1 (copy %0) (move %1) (constant 42))))
+        (goto ^1 (copy %0) (move %1) (literal 42))))
     (block
       (bindings %2 %3 %4)
       (instructions
@@ -265,7 +265,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings)
       (instructions
-        (goto ^2 (copy %4) (constant 7))))
+        (goto ^2 (copy %4) (literal 7))))
     (block
       (bindings)
       (instructions
@@ -294,7 +294,7 @@ ${expected_lines.join("\n")}
     (block
       (bindings)
       (instructions
-        (let %1 (call @1 (borrow %0) (constant 7)))
+        (let %1 (call @1 (borrow %0) (literal 7)))
         (let %2 (load (borrow %0)))
         (goto ^1 (copy %1) (borrow %2))))))
 `);

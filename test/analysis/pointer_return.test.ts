@@ -15,7 +15,7 @@ describe("analysis: pointer return", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 0)))
+        (let %0 (identity (literal 0)))
         (let %1 (identity (borrow %0)))
         (return %0)))))
 `;
@@ -51,7 +51,7 @@ describe("analysis: pointer return", () => {
     (block
       (bindings)
       (instructions
-        (let %0 (identity (constant 0)))
+        (let %0 (identity (literal 0)))
         (let %1 (identity (borrow %0)))
         (return %1)))))
 `;
