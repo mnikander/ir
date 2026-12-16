@@ -62,13 +62,13 @@ function print_line(line: MIR.Line): string {
     case "branch":
       return print_list("branch", [
         print_input(line[1]),
-        print_list("target", [line[2][1], print_arguments(line[2][2])]),
-        print_list("target", [line[3][1], print_arguments(line[3][2])]),
+        line[2],
+        print_arguments(line[3]),
+        line[4],
+        print_arguments(line[5]),
       ]);
     case "goto":
-      return print_list("goto", [
-        print_list("target", [line[1][1], print_arguments(line[1][2])]),
-      ]);
+      return print_list("goto", [line[1], print_arguments(line[2])]);
     default:
       return assert_never(line);
   }

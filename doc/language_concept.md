@@ -117,8 +117,8 @@ terminator   = goto / branch / return
 ; basic forms
 define       = "define" variableId expression      ; create a variable
 drop         = "drop" variableId                   ; destroy a variable
-goto         = "goto" target                       ; unconditional branch
-branch       = "branch" operand branchTarget branchTarget ; conditional branch
+goto         = "goto" blockId *operand             ; unconditional branch
+branch       = "branch" operand blockId *branchArg blockId *branchArg ; conditional branch
 return       = "return" variableId                 ; return from a function
 
 ; expressions
@@ -130,10 +130,9 @@ dereference  = "dereference" (copy / move)         ; access the underlying varia
 unary        = "unary" operand                     ; placebo for: not, negate
 binary       = "binary" operand operand            ; placebo for: add, subtract, ...
 
-; jump targets, operands, identifiers
-target       = "target" blockId *operand           ; goto-target with arguments
-branchTarget = "target" blockId *(copy / constant) ; branch-target with arguments, which cannot move
+; operands, identifiers
 operand      = copy / move / constant              ; all three kinds of operands
+branchArg    = copy / constant                     ; arguments of a branch cannot move
 copy         = "copy" variableId                   ; access/read variable
 move         = "move" variableId                   ; transfer ownership to operation
 constant     = "constant" 1*DIGIT                  ; an 'immediate' value

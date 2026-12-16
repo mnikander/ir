@@ -55,7 +55,7 @@ function translate_jump(
   points_to_set: MIR.VariableId[][],
   position: number,
 ): Op[] {
-  const args: MIR.Arguments = line[1][2];
+  const args: MIR.Arguments = line[2];
   return [
     ...translate_arguments(args, points_to_set, position),
   ];
@@ -67,8 +67,8 @@ function translate_branch(
   position: number,
 ): Op[] {
   const cond: MIR.Operand = line[1];
-  const left_args: MIR.BranchArguments = line[2][2];
-  const right_args: MIR.BranchArguments = line[3][2];
+  const left_args: MIR.BranchArguments = line[3];
+  const right_args: MIR.BranchArguments = line[5];
   return [
     ...translate_operand(cond, points_to_set, position),
     ...translate_arguments(left_args, points_to_set, position),

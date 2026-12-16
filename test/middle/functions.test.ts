@@ -171,14 +171,14 @@ describe("MIR: function call", () => {
       (bindings %0 %1)
       (instructions
         (let %3 (equal (copy %0) (constant 1)))
-        (branch (copy %3) (target ^2 (arguments (copy %1))) (target ^1 (arguments)))))
+        (branch (copy %3) ^2 (arguments (copy %1)) ^1 (arguments))))
     (block
       (bindings)
       (instructions
         (let %4 (subtract (copy %0) (constant 1)))
         (let %5 (multiply (copy %0) (copy %1)))
         (let %6 (call @1 (arguments (copy %4) (copy %5))))
-        (goto (target ^2 (arguments (copy %6))))))
+        (goto ^2 (arguments (copy %6)))))
     (block
       (bindings %7)
       (instructions
@@ -220,11 +220,13 @@ describe("MIR: function call", () => {
             [
               "branch",
               ["copy", "%3"],
-              ["target", "^2", ["arguments", [
+              "^2",
+              ["arguments", [
                 "copy",
                 "%1",
-              ]]],
-              ["target", "^1", ["arguments"]],
+              ]],
+              "^1",
+              ["arguments"],
             ],
           ],
         ],
@@ -239,7 +241,7 @@ describe("MIR: function call", () => {
               "copy",
               "%5",
             ]]]],
-            ["goto", ["target", "^2", ["arguments", ["copy", "%6"]]]],
+            ["goto", "^2", ["arguments", ["copy", "%6"]]],
           ],
         ],
         [

@@ -2,7 +2,7 @@ import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { linewise_availability } from "../../src/availability/linewise_availability.ts";
 import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
-import { Block, BranchArguments } from "../../src/middle/middle_grammar.ts";
+import { Block } from "../../src/middle/middle_grammar.ts";
 import { VariableState } from "../../src/availability/lattices.ts";
 
 const empty_block: Block = ["block", ["bindings"], ["instructions"]];
@@ -741,7 +741,7 @@ describe("goto", () => {
   it("must accept goto with any variable state", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -759,7 +759,7 @@ describe("goto", () => {
   it("must accept goto with borrow in any state", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -780,7 +780,7 @@ describe("goto with arguments", () => {
   it("must accept a constant argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments", ["constant", 42]]]],
+      ["goto", "^1", ["arguments", ["constant", 42]]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -793,7 +793,7 @@ describe("goto with arguments", () => {
   it("must reject Undefined argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments", ["copy", "%0"]]]],
+      ["goto", "^1", ["arguments", ["copy", "%0"]]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -806,7 +806,7 @@ describe("goto with arguments", () => {
   it("must accept Available argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments", ["copy", "%0"]]]],
+      ["goto", "^1", ["arguments", ["copy", "%0"]]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -820,7 +820,7 @@ describe("goto with arguments", () => {
   it("must reject Destroyed argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments", ["copy", "%0"]]]],
+      ["goto", "^1", ["arguments", ["copy", "%0"]]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -833,7 +833,7 @@ describe("goto with arguments", () => {
   it("must reject Ambiguous argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments", ["copy", "%0"]]]],
+      ["goto", "^1", ["arguments", ["copy", "%0"]]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -846,7 +846,7 @@ describe("goto with arguments", () => {
   it("must accept Available moved argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["goto", ["target", "^1", ["arguments", ["move", "%0"]]]],
+      ["goto", "^1", ["arguments", ["move", "%0"]]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -862,10 +862,8 @@ describe("goto with arguments", () => {
       "instructions",
       [
         "goto",
-        ["target", "^1", ["arguments", ["constant", 42], ["copy", "%0"], [
-          "move",
-          "%1",
-        ]]],
+        "^1",
+        ["arguments", ["constant", 42], ["copy", "%0"], ["move", "%1"]],
       ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -883,8 +881,8 @@ describe("goto with arguments", () => {
       "instructions",
       [
         "goto",
-        ["target", "^1", ["arguments", ["copy", "%1"], ["move", "%0"]] // %0 is moved so %1 becomes dangling
-        ],
+        "^1",
+        ["arguments", ["copy", "%1"], ["move", "%0"]], // %0 is moved so %1 becomes dangling
       ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -900,11 +898,7 @@ describe("branch", () => {
   it("must accept branch via a constant", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], ["target", "^1", ["arguments"]], [
-        "target",
-        "^2",
-        ["arguments"],
-      ]],
+      ["branch", ["constant", 1], "^1", ["arguments"], "^2", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -918,11 +912,7 @@ describe("branch", () => {
   it("must accept branch via a peeked Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["copy", "%0"], ["target", "^1", ["arguments"]], [
-        "target",
-        "^2",
-        ["arguments"],
-      ]],
+      ["branch", ["copy", "%0"], "^1", ["arguments"], "^2", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -936,11 +926,7 @@ describe("branch", () => {
   it("must accept branch via a moved Available variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["move", "%0"], ["target", "^1", ["arguments"]], [
-        "target",
-        "^2",
-        ["arguments"],
-      ]],
+      ["branch", ["move", "%0"], "^1", ["arguments"], "^2", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -954,11 +940,7 @@ describe("branch", () => {
   it("must reject branch via an Undefined variable", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["move", "%0"], ["target", "^1", ["arguments"]], [
-        "target",
-        "^2",
-        ["arguments"],
-      ]],
+      ["branch", ["move", "%0"], "^1", ["arguments"], "^2", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -973,10 +955,14 @@ describe("branch with arguments", () => {
   it("must accept a constant argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], ["target", "^1", ["arguments", [
-        "constant",
-        42,
-      ]]], ["target", "^2", ["arguments", ["constant", 42]]]],
+      [
+        "branch",
+        ["constant", 1],
+        "^1",
+        ["arguments", ["constant", 42]],
+        "^2",
+        ["arguments", ["constant", 42]],
+      ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -989,10 +975,14 @@ describe("branch with arguments", () => {
   it("must reject Undefined argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], ["target", "^1", ["arguments", [
-        "copy",
-        "%0",
-      ]]], ["target", "^2", ["arguments", ["copy", "%0"]]]],
+      [
+        "branch",
+        ["constant", 1],
+        "^1",
+        ["arguments", ["copy", "%0"]],
+        "^2",
+        ["arguments", ["copy", "%0"]],
+      ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1005,10 +995,14 @@ describe("branch with arguments", () => {
   it("must accept Available argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], ["target", "^1", ["arguments", [
-        "copy",
-        "%0",
-      ]]], ["target", "^2", ["arguments", ["copy", "%0"]]]],
+      [
+        "branch",
+        ["constant", 1],
+        "^1",
+        ["arguments", ["copy", "%0"]],
+        "^2",
+        ["arguments", ["copy", "%0"]],
+      ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1022,10 +1016,14 @@ describe("branch with arguments", () => {
   it("must reject Destroyed argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], ["target", "^1", ["arguments", [
-        "copy",
-        "%0",
-      ]]], ["target", "^2", ["arguments", ["copy", "%0"]]]],
+      [
+        "branch",
+        ["constant", 1],
+        "^1",
+        ["arguments", ["copy", "%0"]],
+        "^2",
+        ["arguments", ["copy", "%0"]],
+      ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1038,10 +1036,14 @@ describe("branch with arguments", () => {
   it("must reject Ambiguous argument", () => {
     const code: Block = ["block", ["bindings"], [
       "instructions",
-      ["branch", ["constant", 1], ["target", "^1", ["arguments", [
-        "copy",
-        "%0",
-      ]]], ["target", "^2", ["arguments", ["copy", "%0"]]]],
+      [
+        "branch",
+        ["constant", 1],
+        "^1",
+        ["arguments", ["copy", "%0"]],
+        "^2",
+        ["arguments", ["copy", "%0"]],
+      ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1057,16 +1059,10 @@ describe("branch with arguments", () => {
       [
         "branch",
         ["constant", 1],
-        [
-          "target",
-          "^1",
-          ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
-        ],
-        [
-          "target",
-          "^2",
-          ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
-        ],
+        "^1",
+        ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
+        "^2",
+        ["arguments", ["constant", 42], ["copy", "%0"], ["copy", "%1"]],
       ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -1086,8 +1082,10 @@ describe("branch with arguments", () => {
         "branch",
         // %0 is moved so %1 becomes dangling
         ["move", "%0"],
-        ["target", "^1", ["arguments", ["copy", "%1"]]],
-        ["target", "^2", ["arguments", ["copy", "%1"]]],
+        "^1",
+        ["arguments", ["copy", "%1"]],
+        "^2",
+        ["arguments", ["copy", "%1"]],
       ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -1104,8 +1102,10 @@ describe("branch with arguments", () => {
       [
         "branch",
         ["move", "%0"],
-        ["target", "^1", ["arguments", ["copy", "%0"]]],
-        ["target", "^2", ["arguments"]],
+        "^1",
+        ["arguments", ["copy", "%0"]],
+        "^2",
+        ["arguments"],
       ],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
@@ -1122,7 +1122,7 @@ describe("block bindings", () => {
     const code: Block = ["block", ["bindings", "%0"], [
       "instructions",
       ["let", "%1", ["identity", ["copy", "%0"]]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1139,7 +1139,7 @@ describe("block bindings", () => {
     const code: Block = ["block", ["bindings", "%0", "%1"], [
       "instructions",
       ["let", "%2", ["add", ["copy", "%0"], ["move", "%1"]]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1163,7 +1163,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["constant", 1], ["constant", 2]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1185,7 +1185,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["copy", "%0"], ["move", "%1"]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1210,7 +1210,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["copy", "%0"], ["move", "%1"]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1230,7 +1230,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["copy", "%0"], ["move", "%1"]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1255,7 +1255,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["copy", "%1"], ["move", "%1"]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1276,7 +1276,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["copy", "%1"]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1297,7 +1297,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["move", "%1"]],
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1317,7 +1317,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["move", "%0"], ["copy", "%1"]], // %1 becomes dangling due to this call
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,
@@ -1337,7 +1337,7 @@ describe("call", () => {
         "@1",
         ["arguments", ["copy", "%1"], ["move", "%0"]], // %1 becomes dangling due to this call
       ]],
-      ["goto", ["target", "^1", ["arguments"]]],
+      ["goto", "^1", ["arguments"]],
     ]];
     const result: Result<VariableState[]> = linewise_availability(
       code,

@@ -97,7 +97,7 @@ describe("analysis: address taken", () => {
         (let %0 (identity (constant 0)))
         (let %1 (identity (constant 1)))
         (let %2 (borrow %0))
-        (goto (target ^1 (arguments)))))
+        (goto ^1 (arguments))))
     (block
       (bindings)
       (instructions
@@ -127,7 +127,7 @@ describe("analysis: address taken", () => {
           ["let", "%0", ["identity", ["constant", 0]]],
           ["let", "%1", ["identity", ["constant", 1]]],
           ["let", "%2", ["borrow", "%0"]],
-          ["goto", ["target", "^1", ["arguments"]]],
+          ["goto", "^1", ["arguments"]],
         ],
       ],
       [

@@ -52,30 +52,39 @@ function lower_line(line: MIR.Line, context: Context, next: number): Result {
       next_temporary: next,
     };
   }
-  if (line[0] === "goto") return lower_transfer(line[1], context, next);
+  if (line[0] === "goto") {
+    return lower_transfer(line[1], line[2], context, next);
+  }
   if (line[0] === "branch") {
     const prepared = prepare_operands([line[1]], next, "moves");
     next = prepared.next;
-    const targets = [line[2], line[3]].map((target): BlockTarget => {
-      const block_id = MIR.to_index(target[1]);
-      if (target[2].length === 1) {
-        return { function_id: context.function_id, block_id };
+    const lower_arm = (
+      block: MIR.BlockId,
+      arguments_: MIR.BranchArguments,
+    ): BlockTarget => {
+      if (arguments_.length === 1) {
+        return {
+          function_id: context.function_id,
+          block_id: MIR.to_index(block),
+        };
       }
       const edge_id = context.next_block++;
-      const lowered = lower_transfer(target, context, next);
+      const lowered = lower_transfer(block, arguments_, context, next);
       next = lowered.next_temporary;
       context.edges.push(
         [null, "noop", `block ${edge_id}`],
         ...lowered.instructions,
       );
       return { function_id: context.function_id, block_id: edge_id };
-    });
+    };
+    const then_target = lower_arm(line[2], line[3]);
+    const else_target = lower_arm(line[4], line[5]);
     return {
       instructions: [...prepared.before, ...prepared.after, [
         null,
         "branch",
         prepared.offsets[0],
-        [targets[0], targets[1]],
+        [then_target, else_target],
       ]],
       next_temporary: next,
     };
@@ -90,15 +99,16 @@ function lower_line(line: MIR.Line, context: Context, next: number): Result {
 }
 
 function lower_transfer(
-  target: MIR.Target,
+  block: MIR.BlockId,
+  arguments_: MIR.Arguments,
   context: Context,
   next: number,
 ): Result {
-  const block_id = MIR.to_index(target[1]);
+  const block_id = MIR.to_index(block);
   const bindings = context.blocks[block_id].bindings;
   // Snapshot the chosen edge before consuming sources or writing bindings.
   const prepared = prepare_operands(
-    target[2].slice(1) as MIR.Operand[],
+    arguments_.slice(1) as MIR.Operand[],
     next,
     "all",
   );

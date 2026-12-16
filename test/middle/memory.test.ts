@@ -137,19 +137,19 @@ describe("MIR: pointers", () => {
       (instructions
         (let %0 (identity (constant 1)))
         (let %1 (identity (constant 42)))
-        (branch (copy %0) (target ^1 (arguments)) (target ^2 (arguments)))))
+        (branch (copy %0) ^1 (arguments) ^2 (arguments))))
     (block
       (bindings)
       (instructions
         (drop %1)
-        (goto (target ^3 (arguments)))))
+        (goto ^3 (arguments))))
     (block
       (bindings)
       (instructions
         (let %2 (borrow %1))
         (drop %2)
         (drop %1)
-        (goto (target ^3 (arguments)))))
+        (goto ^3 (arguments))))
     (block
       (bindings)
       (instructions
@@ -173,8 +173,10 @@ describe("MIR: pointers", () => {
             [
               "branch",
               ["copy", "%0"],
-              ["target", "^1", ["arguments"]],
-              ["target", "^2", ["arguments"]],
+              "^1",
+              ["arguments"],
+              "^2",
+              ["arguments"],
             ],
           ],
         ],
@@ -184,7 +186,7 @@ describe("MIR: pointers", () => {
           [
             "instructions",
             ["drop", "%1"],
-            ["goto", ["target", "^3", ["arguments"]]],
+            ["goto", "^3", ["arguments"]],
           ],
         ],
         [
@@ -195,7 +197,7 @@ describe("MIR: pointers", () => {
             ["let", "%2", ["borrow", "%1"]],
             ["drop", "%2"],
             ["drop", "%1"],
-            ["goto", ["target", "^3", ["arguments"]]],
+            ["goto", "^3", ["arguments"]],
           ],
         ],
         [

@@ -105,25 +105,26 @@ function validate_terminator(
   variables: number,
   blocks: IndexedBlock[],
 ): void {
-  if (line[0] === "goto") validate_target(line[1], variables, blocks);
+  if (line[0] === "goto") validate_edge(line[1], line[2], variables, blocks);
   else if (line[0] === "branch") {
     validate_operand(line[1], variables);
-    validate_target(line[2], variables, blocks);
-    validate_target(line[3], variables, blocks);
+    validate_edge(line[2], line[3], variables, blocks);
+    validate_edge(line[4], line[5], variables, blocks);
   } else check_variable(line[1], variables, "return");
 }
 
-function validate_target(
-  target: MIR.Target,
+function validate_edge(
+  block: MIR.BlockId,
+  arguments_: MIR.Arguments,
   variables: number,
   blocks: IndexedBlock[],
 ): void {
-  check_block(target[1], blocks.length);
-  const arguments_ = target[2].slice(1) as MIR.Operand[];
-  if (arguments_.length !== blocks[MIR.to_index(target[1])].bindings.length) {
-    throw Error(`Argument count does not match bindings of block ${target[1]}`);
+  check_block(block, blocks.length);
+  const operands = arguments_.slice(1) as MIR.Operand[];
+  if (operands.length !== blocks[MIR.to_index(block)].bindings.length) {
+    throw Error(`Argument count does not match bindings of block ${block}`);
   }
-  for (const operand of arguments_) validate_operand(operand, variables);
+  for (const operand of operands) validate_operand(operand, variables);
 }
 
 function validate_operand(operand: MIR.Operand, variables: number): void {
