@@ -60,6 +60,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-11-29 | #e98 | impl    | use the define-use-drop DSL for static analysis     | Simpler implementation of analysis passes. Separates the IR instructions from the actual checker which does the Availability analysis.|
 | 2026-12-16 | #2a5 | IR      | use the term 'variable' instead of 'resource'       | Clarity for the average reader. Using the term 'resource' is an uneccessary level of abstraction/indirection which causes needless cognitive overhead for the reader.|
 | 2026-12-16 | #a91 | impl    | ai-generated files have a `*.ai.*` file extension   | Clearly identifies which files are 100% AI-generated. These files can be re-generated on demand. They are _not_ a source of truth about how something should be done.|
+| 2026-12-16 | #1cb | IR      | use the terms 'scalar' and 'composite' types        | Widely used and understood terminology. Scalar types include integers, floats, booleans, and chars. Composite types include tuples, structs, arrays, and unions.|
 |            |        |         |                                                     | |
 
 
