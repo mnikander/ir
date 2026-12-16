@@ -27,7 +27,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-04-05 | #b66 | AST     | define entire grammar using TypeScript type-system  | Validate inputs with very low implementation effort. For a linear IR with fixed-depth nesting, maximum recursion-depth of the TypeScript type-checker is not a problem.|
 | 2026-04-05 | #043 | input   | check validity of the input                         | Validations are a form of documentation. Avoids needless debugging due to invalid inputs. Structure the static analysis as micro-passes.|
 | 2026-04-05 | #e28 | LIR,MIR | support integers only, at first                     | Keep things simple. Booleans can be represented as 1-bit integers. Eliminates the need for boolean operations. No type mismatches to worry about.|
-| 2026-04-05 | #1e6 | MIR     | support immediate, i.e. constant value, arguments   | Convenience and expressiveness. Makes IR programs much shorter. Example: `%x = add a 2`. Enables direct compilation to assembly code with immediate values.|
+| 2026-04-05 | #1e6 | MIR     | support literal (immediate value) arguments         | Convenience and expressiveness. Makes IR programs much shorter. Example: `%x = add a 2`. Enables direct compilation to assembly code with immediate values.|
 | 2026-04-05 | #a0c | machine | use a stack pointer instead of stack frames         | Makes it easy to implement pointers to stack values, since all of stack memory can be modelled as an array, and a pointer is just an index into that array.|
 | 2026-04-05 | #e30 | machine | include a generation counter in the stack memory    | Allows the runtime environment to report memory leaks. All it needs to do is check whether or not a pointer has the same generation as the memory it is pointing to.|
 | 2026-04-05 | #6c4 | AST     | instructions and terminators with same array format | Keeps field-access simple and uniform. The tag and 1st argument can be accessed with simple helpers for all types.|
@@ -67,7 +67,8 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #b4e | term    | use the terms `copy` and `move` for variable access | Well-known terms. They create a temporary value which can be used for computation.|
 | 2026-12-16 | #345 | MIR     | the `identity` instruction binds a temporary value  | Consistent structure in MIR grammar. `(let %1 (identity (copy %0))` looks strange at first, but the `copy` creates a temporary value from `%0` and `identity` stores it.|
 | 2026-11-27 | #8fb | MIR     | `borrow` is not a `copy` of the variable            | Borrowing a variable, i.e. taking its address, does not involve copying. A `no_copy` variable can be borrowed. Availability analysis must ensure the variable is Available.|
-| 2026-12-16 | #81e | MIR     | `branch` does not take any arguments                | Simpler grammar, analysis, and lowering. `goto` can handle arguments at the end of its block. `branch` with arguments would require inserting edge blocks.|
+| 2026-12-16 | #81e | MIR     | `branch` does not take any block arguments          | Simpler grammar, analysis, and lowering. `goto` can handle arguments at the end of its block. `branch` with arguments would require inserting edge blocks.|
+| 2026-12-16 | #e6c | MIR     | `goto` takes block arguments                        | Path-dependent control-flow joins are necessary. For static single assignment this requires either phi-nodes or block parameters. Block parameters in `goto` are simple.|
 |            |        |         |                                                     | |
 
 The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
