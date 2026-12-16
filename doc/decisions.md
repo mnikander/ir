@@ -86,6 +86,7 @@ None of them are in the implementation.
 
 | 2026-11-29 | #0bc | MIR     | TODO: forbid re-`define` from Available state             | Soundness. Loops can re-`define` variables. `drop` must not be skipped. References must point to Available variables, not dangle to variables from the previous iteration.|
 | 2026-11-27 | #fe9 | MIR     | TODO: analyze transitive points-to set for Availability   | Soundness. This is unsafe: `%x = 42; %r = borrow x; %rr = borrow r; drop %x; y = call F %rr`. The transitive points-to set of `%rr` must be Available when `F` is called.|
+| 2026-11-29 | #9c3 | MIR     | TODO: variables must be dropped explicitly on all paths   | Clear semantics for `drop` and `return`. Linear IR is easy to check. Replaces `must_drop`. Surface language chooses how/where to `drop`. Allow RAII + tailcall optimization.|
 | 2026-11-29 | #3ab | MIR     | TODO: compiler decides memory allocation                  | Performance. Keeps IR simple. Provides room for aggressive compiler optimizations. Can use a 'ladder' of memory allocation strategies,similar to the Swift compiler.|
 | 2026-11-29 | #6ea | MIR     | TODO: there is only one kind of `let`                     | Simple. Since the compiler decides memory allocation, there is no need to distinguish heap and stack allocations.|
 | 2026-11-29 | #28d | MIR     | TODO: there is only one kind of `drop`                    | Simple. Since the compiler decides memory allocation, the user cannot know if/when `free()` is necessary. Only the compiler knows if a `free()` must be inserted on drop.|
@@ -94,7 +95,6 @@ None of them are in the implementation.
 | 2026-11-29 | #e6a | MIR     | TODO: `no_escape` qualifier forbids returning an argument | Smaller lifetime requirements. Simpler than lifetime annotations. Individual parameters can be excluded from the union of points-to sets for the return value.|
 | 2026-11-29 | #297 | MIR     | TODO: `no_escape` poisons its constituent types           | Soundness. In a function takes a `no_escape` tuple of references as an argument, neither the tuple nor any of the references inside it are part of the result's lifetime.|
 | 2026-11-29 | #519 | MIR     | TODO: do NOT use a qualifier for 'borrowable' variables   | Better compiler optimization. If a variable and a reference to it exist, but the reference is never used, the compiler should be free to place the variable in a register.|
-| 2026-11-29 | #9c3 | MIR     | TODO: variables must be dropped explicitly on all paths   | Clear semantics for `drop` and `return`. Linear IR is easy to check. Replaces `must_drop`. Surface language chooses how/where to `drop`. Allow RAII + tailcall optimization.|
 | 2026-11-29 | #40d | impl    | TODO: power-set lattice for availability analysis         | Accepts more valid programs. A variable which is `{Undefined, Dropped}` can be re-defined. A variable which only encodes 'Ambiguous' has lost that information.|
 |            |        |         |                                                     | |
 
