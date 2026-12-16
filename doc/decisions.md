@@ -63,16 +63,17 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #a91 | impl    | ai-generated files have a `*.ai.*` file extension   | Clearly identifies which files are 100% AI-generated. These files can be re-generated on demand. They are _not_ a source of truth about how something should be done.|
 | 2026-12-16 | #1cb | term    | use the terms 'scalar' and 'composite' types        | Widely used and understood terminology. Scalar types include integers, floats, booleans, and chars. Composite types include tuples, structs, arrays, and unions.|
 | 2026-12-16 | #1f8 | term    | use the terms 'goto' and 'branch' for control flow  | Clarity. `goto` has a connotation of just blindly (unconditionally) jumping somewhere, which is what it does. `branch` implies several options.|
-|            |        |         |                                                     | |
+| 2026-12-16 | #425 | MIR     | using a variable creates a temporary value          | Semantics aligned to hardware. A temporary value in a register can be used for computation. Similar to "rvalue" in C and "expression value" in Rust.|
+| 2026-12-16 | #b4e | term    | use the terms `copy` and `move` for variable access | Well-known terms. They create a temporary value which can be used for computation.|
+| 2026-12-16 | #345 | MIR     | the `identity` instruction binds a temporary value  | Consistent structure in MIR grammar. `(let %1 (identity (copy %0))` looks strange at first, but the `copy` creates a temporary value from `%0` and `identity` stores it.|
 
-
+The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
 
 ## Decisions for Upcoming Development
 
 The following decisions have not been implemented yet. Most of them are not even in the language concept yet.
 None of them are in the implementation.
 
-| 2026-11-27 | #b4e | MIR     | TODO: `peek` is about copying                             | Clear semantics. Allows the type-checker to reject invalid uses of `no_copy` variables. The Availability analysis must ensure that the argument to `borrow` is Available.|
 | 2026-11-27 | #8fb | MIR     | TODO: `borrow` is not a `copy` of the variable            | A `no_copy` variable can still be borrowed. The act of borrowing a variable, i.e. taking its address, does not involve copying. Availability analysis must ensure that the argument to `borrow` is Available.|
 | 2026-11-29 | #0bc | MIR     | TODO: forbid re-`define` from Available state             | Soundness. Loops can re-`define` variables. `drop` must not be skipped. References must point to Available variables, not dangle to variables from the previous iteration.|
 | 2026-11-27 | #fe9 | MIR     | TODO: analyze transitive points-to set for Availability   | Soundness. This is unsafe: `%x = 42; %r = borrow x; %rr = borrow r; drop %x; y = call F %rr`. The transitive points-to set of `%rr` must be Available when `F` is called.|
