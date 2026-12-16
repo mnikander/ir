@@ -14,7 +14,7 @@ Certain programming constructs, such as doubly-linked lists, cannot be expressed
 The semantics semantics of the IR allow a number of performance optimizations and characteristics.
 These include: compiler-chosen memory allocation, pointer-aliasing guarantees, linear types, and destructive updates.
 The present formulation supports only integers of fixed width, references, expressions, and control flow.
-Future work includes tuples, unions, arrays, function-pointers, and side-effects.
+Future work includes tuples, unions, arrays, function-pointers, further scalar types and side-effects.
 
 ## Table of Contents
 
