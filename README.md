@@ -224,35 +224,6 @@ Notes:
 | [doc/](doc/)     | Instruction reference and design decisions.                                  |
 | [id/](id/)       | Utilities and state for generating unique design-decision and invariant IDs. |
 
-## Commit Message Hook
-
-This repo includes a tracked `commit-msg` hook in `.githooks/` that enforces
-commit messages to start with one of these tags:
-
-- `impl` for implementations of features
-- `gen` for AI-generated features
-- `fix`
-- `ref` for refactoring
-- `test`
-- `doc`
-- `tool` for linters, git config, CI/CD etc
-- `proto` for prototyping (could also use impl/gen instead)
-
-Enable it once per clone with:
-
-```sh
-git config core.hooksPath .githooks
-chmod +x .githooks/commit-msg
-```
-
-Accepted examples:
-
-```text
-impl: stack underflow check
-fix: correct program counter update
-doc: clarify SSA invariants
-```
-
 ---
 
 **Copyright (c) 2026 Marco Nikander**
