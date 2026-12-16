@@ -67,7 +67,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #b4e | term    | use the terms `copy` and `move` for variable access | Well-known terms. They create a temporary value which can be used for computation.|
 | 2026-12-16 | #345 | MIR     | the `identity` instruction binds a temporary value  | Consistent structure in MIR grammar. `(let %1 (identity (copy %0))` looks strange at first, but the `copy` creates a temporary value from `%0` and `identity` stores it.|
 | 2026-11-27 | #8fb | MIR     | `borrow` is not a `copy` of the variable            | Borrowing a variable, i.e. taking its address, does not involve copying. A `no_copy` variable can be borrowed. Availability analysis must ensure the variable is Available.|
-| 2026-11-29 | #81e | MIR     | arguments to `branch` cannot `move`                 | Enforcee the structure which analysis and lowering require. Blocks can have several successor and predecessor blocks. A `move` on 'branch' must occur in an edge block.|
+| 2026-12-16 | #81e | MIR     | `branch` does not take any arguments                | Simpler grammar, analysis, and lowering. `goto` can handle arguments at the end of its block. `branch` with arguments would require inserting edge blocks.|
 |            |        |         |                                                     | |
 
 The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
