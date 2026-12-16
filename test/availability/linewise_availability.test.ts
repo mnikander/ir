@@ -735,6 +735,36 @@ describe("load", () => {
     );
     expect(is_failure(result)).toBe(true);
   });
+
+  it("must accept a direct borrow of an Available variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["let", "%1", ["load", ["borrow", "%0"]]],
+      ["goto", "^1"],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[], []],
+      ["Available", "Undefined"],
+    );
+    expect(is_ok(result)).toBe(true);
+    expect(result[1][0]).toEqual("Available");
+    expect(result[1][1]).toEqual("Available");
+  });
+
+  it("must reject a direct borrow of a Destroyed variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["let", "%1", ["load", ["borrow", "%0"]]],
+      ["goto", "^1"],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[], []],
+      ["Destroyed", "Undefined"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
 });
 
 describe("goto", () => {
@@ -907,6 +937,59 @@ describe("goto with arguments", () => {
       code,
       [[], ["%0"]],
       ["Available", "Available"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
+
+  it("must accept a direct borrow of an Available variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["goto", "^1", ["borrow", "%0"]],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[]],
+      ["Available"],
+    );
+    expect(is_ok(result)).toBe(true);
+    expect(result[1][0]).toEqual("Available");
+  });
+
+  it("must reject a direct borrow of a Destroyed variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["goto", "^1", ["borrow", "%0"]],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[]],
+      ["Destroyed"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
+
+  it("must reject a direct borrow of a dangling borrow", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["goto", "^1", ["borrow", "%1"]], // %1 points at %0, which is Destroyed
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[], ["%0"]],
+      ["Destroyed", "Available"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
+
+  it("must reject a borrow and move of the same variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["goto", "^1", ["borrow", "%0"], ["move", "%0"]], // %0 is moved so the borrow becomes dangling
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[]],
+      ["Available"],
     );
     expect(is_failure(result)).toBe(true);
   });
@@ -1159,6 +1242,50 @@ describe("call", () => {
       code,
       [[], ["%0"], []],
       ["Undefined", "Undefined", "Undefined"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
+
+  it("must accept a direct borrow of an Available variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
+      ["goto", "^1"],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[], []],
+      ["Available", "Undefined"],
+    );
+    expect(is_ok(result)).toBe(true);
+    expect(result[1][0]).toEqual("Available");
+    expect(result[1][1]).toEqual("Available");
+  });
+
+  it("must reject a direct borrow of a Destroyed variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
+      ["goto", "^1"],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[], []],
+      ["Destroyed", "Undefined"],
+    );
+    expect(is_failure(result)).toBe(true);
+  });
+
+  it("must reject a borrow and move of the same variable", () => {
+    const code: Block = ["block", ["bindings"], [
+      "instructions",
+      ["let", "%1", ["call", "@1", ["borrow", "%0"], ["move", "%0"]]], // %0 is moved so the borrow becomes dangling
+      ["goto", "^1"],
+    ]];
+    const result: Result<VariableState[]> = linewise_availability(
+      code,
+      [[], []],
+      ["Available", "Undefined"],
     );
     expect(is_failure(result)).toBe(true);
   });
