@@ -86,6 +86,7 @@ describe("MIR to LIR micro-passes", () => {
     const invalid_programs: MIR.Program[] = [
       program([["let", "%1", ["identity", ["constant", 0]]], ["return", "%0"]]),
       program([["let", "%0", ["identity", ["copy", "%1"]]], ["return", "%0"]]),
+      program([["let", "%0", ["borrow", "%1"]], ["return", "%0"]]),
       program([["drop", "%1"], ["return", "%0"]]),
       program([["return", "%1"]]),
       program([["goto", target("^1")]]),
@@ -180,6 +181,18 @@ describe("MIR to LIR micro-passes", () => {
     ], 2)));
     expect(output).toContainEqual([0, "drop"]);
     expect(output).not.toContainEqual([1, "drop"]);
+  });
+
+  it("takes the address of the borrowed variable", () => {
+    const output = lower_operations(validate_and_index(program([
+      ["let", "%0", ["identity", ["constant", 7]]],
+      ["let", "%1", ["identity", ["constant", 11]]],
+      ["let", "%2", ["borrow", "%1"]],
+      ["let", "%3", ["load", ["copy", "%2"]]],
+      ["return", "%3"],
+    ], 4)));
+    expect(output).toContainEqual([2, "address_of", 1]);
+    expect(evaluate(resolve_targets(output))).toBe(11);
   });
 
   it("lowers goto bindings inline with constants and repeated sources", () => {

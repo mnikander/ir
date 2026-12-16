@@ -74,8 +74,8 @@ describe("MIR printer", () => {
             ["let", "%2", ["call", "@1", ["arguments"]]],
             ["let", "%3", ["identity", ["constant", 42]]],
             ["let", "%4", ["identity", ["copy", "%3"]]],
-            ["let", "%5", ["borrow", ["copy", "%4"]]],
-            ["let", "%6", ["borrow", ["copy", "%5"]]],
+            ["let", "%5", ["borrow", "%4"]],
+            ["let", "%6", ["borrow", "%5"]],
             ["let", "%7", ["load", ["move", "%6"]]],
             ["drop", "%5"],
             ["return", "%7"],
@@ -104,8 +104,8 @@ describe("MIR printer", () => {
         (let %2 (call @1 (arguments)))
         (let %3 (identity (constant 42)))
         (let %4 (identity (copy %3)))
-        (let %5 (borrow (copy %4)))
-        (let %6 (borrow (copy %5)))
+        (let %5 (borrow %4))
+        (let %6 (borrow %5))
         (let %7 (load (move %6)))
         (drop %5)
         (return %7)))

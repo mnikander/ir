@@ -126,7 +126,11 @@ function translate_operation(
     case "call":
       return translate_call(rhs, points_to_set, position);
     case "borrow":
-      return translate_operand(rhs[1], points_to_set, position);
+      return [...use_pointees(rhs[1], points_to_set, position), [
+        "use",
+        rhs[1],
+        position,
+      ]];
     case "load":
       return translate_load(rhs, points_to_set, position);
     case "identity":

@@ -91,6 +91,8 @@ function validate_operation(
     for (const operand of arguments_) {
       validate_operand(operand, variables);
     }
+  } else if (op[0] === "borrow") {
+    check_variable(op[1], variables, "operand");
   } else {
     for (const value of op.slice(1)) {
       validate_operand(value as MIR.Operand, variables);

@@ -81,8 +81,9 @@ function print_value(value: MIR.Operation): string {
         value[1],
         print_arguments(value[2]),
       ]);
-    case "identity":
     case "borrow":
+      return print_list("borrow", [value[1]]);
+    case "identity":
     case "load":
       return print_list(value[0], [print_input(value[1])]);
     case "add":

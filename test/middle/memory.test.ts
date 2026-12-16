@@ -19,7 +19,7 @@ describe("MIR: pointers", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (copy %0)))
+        (let %1 (borrow %0))
         (let %2 (load (copy %1)))
         (return %2)))))
 `;
@@ -36,7 +36,7 @@ describe("MIR: pointers", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["copy", "%0"]]],
+            ["let", "%1", ["borrow", "%0"]],
             ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
           ],
@@ -85,7 +85,7 @@ describe("MIR: pointers", () => {
     (block
       (bindings)
       (instructions
-        (let %2 (borrow (copy %1)))
+        (let %2 (borrow %1))
         (drop %2)
         (drop %1)
         (goto (target ^3 (arguments)))))
@@ -131,7 +131,7 @@ describe("MIR: pointers", () => {
           ["bindings"],
           [
             "instructions",
-            ["let", "%2", ["borrow", ["copy", "%1"]]],
+            ["let", "%2", ["borrow", "%1"]],
             ["drop", "%2"],
             ["drop", "%1"],
             ["goto", ["target", "^3", ["arguments"]]],
@@ -337,7 +337,7 @@ describe("MIR: use-after-free", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (copy %0)))
+        (let %1 (borrow %0))
         (drop %0)
         (let %2 (load (copy %1)))
         (return %2)))))
@@ -355,7 +355,7 @@ describe("MIR: use-after-free", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["copy", "%0"]]],
+            ["let", "%1", ["borrow", "%0"]],
             ["drop", "%0"],
             ["let", "%2", ["load", ["copy", "%1"]]],
             ["return", "%2"],
@@ -381,7 +381,7 @@ describe("MIR: use-after-free", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (copy %0)))
+        (let %1 (borrow %0))
         (let %2 (identity (move %0)))
         (let %3 (load (copy %1)))
         (return %3)))))
@@ -399,7 +399,7 @@ describe("MIR: use-after-free", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["copy", "%0"]]],
+            ["let", "%1", ["borrow", "%0"]],
             ["let", "%2", ["identity", ["move", "%0"]]],
             ["let", "%3", ["load", ["copy", "%1"]]],
             ["return", "%3"],
@@ -430,8 +430,8 @@ describe("MIR: pointers and functions", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (copy %0)))
-        (let %2 (borrow (copy %1)))
+        (let %1 (borrow %0))
+        (let %2 (borrow %1))
         (drop %0)
         (let %3 (call @1 (arguments (copy %2))))
         (return %3))))
@@ -465,8 +465,8 @@ describe("MIR: pointers and functions", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["copy", "%0"]]],
-            ["let", "%2", ["borrow", ["copy", "%1"]]],
+            ["let", "%1", ["borrow", "%0"]],
+            ["let", "%2", ["borrow", "%1"]],
             ["drop", "%0"],
             ["let", "%3", ["call", "@1", ["arguments", ["copy", "%2"]]]],
             ["return", "%3"],

@@ -16,7 +16,7 @@ describe("analysis: pointer return", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 0)))
-        (let %1 (borrow (copy %0)))
+        (let %1 (borrow %0))
         (return %0)))))
 `;
     const input: MIR.Program = ["program", [
@@ -30,7 +30,7 @@ describe("analysis: pointer return", () => {
         [
           "instructions",
           ["let", "%0", ["identity", ["constant", 0]]],
-          ["let", "%1", ["borrow", ["copy", "%0"]]],
+          ["let", "%1", ["borrow", "%0"]],
           ["return", "%0"],
         ],
       ],
@@ -52,7 +52,7 @@ describe("analysis: pointer return", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 0)))
-        (let %1 (borrow (copy %0)))
+        (let %1 (borrow %0))
         (return %1)))))
 `;
     const input: MIR.Program = ["program", [
@@ -66,7 +66,7 @@ describe("analysis: pointer return", () => {
         [
           "instructions",
           ["let", "%0", ["identity", ["constant", 0]]],
-          ["let", "%1", ["borrow", ["copy", "%0"]]],
+          ["let", "%1", ["borrow", "%0"]],
           ["return", "%1"],
         ],
       ],

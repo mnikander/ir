@@ -121,7 +121,7 @@ describe("MIR: literals and exit", () => {
       (bindings)
       (instructions
         (let %0 (identity (constant 11)))
-        (let %1 (borrow (copy %0)))
+        (let %1 (borrow %0))
         (return %1)))))
 `;
     const input: MIR.Program = [
@@ -137,7 +137,7 @@ describe("MIR: literals and exit", () => {
           [
             "instructions",
             ["let", "%0", ["identity", ["constant", 11]]],
-            ["let", "%1", ["borrow", ["copy", "%0"]]],
+            ["let", "%1", ["borrow", "%0"]],
             ["return", "%1"],
           ],
         ],

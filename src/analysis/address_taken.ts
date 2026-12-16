@@ -21,6 +21,6 @@ function address_taken_in_block(block: MIR.Block): MIR.VariableId[] {
     return MIR.is_borrow(l[2]);
   });
   const borrows: MIR.Borrow[] = borrowers.map((b) => b[2] as MIR.Borrow);
-  const borrowed_variable_ids: MIR.VariableId[] = borrows.map((b) => b[1][1]);
+  const borrowed_variable_ids: MIR.VariableId[] = borrows.map((b) => b[1]);
   return borrowed_variable_ids;
 }

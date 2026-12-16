@@ -41,7 +41,7 @@ The `identity` operation allows duplicating / copying a Value.
 | Symbol          | Example                                                            | Input              | Output        | Comment                                |
 | :-------------- | :----------------------------------------------------------------- | :----------------- | :------------ | :------------------------------------- |
 | `call`          | `(let %0 (call @1 (arguments (copy %1) (move %2))))`               | `T...`             | `U`           | Function call                          |
-| `borrow`        | `(let %0 (borrow (copy %1)))`                                      | `T`                | `Borrowed T`  | Create a read-only, non-owning pointer |
+| `borrow`        | `(let %0 (borrow %1))`                                             | `T`                | `Borrowed T`  | Create a read-only, non-owning pointer |
 | `load`          | `(let %0 (load (copy %1)))`                                        | `Borrowed T`       | `T`           | Load the value referenced by a pointer |
 | `identity`      | `(let %0 (identity (constant 42)))`                                | `T`                | `T`           | Copy an operand into a variable        |
 | `add`           | `(let %0 (add (copy %1) (constant 2)))`                            | `Int, Int`         | `Int`         |                                        |

@@ -135,7 +135,8 @@ function lower_let(line: MIR.Let, next: number): Result {
       next_temporary: prepared.next,
     };
   }
-  const operands = op.slice(1) as MIR.Operand[];
+  // 'borrow' takes a variable id, not an operand, so it has nothing to prepare.
+  const operands = op[0] === "borrow" ? [] : op.slice(1) as MIR.Operand[];
   const prepared = prepare_operands(operands, next);
   let instruction: UnresolvedInstruction;
   switch (op[0]) {
@@ -143,7 +144,7 @@ function lower_let(line: MIR.Let, next: number): Result {
       instruction = [destination, "copy", prepared.offsets[0]];
       break;
     case "borrow":
-      instruction = [destination, "address_of", prepared.offsets[0]];
+      instruction = [destination, "address_of", MIR.to_index(op[1])];
       break;
     case "load":
       instruction = [destination, "load", prepared.offsets[0]];
