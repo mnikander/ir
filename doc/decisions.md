@@ -1,6 +1,8 @@
 # Design Decisions
 
-Note: each line should be kept to a maximum of 260 characters. This allows viewing the table on a large screen, without any line-wrapping.
+Note: each line should be kept to a maximum of 260 characters.
+This allows viewing the table on a large screen, without any line-wrapping.
+A new unique id can be created by running `python3 id/generate_id.py`, which adds it to the known list in 'id/id.txt'.
 
 The following decisions are reflected in the language concept, and most of them are reflected in the implementation as well.
 
