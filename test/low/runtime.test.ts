@@ -703,10 +703,10 @@ describe("comparison operations", () => {
 });
 
 describe("control flow operations", () => {
-  it("must execute the correct line of code after an unconditional jump", () => {
+  it("must execute the correct line of code after an unconditional goto", () => {
     // function @main []:
     // block @entry
-    // jump @second
+    // goto @second
     //
     // block @first
     // %1 = constant 11
@@ -719,7 +719,7 @@ describe("control flow operations", () => {
     const input: LOW.Program = [
       [null, "noop", "fun @main []"],
       [null, "noop", "@entry"],
-      [null, "jump", { line: 6 }],
+      [null, "goto", { line: 6 }],
 
       [null, "noop", "@first"],
       [1, "constant", { value: small }],
@@ -743,11 +743,11 @@ describe("control flow operations", () => {
     //
     // block @then
     // %4 = add %1, %2
-    // jump @end
+    // goto @end
     //
     // block @else
     // %5 = add %2, %3
-    // jump @end
+    // goto @end
     //
     // block @end
     // exit %4
@@ -762,10 +762,10 @@ describe("control flow operations", () => {
       [null, "branch", 0, [{ line: 7 }, { line: 10 }]],
       [null, "noop", "@then"],
       [4, "add", 1, 2],
-      [null, "jump", { line: 13 }],
+      [null, "goto", { line: 13 }],
       [null, "noop", "@else"],
       [4, "add", 2, 3],
-      [null, "jump", { line: 13 }],
+      [null, "goto", { line: 13 }],
       [null, "noop", "@end"],
       [null, "return", 4],
     ];
@@ -783,11 +783,11 @@ describe("control flow operations", () => {
     //
     // block @then
     // %4 = add %1, %2
-    // jump @end
+    // goto @end
     //
     // block @else
     // %5 = add %2, %3
-    // jump @end
+    // goto @end
     //
     // block @end
     // exit %5
@@ -802,10 +802,10 @@ describe("control flow operations", () => {
       [null, "branch", 0, [{ line: 7 }, { line: 10 }]],
       [null, "noop", "@then"],
       [4, "add", 1, 2],
-      [null, "jump", { line: 13 }],
+      [null, "goto", { line: 13 }],
       [null, "noop", "@else"],
       [4, "add", 2, 3],
-      [null, "jump", { line: 13 }],
+      [null, "goto", { line: 13 }],
       [null, "noop", "@end"],
       [null, "return", 4],
     ];
@@ -891,7 +891,7 @@ describe("control flow operations", () => {
     // %7 = subtract %n, %3
     // %8 = multiply %n, %acc
     // %9 = call @factorial [%7, %8]
-    // jump @termination
+    // goto @termination
     //
     // block @termination
     // %10 = phi [[@body, %9], [@entry, %acc]]
@@ -917,7 +917,7 @@ describe("control flow operations", () => {
       [5, "multiply", 0, 1],
       [6, "call", { line: 6 }, [4, 5], "@factorial"],
       [7, "copy", 6],
-      [null, "jump", { line: 18 }],
+      [null, "goto", { line: 18 }],
 
       [null, "noop", "@termination"],
       [null, "return", 7],

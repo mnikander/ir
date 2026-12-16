@@ -32,8 +32,8 @@ export type LessEqual    = [ destination: Offset, tag: 'less_equal',    left: Of
 export type Greater      = [ destination: Offset, tag: 'greater',       left: Offset, right: Offset ];
 export type GreaterEqual = [ destination: Offset, tag: 'greater_equal', left: Offset, right: Offset ];
 
-export type Control      = Jump | Branch | Call | Return;
-export type Jump         = [ destination: null,   tag: 'jump',          target: LineNumber ];
+export type Control      = Goto | Branch | Call | Return;
+export type Goto         = [ destination: null,   tag: 'goto',          target: LineNumber ];
 export type Branch       = [ destination: null,   tag: 'branch',        condition: Offset, targets: [LineNumber, LineNumber] ];
 export type Call         = [ destination: Offset, tag: 'call',          target: LineNumber, arguments: Offset[],  note: string ];
 export type Return       = [ destination: null,   tag: 'return',        source: Offset ];

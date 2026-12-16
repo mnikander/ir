@@ -46,7 +46,7 @@ export function evaluate(program: LOW.Program): number {
         case "less_equal":    stack =    less_equal(stack, op); break;
         case "greater":       stack =       greater(stack, op); break;
         case "greater_equal": stack = greater_equal(stack, op); break;
-        case "jump":          stack =          jump(stack, op); break;
+        case "goto":          stack =          goto(stack, op); break;
         case "branch":        stack =        branch(stack, op); break;
         case "call":          stack =          call(stack, op); break;
         case "return":        stack =           ret(stack, op); break;
@@ -207,7 +207,7 @@ function greater_equal(stack: Stack, op: LOW.GreaterEqual): Stack {
   return comparison_operation(stack, op, (left, right) => left >= right);
 }
 
-function jump(stack: Stack, op: LOW.Jump): Stack {
+function goto(stack: Stack, op: LOW.Goto): Stack {
   const target: LOW.LineNumber = op[LOW.Get.Left];
   top(stack).pc = target.line;
   return stack;

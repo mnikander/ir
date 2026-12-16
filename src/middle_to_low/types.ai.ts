@@ -33,7 +33,7 @@ export type UnresolvedCall = [
   string,
 ];
 export type UnresolvedInstruction =
-  | Exclude<LIR.Instruction, LIR.Jump | LIR.Branch | LIR.Call>
+  | Exclude<LIR.Instruction, LIR.Goto | LIR.Branch | LIR.Call>
   | UnresolvedJump
   | UnresolvedBranch
   | UnresolvedCall;

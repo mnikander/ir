@@ -32,7 +32,7 @@ function resolve(
   blocks: Map<string, number>,
 ): LIR.Instruction {
   if (instruction[1] === "jump") {
-    return [null, "jump", {
+    return [null, "goto", {
       line: get(
         blocks,
         `${instruction[2].function_id}:${instruction[2].block_id}`,

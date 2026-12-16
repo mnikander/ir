@@ -169,7 +169,7 @@ function lower_let(line: MIR.Let, next: number): Result {
         op[0],
         prepared.offsets[0],
         prepared.offsets[1],
-      ] as Exclude<LIR.Instruction, LIR.Jump | LIR.Branch | LIR.Call>;
+      ] as Exclude<LIR.Instruction, LIR.Goto | LIR.Branch | LIR.Call>;
       break;
   }
   return {
