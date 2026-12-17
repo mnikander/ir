@@ -10,6 +10,10 @@
   to stay consistent with the grammar and codebase.
 - Files which are completely AI-generated use the `*.ai.ts` or `*.ai.test.ts`
   suffix.
+- Never use `git commit`
+- Never use `git push`
+- Never use `git pull`
+- Never use `git rebase`
 
 ## Suggested Workflow
 
