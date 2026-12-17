@@ -80,17 +80,15 @@ export function to_index(id: VariableId | FunctionId | BlockId): number {
 }
 
 export type Cursor = [
-  func:  number,
-  block: number,
-  line:  number,
+  func:  FunctionId,
+  block: BlockId,
+  line:  VariableId,
 ];
 
 export function get_line(program: Program, cursor: Cursor): Line {
-    const function_index: undefined | number = valid(cursor[0]);
-    const block_index: undefined | number = valid(cursor[1]);
-    const line_index: undefined | number = valid(cursor[2]);
     const [,...functions] = program;
-    const [,,,,...blocks] = valid(functions)[function_index];
-    const [,,...lines] = valid(blocks)[block_index];
-    return valid(lines[line_index]);
+    const [,,,,...blocks] = valid(functions)[to_index(cursor[0])];
+    const [,,...lines] = valid(blocks)[to_index(cursor[1])];
+    const line: Line = valid(lines[to_index(cursor[2])]);
+    return line;
 }
