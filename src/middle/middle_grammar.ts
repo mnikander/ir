@@ -9,8 +9,8 @@ export type Program      = [ tag: "program", ...Function[] ];
 export type Function     = [ tag: "function", Parameters, Locals, Result, ...Block[] ];
 
 export type Parameters   = [ tag: "parameters", ...Type[]];
-export type Result       = [ tag: "result", Type ];
 export type Locals       = [ tag: "locals", ...Type[]];
+export type Result       = [ tag: "result", Type ];
 export type Block        = [ tag: "block", Bindings, ...Line[] ];
 export type Bindings     = [ tag: "bindings", ...VariableId[] ];
 
