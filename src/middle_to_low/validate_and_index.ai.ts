@@ -34,7 +34,7 @@ function validate_function(
   const blocks: IndexedBlock[] = source_blocks.map((block, id) => ({
     id,
     bindings: block[1].slice(1) as MIR.VariableId[],
-    lines: block[2].slice(1) as MIR.Line[],
+    lines: block.slice(2) as MIR.Line[],
   }));
 
   const entry_bindings = blocks[0].bindings;

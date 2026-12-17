@@ -17,19 +17,17 @@ describe("MIR: function call", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (literal 13)))
-        (let %2 (call @1 (copy %1)))
-        (return %2))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (literal 13)))
+      (let %2 (call @1 (copy %1)))
+      (return %2)))
   (function
     (parameters Int)
     (locals)
     (result Int)
     (block
       (bindings %0)
-      (instructions
-        (return %0)))))
+      (return %0))))
 `;
     const input: MIR.Program = [
       "program",
@@ -41,13 +39,10 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["call", "@1", ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["let", "%2", ["call", "@1", ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
       [
@@ -58,10 +53,7 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings", "%0"],
-          [
-            "instructions",
-            ["return", "%0"],
-          ],
+          ["return", "%0"],
         ],
       ],
     ];
@@ -83,19 +75,17 @@ describe("MIR: function call", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (literal 13)))
-        (let %2 (call @1 (copy %0) (copy %1)))
-        (return %2))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (literal 13)))
+      (let %2 (call @1 (copy %0) (copy %1)))
+      (return %2)))
   (function
     (parameters Int Int)
     (locals)
     (result Int)
     (block
       (bindings %0 %1)
-      (instructions
-        (return %0)))))
+      (return %0))))
 `;
     const input: MIR.Program = [
       "program",
@@ -107,13 +97,10 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
       [
@@ -124,10 +111,7 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings", "%0", "%1"],
-          [
-            "instructions",
-            ["return", "%0"],
-          ],
+          ["return", "%0"],
         ],
       ],
     ];
@@ -155,35 +139,30 @@ describe("MIR: function call", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 5)))
-        (let %1 (identity (literal 1)))
-        (let %2 (call @1 (copy %0) (copy %1)))
-        (return %2))))
+      (let %0 (identity (literal 5)))
+      (let %1 (identity (literal 1)))
+      (let %2 (call @1 (copy %0) (copy %1)))
+      (return %2)))
   (function
     (parameters Int Int)
     (locals Int Int Int Int Int Int)
     (result Int)
     (block
       (bindings %0 %1)
-      (instructions
-        (let %3 (equal (copy %0) (literal 1)))
-        (branch (copy %3) ^3 ^1)))
+      (let %3 (equal (copy %0) (literal 1)))
+      (branch (copy %3) ^3 ^1))
     (block
       (bindings)
-      (instructions
-        (let %4 (subtract (copy %0) (literal 1)))
-        (let %5 (multiply (copy %0) (copy %1)))
-        (let %6 (call @1 (copy %4) (copy %5)))
-        (goto ^2 (copy %6))))
+      (let %4 (subtract (copy %0) (literal 1)))
+      (let %5 (multiply (copy %0) (copy %1)))
+      (let %6 (call @1 (copy %4) (copy %5)))
+      (goto ^2 (copy %6)))
     (block
       (bindings %7)
-      (instructions
-        (return %7)))
+      (return %7))
     (block
       (bindings)
-      (instructions
-        (goto ^2 (copy %1))))))
+      (goto ^2 (copy %1)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -195,13 +174,10 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 5]]],
-            ["let", "%1", ["identity", ["literal", 1]]],
-            ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%0", ["identity", ["literal", 5]]],
+          ["let", "%1", ["identity", ["literal", 1]]],
+          ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
       [
@@ -212,43 +188,26 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings", "%0", "%1"],
-          [
-            "instructions",
-            ["let", "%3", ["equal", ["copy", "%0"], ["literal", 1]]],
-            [
-              "branch",
-              ["copy", "%3"],
-              "^3",
-              "^1",
-            ],
-          ],
+          ["let", "%3", ["equal", ["copy", "%0"], ["literal", 1]]],
+          ["branch", ["copy", "%3"], "^3", "^1"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%4", ["subtract", ["copy", "%0"], ["literal", 1]]],
-            ["let", "%5", ["multiply", ["copy", "%0"], ["copy", "%1"]]],
-            ["let", "%6", ["call", "@1", ["copy", "%4"], ["copy", "%5"]]],
-            ["goto", "^2", ["copy", "%6"]],
-          ],
+          ["let", "%4", ["subtract", ["copy", "%0"], ["literal", 1]]],
+          ["let", "%5", ["multiply", ["copy", "%0"], ["copy", "%1"]]],
+          ["let", "%6", ["call", "@1", ["copy", "%4"], ["copy", "%5"]]],
+          ["goto", "^2", ["copy", "%6"]],
         ],
         [
           "block",
           ["bindings", "%7"],
-          [
-            "instructions",
-            ["return", "%7"],
-          ],
+          ["return", "%7"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2", ["copy", "%1"]],
-          ],
+          ["goto", "^2", ["copy", "%1"]],
         ],
       ],
     ];

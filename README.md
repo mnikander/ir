@@ -75,13 +75,11 @@ block, and returns it:
     (result Int)
     (block
       (bindings %0)
-      (instructions
-        (let %1 (add (copy %0) (constant 42)))
-        (goto ^1 (copy %1))))
+      (let %1 (add (copy %0) (constant 42)))
+      (goto ^1 (copy %1)))
     (block
       (bindings %2)
-      (instructions
-        (return %2)))))
+      (return %2))))
 ```
 
 Function bodies use five instruction forms:
@@ -104,11 +102,10 @@ type signatures.
 
 ### Blocks and Argument Binding
 
-A block has the structure
-`(block (bindings VARIABLE...) (instructions LINE...))`. Incoming arguments bind
-to the listed variables in order before the first instruction, like
-let-bindings. The function's `parameters` and `locals` lists declare variable
-types, and `result` declares its return type.
+A block has the structure `(block (bindings VARIABLE...) LINE...)`. Incoming
+arguments bind to the listed variables in order before the first instruction,
+like let-bindings. The function's `parameters` and `locals` lists declare
+variable types, and `result` declares its return type.
 
 The first block binds function arguments to their canonical parameter IDs:
 `(bindings %0 %1)` for two parameters, or `(bindings)` for none. Other blocks
@@ -148,9 +145,8 @@ direct translation for test fixtures:
 
 As shown in the program above, the printer uses two-space indentation, expands
 structural nodes, and keeps instructions and operands inline. Empty blocks print
-`(bindings)` and `(instructions)` explicitly. Closing parentheses follow the
-final child on the same line, and a complete printed program has a leading and
-trailing newline.
+`(bindings)` explicitly. Closing parentheses follow the final child on the same
+line, and a complete printed program has a leading and trailing newline.
 
 ## Source Layout
 

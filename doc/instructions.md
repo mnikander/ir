@@ -16,9 +16,8 @@ A complete function has the following structure:
   (result Int)
   (block
     (bindings %0)
-    (instructions
-      (let %1 (identity (constant 42)))
-      (return %1))))
+    (let %1 (identity (constant 42)))
+    (return %1)))
 ```
 
 ## Instructions

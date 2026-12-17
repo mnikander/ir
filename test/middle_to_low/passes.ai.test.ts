@@ -12,7 +12,7 @@ import {
 } from "../../src/middle_to_low/mod.ai.ts";
 
 function block(bindings: MIR.VariableId[], ...lines: MIR.Line[]): MIR.Block {
-  return ["block", ["bindings", ...bindings], ["instructions", ...lines]];
+  return ["block", ["bindings", ...bindings], ...lines];
 }
 
 function func(blocks: MIR.Block[], locals = 1, parameters = 0): MIR.Function {
@@ -319,12 +319,7 @@ describe("MIR to LIR micro-passes", () => {
           [],
           ["let", "%0", ["identity", ["literal", 7]]],
           ["drop", "%0"],
-          [
-            "branch",
-            ["literal", condition],
-            "^2",
-            "^3",
-          ],
+          ["branch", ["literal", condition], "^2", "^3"],
         ),
         block(["%1"], ["return", "%1"]),
         block([], ["goto", "^1", ...(condition ? available : unavailable)]),

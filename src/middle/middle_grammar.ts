@@ -11,9 +11,8 @@ export type Function     = [ tag: "function", Parameters, Locals, Result, ...Blo
 export type Parameters   = [ tag: "parameters", ...Type[]];
 export type Result       = [ tag: "result", Type ];
 export type Locals       = [ tag: "locals", ...Type[]];
-export type Block        = [ tag: "block", Bindings, Instructions];
-export type Bindings     = [ tag: "bindings",     ...VariableId[]];
-export type Instructions = [ tag: "instructions", ...Line[] ];
+export type Block        = [ tag: "block", Bindings, ...Line[] ];
+export type Bindings     = [ tag: "bindings", ...VariableId[] ];
 
 export type Line         = Let | Drop | Terminator;
 export type Operation    = Call | Load | Identity | Arithmetic | Comparison;

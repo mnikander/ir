@@ -38,16 +38,11 @@ function print_locals([, ...types]: MIR.Locals): string {
   return print_list("locals", types.map(print_type));
 }
 
-function print_block([, [, ...bindings], [, ...lines]]: MIR.Block): string {
-  const instructions = lines.length === 0
-    ? "(instructions)"
-    : `(instructions\n${
-      lines.map((line) => indent(print_line(line))).join("\n")
-    })`;
+function print_block([, [, ...bindings], ...lines]: MIR.Block): string {
   return [
     "(block",
     indent(print_list("bindings", bindings)),
-    indent(instructions),
+    ...lines.map((line) => indent(print_line(line))),
   ].join("\n") + ")";
 }
 

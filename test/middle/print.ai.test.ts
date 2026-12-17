@@ -32,8 +32,8 @@ describe("MIR printer", () => {
         ["parameters"],
         ["locals", ["Int"], ["Int"]],
         ["result", ["Int"]],
-        ["block", ["bindings"], ["instructions"]],
-        ["block", ["bindings", "%0", "%1"], ["instructions"]],
+        ["block", ["bindings"]],
+        ["block", ["bindings", "%0", "%1"]],
       ],
     ];
     expect(print(empty_blocks)).toBe(`
@@ -43,11 +43,9 @@ describe("MIR printer", () => {
     (locals Int Int)
     (result Int)
     (block
-      (bindings)
-      (instructions))
+      (bindings))
     (block
-      (bindings %0 %1)
-      (instructions))))
+      (bindings %0 %1))))
 `);
   });
 
@@ -65,30 +63,27 @@ describe("MIR printer", () => {
         [
           "block",
           ["bindings", "%0"],
-          [
-            "instructions",
-            ["let", "%1", ["call", "@0", ["copy", "%0"], [
-              "move",
-              "%2",
-            ]]],
-            ["let", "%2", ["call", "@1"]],
-            ["let", "%3", ["identity", ["literal", 42]]],
-            ["let", "%4", ["identity", ["copy", "%3"]]],
-            ["let", "%5", ["identity", ["borrow", "%4"]]],
-            ["let", "%6", ["identity", ["borrow", "%5"]]],
-            ["let", "%7", ["load", ["move", "%6"]]],
-            ["drop", "%5"],
-            ["return", "%7"],
-          ],
+          ["let", "%1", ["call", "@0", ["copy", "%0"], [
+            "move",
+            "%2",
+          ]]],
+          ["let", "%2", ["call", "@1"]],
+          ["let", "%3", ["identity", ["literal", 42]]],
+          ["let", "%4", ["identity", ["copy", "%3"]]],
+          ["let", "%5", ["identity", ["borrow", "%4"]]],
+          ["let", "%6", ["identity", ["borrow", "%5"]]],
+          ["let", "%7", ["load", ["move", "%6"]]],
+          ["drop", "%5"],
+          ["return", "%7"],
         ],
-        ["block", ["bindings"], ["instructions"]],
+        ["block", ["bindings"]],
       ],
       [
         "function",
         ["parameters", ["Int"]],
         ["locals"],
         ["result", ["Int"]],
-        ["block", ["bindings", "%0"], ["instructions", ["return", "%0"]]],
+        ["block", ["bindings", "%0"], ["return", "%0"]],
       ],
     ];
     expect(print(input)).toBe(`
@@ -99,27 +94,24 @@ describe("MIR printer", () => {
     (result (Borrowed Int))
     (block
       (bindings %0)
-      (instructions
-        (let %1 (call @0 (copy %0) (move %2)))
-        (let %2 (call @1))
-        (let %3 (identity (literal 42)))
-        (let %4 (identity (copy %3)))
-        (let %5 (identity (borrow %4)))
-        (let %6 (identity (borrow %5)))
-        (let %7 (load (move %6)))
-        (drop %5)
-        (return %7)))
+      (let %1 (call @0 (copy %0) (move %2)))
+      (let %2 (call @1))
+      (let %3 (identity (literal 42)))
+      (let %4 (identity (copy %3)))
+      (let %5 (identity (borrow %4)))
+      (let %6 (identity (borrow %5)))
+      (let %7 (load (move %6)))
+      (drop %5)
+      (return %7))
     (block
-      (bindings)
-      (instructions)))
+      (bindings)))
   (function
     (parameters Int)
     (locals)
     (result Int)
     (block
       (bindings %0)
-      (instructions
-        (return %0)))))
+      (return %0))))
 `);
   });
 
@@ -153,10 +145,10 @@ describe("MIR printer", () => {
       "program",
       ["function", ["parameters"], ["locals"], ["result", ["Int"]], ["block", [
         "bindings",
-      ], ["instructions", ...lines]]],
+      ], ...lines]],
     ];
     const expected_lines = binary_tags.map((tag, index) =>
-      `        (let %${index} (${tag} (copy %0) (move %1)))`
+      `      (let %${index} (${tag} (copy %0) (move %1)))`
     );
     expect(print(input)).toBe(`
 (program
@@ -166,11 +158,10 @@ describe("MIR printer", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
 ${expected_lines.join("\n")}
-        (let %13 (negate (copy %2)))
-        (branch (literal 0) ^1 ^2)
-        (return %13)))))
+      (let %13 (negate (copy %2)))
+      (branch (literal 0) ^1 ^2)
+      (return %13))))
 `);
   });
 
@@ -179,7 +170,7 @@ ${expected_lines.join("\n")}
       "program",
       ["function", ["parameters"], ["locals"], ["result", ["Int"]], ["block", [
         "bindings",
-      ], ["instructions", ["goto", "^42"]]]],
+      ], ["goto", "^42"]]],
     ];
     expect(print(input)).toBe(`
 (program
@@ -189,8 +180,7 @@ ${expected_lines.join("\n")}
     (result Int)
     (block
       (bindings)
-      (instructions
-        (goto ^42)))))
+      (goto ^42))))
 `);
   });
 
@@ -205,38 +195,27 @@ ${expected_lines.join("\n")}
         [
           "block",
           ["bindings", "%0", "%1"],
-          ["instructions", ["goto", "^1", ["copy", "%0"], ["move", "%1"], [
+          ["goto", "^1", ["copy", "%0"], ["move", "%1"], [
             "literal",
             42,
-          ]]],
+          ]],
         ],
         [
           "block",
           ["bindings", "%2", "%3", "%4"],
-          ["instructions", [
-            "branch",
-            ["copy", "%3"],
-            "^4",
-            "^5",
-          ]],
+          ["branch", ["copy", "%3"], "^4", "^5"],
         ],
-        ["block", ["bindings", "%5", "%6"], ["instructions", ["return", "%5"]]],
-        ["block", ["bindings", "%7"], ["instructions", ["return", "%7"]]],
+        ["block", ["bindings", "%5", "%6"], ["return", "%5"]],
+        ["block", ["bindings", "%7"], ["return", "%7"]],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2", ["copy", "%4"], ["literal", 7]],
-          ],
+          ["goto", "^2", ["copy", "%4"], ["literal", 7]],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^3", ["copy", "%2"]],
-          ],
+          ["goto", "^3", ["copy", "%2"]],
         ],
       ],
     ];
@@ -248,42 +227,37 @@ ${expected_lines.join("\n")}
     (result Int)
     (block
       (bindings %0 %1)
-      (instructions
-        (goto ^1 (copy %0) (move %1) (literal 42))))
+      (goto ^1 (copy %0) (move %1) (literal 42)))
     (block
       (bindings %2 %3 %4)
-      (instructions
-        (branch (copy %3) ^4 ^5)))
+      (branch (copy %3) ^4 ^5))
     (block
       (bindings %5 %6)
-      (instructions
-        (return %5)))
+      (return %5))
     (block
       (bindings %7)
-      (instructions
-        (return %7)))
+      (return %7))
     (block
       (bindings)
-      (instructions
-        (goto ^2 (copy %4) (literal 7))))
+      (goto ^2 (copy %4) (literal 7)))
     (block
       (bindings)
-      (instructions
-        (goto ^3 (copy %2))))))
+      (goto ^3 (copy %2)))))
 `);
   });
 
   it("prints borrows as operands of calls, loads, and gotos", () => {
     const input: MIR.Program = [
       "program",
-      ["function", ["parameters"], ["locals"], ["result", ["Int"]], ["block", [
-        "bindings",
-      ], [
-        "instructions",
+      ["function", ["parameters"], ["locals"], ["result", ["Int"]], [
+        "block",
+        [
+          "bindings",
+        ],
         ["let", "%1", ["call", "@1", ["borrow", "%0"], ["literal", 7]]],
         ["let", "%2", ["load", ["borrow", "%0"]]],
         ["goto", "^1", ["copy", "%1"], ["borrow", "%2"]],
-      ]]],
+      ]],
     ];
     expect(print(input)).toBe(`
 (program
@@ -293,10 +267,9 @@ ${expected_lines.join("\n")}
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %1 (call @1 (borrow %0) (literal 7)))
-        (let %2 (load (borrow %0)))
-        (goto ^1 (copy %1) (borrow %2))))))
+      (let %1 (call @1 (borrow %0) (literal 7)))
+      (let %2 (load (borrow %0)))
+      (goto ^1 (copy %1) (borrow %2)))))
 `);
   });
 });

@@ -15,7 +15,7 @@ export function address_taken(fun: MIR.Function): MIR.VariableId[] {
 }
 
 function address_taken_in_block(block: MIR.Block): MIR.VariableId[] {
-  const [, ...lines] = block[2];
+  const [, , ...lines] = block;
   const operands: MIR.Operand[] = lines.flatMap(operands_of);
   const borrows: MIR.Borrow[] = operands.filter(MIR.is_borrow);
   const borrowed_variable_ids: MIR.VariableId[] = borrows.map((b) => b[1]);

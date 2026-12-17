@@ -18,18 +18,15 @@ describe("MIR: goto", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (goto ^2)))
+      (goto ^2))
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (return %0)))
+      (let %0 (identity (literal 11)))
+      (return %0))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 13)))
-        (return %1)))))
+      (let %1 (identity (literal 13)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -41,28 +38,19 @@ describe("MIR: goto", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2"],
-          ],
+          ["goto", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["return", "%0"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["return", "%1"],
-          ],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -85,18 +73,15 @@ describe("MIR: branch", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (branch (literal 1) ^1 ^2)))
+      (branch (literal 1) ^1 ^2))
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (return %0)))
+      (let %0 (identity (literal 11)))
+      (return %0))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 13)))
-        (return %1)))))
+      (let %1 (identity (literal 13)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -108,33 +93,19 @@ describe("MIR: branch", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            [
-              "branch",
-              ["literal", 1],
-              "^1",
-              "^2",
-            ],
-          ],
+          ["branch", ["literal", 1], "^1", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["return", "%0"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["return", "%1"],
-          ],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -155,18 +126,15 @@ describe("MIR: branch", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (branch (literal 0) ^1 ^2)))
+      (branch (literal 0) ^1 ^2))
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (return %0)))
+      (let %0 (identity (literal 11)))
+      (return %0))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 13)))
-        (return %1)))))
+      (let %1 (identity (literal 13)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -178,33 +146,19 @@ describe("MIR: branch", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            [
-              "branch",
-              ["literal", 0],
-              "^1",
-              "^2",
-            ],
-          ],
+          ["branch", ["literal", 0], "^1", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["return", "%0"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["return", "%1"],
-          ],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -225,25 +179,21 @@ describe("MIR: branch", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (literal 13)))
-        (let %2 (identity (literal 281)))
-        (branch (literal 0) ^1 ^2)))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (literal 13)))
+      (let %2 (identity (literal 281)))
+      (branch (literal 0) ^1 ^2))
     (block
       (bindings)
-      (instructions
-        (let %3 (add (copy %0) (copy %1)))
-        (goto ^3 (copy %3))))
+      (let %3 (add (copy %0) (copy %1)))
+      (goto ^3 (copy %3)))
     (block
       (bindings)
-      (instructions
-        (let %4 (add (copy %1) (copy %2)))
-        (goto ^3 (copy %4))))
+      (let %4 (add (copy %1) (copy %2)))
+      (goto ^3 (copy %4)))
     (block
       (bindings %5)
-      (instructions
-        (return %5)))))
+      (return %5))))
 `;
     const input: MIR.Program = [
       "program",
@@ -255,44 +205,27 @@ describe("MIR: branch", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["identity", ["literal", 281]]],
-            [
-              "branch",
-              ["literal", 0],
-              "^1",
-              "^2",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["let", "%2", ["identity", ["literal", 281]]],
+          ["branch", ["literal", 0], "^1", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%3", ["add", ["copy", "%0"], ["copy", "%1"]]],
-            ["goto", "^3", ["copy", "%3"]],
-          ],
+          ["let", "%3", ["add", ["copy", "%0"], ["copy", "%1"]]],
+          ["goto", "^3", ["copy", "%3"]],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%4", ["add", ["copy", "%1"], ["copy", "%2"]]],
-            ["goto", "^3", ["copy", "%4"]],
-          ],
+          ["let", "%4", ["add", ["copy", "%1"], ["copy", "%2"]]],
+          ["goto", "^3", ["copy", "%4"]],
         ],
         [
           "block",
           ["bindings", "%5"],
-          [
-            "instructions",
-            ["return", "%5"],
-          ],
+          ["return", "%5"],
         ],
       ],
     ];
@@ -313,18 +246,15 @@ describe("MIR: branch", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (branch (literal 2) ^1 ^2)))
+      (branch (literal 2) ^1 ^2))
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (return %0)))
+      (let %0 (identity (literal 11)))
+      (return %0))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 13)))
-        (return %1)))))
+      (let %1 (identity (literal 13)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -336,33 +266,19 @@ describe("MIR: branch", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            [
-              "branch",
-              ["literal", 2],
-              "^1",
-              "^2",
-            ],
-          ],
+          ["branch", ["literal", 2], "^1", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["return", "%0"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["return", "%1"],
-          ],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -384,22 +300,18 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (goto ^2)))
+      (goto ^2))
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (goto ^3 (copy %0))))
+      (let %0 (identity (literal 11)))
+      (goto ^3 (copy %0)))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 13)))
-        (goto ^3 (copy %1))))
+      (let %1 (identity (literal 13)))
+      (goto ^3 (copy %1)))
     (block
       (bindings %2)
-      (instructions
-        (return %2)))))
+      (return %2))))
 `;
     const input: MIR.Program = [
       "program",
@@ -411,36 +323,24 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2"],
-          ],
+          ["goto", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["goto", "^3", ["copy", "%0"]],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["goto", "^3", ["copy", "%0"]],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["goto", "^3", ["copy", "%1"]],
-          ],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["goto", "^3", ["copy", "%1"]],
         ],
         [
           "block",
           ["bindings", "%2"],
-          [
-            "instructions",
-            ["return", "%2"],
-          ],
+          ["return", "%2"],
         ],
       ],
     ];
@@ -475,25 +375,21 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 0)))
-        (let %1 (identity (literal 1)))
-        (let %2 (identity (literal 3)))
-        (goto ^1 (copy %0))))
+      (let %0 (identity (literal 0)))
+      (let %1 (identity (literal 1)))
+      (let %2 (identity (literal 3)))
+      (goto ^1 (copy %0)))
     (block
       (bindings %3)
-      (instructions
-        (let %4 (add (copy %1) (copy %3)))
-        (let %5 (unequal (copy %3) (copy %2)))
-        (branch (copy %5) ^3 ^2)))
+      (let %4 (add (copy %1) (copy %3)))
+      (let %5 (unequal (copy %3) (copy %2)))
+      (branch (copy %5) ^3 ^2))
     (block
       (bindings)
-      (instructions
-        (return %3)))
+      (return %3))
     (block
       (bindings)
-      (instructions
-        (goto ^1 (copy %4))))))
+      (goto ^1 (copy %4)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -505,44 +401,27 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 0]]],
-            ["let", "%1", ["identity", ["literal", 1]]],
-            ["let", "%2", ["identity", ["literal", 3]]],
-            ["goto", "^1", ["copy", "%0"]],
-          ],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["let", "%1", ["identity", ["literal", 1]]],
+          ["let", "%2", ["identity", ["literal", 3]]],
+          ["goto", "^1", ["copy", "%0"]],
         ],
         [
           "block",
           ["bindings", "%3"],
-          [
-            "instructions",
-            ["let", "%4", ["add", ["copy", "%1"], ["copy", "%3"]]],
-            ["let", "%5", ["unequal", ["copy", "%3"], ["copy", "%2"]]],
-            [
-              "branch",
-              ["copy", "%5"],
-              "^3",
-              "^2",
-            ],
-          ],
+          ["let", "%4", ["add", ["copy", "%1"], ["copy", "%3"]]],
+          ["let", "%5", ["unequal", ["copy", "%3"], ["copy", "%2"]]],
+          ["branch", ["copy", "%5"], "^3", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["return", "%3"],
-          ],
+          ["return", "%3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^1", ["copy", "%4"]],
-          ],
+          ["goto", "^1", ["copy", "%4"]],
         ],
       ],
     ];
@@ -573,29 +452,24 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 0)))
-        (branch (copy %0) ^1 ^2)))
+      (let %0 (identity (literal 0)))
+      (branch (copy %0) ^1 ^2))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 11)))
-        (goto ^4 (copy %1) (copy %1))))
+      (let %1 (identity (literal 11)))
+      (goto ^4 (copy %1) (copy %1)))
     (block
       (bindings)
-      (instructions
-        (let %2 (identity (literal 13)))
-        (goto ^3)))
+      (let %2 (identity (literal 13)))
+      (goto ^3))
     (block
       (bindings)
-      (instructions
-        (let %3 (identity (literal 281)))
-        (goto ^4 (copy %2) (copy %3))))
+      (let %3 (identity (literal 281)))
+      (goto ^4 (copy %2) (copy %3)))
     (block
       (bindings %4 %5)
-      (instructions
-        (let %6 (add (copy %4) (copy %5)))
-        (return %6)))))
+      (let %6 (add (copy %4) (copy %5)))
+      (return %6))))
 `;
 
     const input: MIR.Program = [
@@ -610,58 +484,32 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 0]]],
-            [
-              "branch",
-              ["copy", "%0"],
-              "^1",
-              "^2",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["branch", ["copy", "%0"], "^1", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 11]]],
-            ["goto", "^4", ["copy", "%1"], [
-              "copy",
-              "%1",
-            ]],
-          ],
+          ["let", "%1", ["identity", ["literal", 11]]],
+          ["goto", "^4", ["copy", "%1"], ["copy", "%1"]],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%2", ["identity", ["literal", 13]]],
-            ["goto", "^3"],
-          ],
+          ["let", "%2", ["identity", ["literal", 13]]],
+          ["goto", "^3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%3", ["identity", ["literal", 281]]],
-            ["goto", "^4", ["copy", "%2"], [
-              "copy",
-              "%3",
-            ]],
-          ],
+          ["let", "%3", ["identity", ["literal", 281]]],
+          ["goto", "^4", ["copy", "%2"], ["copy", "%3"]],
         ],
         [
           "block",
           ["bindings", "%4", "%5"],
-          [
-            "instructions",
-            ["let", "%6", ["add", ["copy", "%4"], ["copy", "%5"]]],
-            ["return", "%6"],
-          ],
+          ["let", "%6", ["add", ["copy", "%4"], ["copy", "%5"]]],
+          ["return", "%6"],
         ],
       ],
     ];
@@ -691,27 +539,22 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (goto ^1)))
+      (goto ^1))
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (literal 1)))
-        (branch (copy %1) ^2 ^4)))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (literal 1)))
+      (branch (copy %1) ^2 ^4))
     (block
       (bindings)
-      (instructions
-        (let %2 (identity (literal 13)))
-        (goto ^3 (copy %2))))
+      (let %2 (identity (literal 13)))
+      (goto ^3 (copy %2)))
     (block
       (bindings %3)
-      (instructions
-        (return %3)))
+      (return %3))
     (block
       (bindings)
-      (instructions
-        (goto ^3 (copy %0))))))
+      (goto ^3 (copy %0)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -723,50 +566,30 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^1"],
-          ],
+          ["goto", "^1"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["literal", 1]]],
-            [
-              "branch",
-              ["copy", "%1"],
-              "^2",
-              "^4",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["literal", 1]]],
+          ["branch", ["copy", "%1"], "^2", "^4"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%2", ["identity", ["literal", 13]]],
-            ["goto", "^3", ["copy", "%2"]],
-          ],
+          ["let", "%2", ["identity", ["literal", 13]]],
+          ["goto", "^3", ["copy", "%2"]],
         ],
         [
           "block",
           ["bindings", "%3"],
-          [
-            "instructions",
-            ["return", "%3"],
-          ],
+          ["return", "%3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^3", ["copy", "%0"]],
-          ],
+          ["goto", "^3", ["copy", "%0"]],
         ],
       ],
     ];
@@ -786,21 +609,17 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (branch (literal 1) ^1 ^3)))
+      (let %0 (identity (literal 11)))
+      (branch (literal 1) ^1 ^3))
     (block
       (bindings)
-      (instructions
-        (goto ^2 (move %0))))
+      (goto ^2 (move %0)))
     (block
       (bindings %1)
-      (instructions
-        (return %1)))
+      (return %1))
     (block
       (bindings)
-      (instructions
-        (goto ^2 (literal 13))))))
+      (goto ^2 (literal 13)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -812,40 +631,23 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            [
-              "branch",
-              ["literal", 1],
-              "^1",
-              "^3",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["branch", ["literal", 1], "^1", "^3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2", ["move", "%0"]],
-          ],
+          ["goto", "^2", ["move", "%0"]],
         ],
         [
           "block",
           ["bindings", "%1"],
-          [
-            "instructions",
-            ["return", "%1"],
-          ],
+          ["return", "%1"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2", ["literal", 13]],
-          ],
+          ["goto", "^2", ["literal", 13]],
         ],
       ],
     ];
@@ -865,21 +667,17 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (branch (literal 0) ^1 ^3)))
+      (let %0 (identity (literal 11)))
+      (branch (literal 0) ^1 ^3))
     (block
       (bindings)
-      (instructions
-        (goto ^2 (move %0))))
+      (goto ^2 (move %0)))
     (block
       (bindings %1)
-      (instructions
-        (return %1)))
+      (return %1))
     (block
       (bindings)
-      (instructions
-        (goto ^2 (literal 13))))))
+      (goto ^2 (literal 13)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -891,40 +689,23 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            [
-              "branch",
-              ["literal", 0],
-              "^1",
-              "^3",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["branch", ["literal", 0], "^1", "^3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2", ["move", "%0"]],
-          ],
+          ["goto", "^2", ["move", "%0"]],
         ],
         [
           "block",
           ["bindings", "%1"],
-          [
-            "instructions",
-            ["return", "%1"],
-          ],
+          ["return", "%1"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^2", ["literal", 13]],
-          ],
+          ["goto", "^2", ["literal", 13]],
         ],
       ],
     ];
@@ -954,31 +735,25 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 0)))
-        (branch (copy %0) ^1 ^4)))
+      (let %0 (identity (literal 0)))
+      (branch (copy %0) ^1 ^4))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 1)))
-        (branch (copy %1) ^2 ^5)))
+      (let %1 (identity (literal 1)))
+      (branch (copy %1) ^2 ^5))
     (block
       (bindings)
-      (instructions
-        (let %2 (identity (literal 1)))
-        (goto ^3 (copy %2))))
+      (let %2 (identity (literal 1)))
+      (goto ^3 (copy %2)))
     (block
       (bindings %3)
-      (instructions
-        (return %3)))
+      (return %3))
     (block
       (bindings)
-      (instructions
-        (goto ^3 (copy %0))))
+      (goto ^3 (copy %0)))
     (block
       (bindings)
-      (instructions
-        (goto ^3 (copy %1))))))
+      (goto ^3 (copy %1)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -990,63 +765,35 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 0]]],
-            [
-              "branch",
-              ["copy", "%0"],
-              "^1",
-              "^4",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["branch", ["copy", "%0"], "^1", "^4"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 1]]],
-            [
-              "branch",
-              ["copy", "%1"],
-              "^2",
-              "^5",
-            ],
-          ],
+          ["let", "%1", ["identity", ["literal", 1]]],
+          ["branch", ["copy", "%1"], "^2", "^5"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%2", ["identity", ["literal", 1]]],
-            ["goto", "^3", ["copy", "%2"]],
-          ],
+          ["let", "%2", ["identity", ["literal", 1]]],
+          ["goto", "^3", ["copy", "%2"]],
         ],
         [
           "block",
           ["bindings", "%3"],
-          [
-            "instructions",
-            ["return", "%3"],
-          ],
+          ["return", "%3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^3", ["copy", "%0"]],
-          ],
+          ["goto", "^3", ["copy", "%0"]],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^3", ["copy", "%1"]],
-          ],
+          ["goto", "^3", ["copy", "%1"]],
         ],
       ],
     ];
@@ -1076,27 +823,22 @@ describe("MIR: block parameters (control flow join)", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 0)))
-        (branch (copy %0) ^1 ^3)))
+      (let %0 (identity (literal 0)))
+      (branch (copy %0) ^1 ^3))
     (block
       (bindings)
-      (instructions
-        (let %1 (identity (literal 1)))
-        (branch (copy %1) ^2 ^4)))
+      (let %1 (identity (literal 1)))
+      (branch (copy %1) ^2 ^4))
     (block
       (bindings)
-      (instructions
-        (let %2 (identity (literal 1)))
-        (goto ^3 (copy %2))))
+      (let %2 (identity (literal 1)))
+      (goto ^3 (copy %2)))
     (block
       (bindings %3)
-      (instructions
-        (return %3)))
+      (return %3))
     (block
       (bindings)
-      (instructions
-        (goto ^3 (copy %1))))))
+      (goto ^3 (copy %1)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -1108,50 +850,30 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 0]]],
-            [
-              "branch",
-              ["copy", "%0"],
-              "^1",
-              "^3", // error: missing argument
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["branch", ["copy", "%0"], "^1", "^3"], // error: missing argument
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%1", ["identity", ["literal", 1]]],
-            ["branch", ["copy", "%1"], "^2", "^4"],
-          ],
+          ["let", "%1", ["identity", ["literal", 1]]],
+          ["branch", ["copy", "%1"], "^2", "^4"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%2", ["identity", ["literal", 1]]],
-            ["goto", "^3", ["copy", "%2"]],
-          ],
+          ["let", "%2", ["identity", ["literal", 1]]],
+          ["goto", "^3", ["copy", "%2"]],
         ],
         [
           "block",
           ["bindings", "%3"],
-          [
-            "instructions",
-            ["return", "%3"],
-          ],
+          ["return", "%3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["goto", "^3", ["copy", "%1"]],
-          ],
+          ["goto", "^3", ["copy", "%1"]],
         ],
       ],
     ];

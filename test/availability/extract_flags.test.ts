@@ -8,7 +8,7 @@ import {
 } from "../../src/availability/extract_flags.ts";
 import { is_failure } from "../../src/availability/result.ts";
 
-const empty_block: Block = ["block", ["bindings"], ["instructions"]];
+const empty_block: Block = ["block", ["bindings"]];
 
 describe("extraction of block flags", () => {
   it("must accept empty input", () => {
@@ -21,11 +21,12 @@ describe("extraction of block flags", () => {
   });
 
   it("must throw when there are more variables than the specified variable count", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["goto", "^1"],
-    ]];
+    ];
     expect(() =>
       extract_flags(
         code,
@@ -35,11 +36,12 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract define of a variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       1,
@@ -50,10 +52,7 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract binding of a block parameter", () => {
-    const code: Block = ["block", ["bindings", "%0"], [
-      "instructions",
-      ["goto", "^1"],
-    ]];
+    const code: Block = ["block", ["bindings", "%0"], ["goto", "^1"]];
     const result: Result<BlockFlags> = extract_flags(
       code,
       1,
@@ -64,12 +63,13 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract define and drop of a variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["drop", "%0"],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       1,
@@ -80,12 +80,13 @@ describe("extraction of block flags", () => {
   });
 
   it("must reject drop-before-define of a variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["drop", "%0"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       1,
@@ -94,16 +95,16 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract define and drop of multiple variables", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      // %0 is neither defined nor dropped in this block
+    const code: Block = [
+      "block",
+      ["bindings"], // %0 is neither defined nor dropped in this block
       // %1 is not defined, but is dropped in this block
       ["drop", "%1"],
       ["let", "%2", ["identity", ["literal", 2]]],
       ["let", "%3", ["identity", ["literal", 3]]],
       ["drop", "%3"],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       4,
@@ -117,12 +118,13 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract move of arguments to unary instruction", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["move", "%0"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       2,
@@ -133,13 +135,14 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract move of arguments to binary instruction", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 0]]],
       ["let", "%1", ["identity", ["literal", 1]]],
       ["let", "%2", ["add", ["copy", "%0"], ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       3,
@@ -152,11 +155,12 @@ describe("extraction of block flags", () => {
   });
 
   it("must extract variables correctly despite borrowing", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
       ["goto", "^1", ["borrow", "%0"]],
-    ]];
+    ];
     const result: Result<BlockFlags> = extract_flags(
       code,
       2,

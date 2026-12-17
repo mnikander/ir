@@ -5,7 +5,7 @@ import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
 import { Block } from "../../src/middle/middle_grammar.ts";
 import { VariableState } from "../../src/availability/lattices.ts";
 
-const empty_block: Block = ["block", ["bindings"], ["instructions"]];
+const empty_block: Block = ["block", ["bindings"]];
 
 describe("empty block", () => {
   it("must accept empty input", () => {
@@ -69,11 +69,12 @@ describe("invalid input", () => {
 
 describe("unary and binary with intergers", () => {
   it("must accept define and use of a constant", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -85,12 +86,13 @@ describe("unary and binary with intergers", () => {
   });
 
   it("must accept unary instruction", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["copy", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -103,12 +105,13 @@ describe("unary and binary with intergers", () => {
   });
 
   it("must accept unary instruction with move", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["move", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -121,13 +124,14 @@ describe("unary and binary with intergers", () => {
   });
 
   it("must accept binary instruction", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 0]]],
       ["let", "%1", ["identity", ["literal", 1]]],
       ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
       ["return", "%2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], [], []],
@@ -141,12 +145,13 @@ describe("unary and binary with intergers", () => {
   });
 
   it("must accept binary instruction with the same variable twice", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 0]]],
       ["let", "%1", ["add", ["copy", "%0"], ["copy", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -160,13 +165,13 @@ describe("unary and binary with intergers", () => {
 
   // also see the test-case below this one, the inverse
   it.skip("may accept binary instruction with a copy and move of the same variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      ["let", "%0", ["identity", ["literal", 0]]],
-      // evaluation could be left-to-right, so "let %1 = add (copy %0) (move %0)" is valid
+    const code: Block = [
+      "block",
+      ["bindings"],
+      ["let", "%0", ["identity", ["literal", 0]]], // evaluation could be left-to-right, so "let %1 = add (copy %0) (move %0)" is valid
       ["let", "%1", ["add", ["copy", "%0"], ["move", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -180,13 +185,13 @@ describe("unary and binary with intergers", () => {
 
   // also see the test-case above this one, the inverse
   it("may reject binary instruction with a copy and move of the same variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      ["let", "%0", ["identity", ["literal", 0]]],
-      // evaluation could be simultaneous, so "let %1 = add (copy %0) (move %0)" is a move-before-use error
+    const code: Block = [
+      "block",
+      ["bindings"],
+      ["let", "%0", ["identity", ["literal", 0]]], // evaluation could be simultaneous, so "let %1 = add (copy %0) (move %0)" is a move-before-use error
       ["let", "%1", ["add", ["copy", "%0"], ["move", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -196,13 +201,13 @@ describe("unary and binary with intergers", () => {
   });
 
   it("must reject binary instruction with a move and copy of the same variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
-      ["let", "%0", ["identity", ["literal", 0]]],
-      // evaluation is left-to-right OR simultaneous, either way "let %1 = add (move %0) (copy %0)" is a move-before-use error
+    const code: Block = [
+      "block",
+      ["bindings"],
+      ["let", "%0", ["identity", ["literal", 0]]], // evaluation is left-to-right OR simultaneous, either way "let %1 = add (move %0) (copy %0)" is a move-before-use error
       ["let", "%1", ["add", ["move", "%0"], ["copy", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -214,10 +219,11 @@ describe("unary and binary with intergers", () => {
 
 describe("return", () => {
   it("must reject return of 'Undefined' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -227,10 +233,11 @@ describe("return", () => {
   });
 
   it("must accept return of 'Available' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -242,10 +249,11 @@ describe("return", () => {
   });
 
   it("must reject return of 'Destroyed' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -255,10 +263,11 @@ describe("return", () => {
   });
 
   it("must accept valid return of predefined variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -270,10 +279,11 @@ describe("return", () => {
   });
 
   it("must reject return of ambiguous variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -285,11 +295,12 @@ describe("return", () => {
 
 describe("drop", () => {
   it("must reject drop of 'Undefined' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -299,11 +310,12 @@ describe("drop", () => {
   });
 
   it("must accept drop of 'Available' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -316,11 +328,12 @@ describe("drop", () => {
   });
 
   it("must reject drop of 'Destroyed' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -330,11 +343,12 @@ describe("drop", () => {
   });
 
   it("must reject drop of 'Ambiguous' variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -344,13 +358,14 @@ describe("drop", () => {
   });
 
   it("must accept valid define-use-drop", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["literal", 5]]],
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -363,14 +378,15 @@ describe("drop", () => {
   });
 
   it("must reject double-drop", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["literal", 5]]],
       ["drop", "%1"],
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -382,11 +398,12 @@ describe("drop", () => {
 
 describe("borrow", () => {
   it("must reject a borrow to Undefined variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -396,11 +413,12 @@ describe("borrow", () => {
   });
 
   it("must accept borrow to Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -413,11 +431,12 @@ describe("borrow", () => {
   });
 
   it("must reject borrow to Destroyed variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -427,11 +446,12 @@ describe("borrow", () => {
   });
 
   it("must reject borrow to Ambiguous variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -441,12 +461,13 @@ describe("borrow", () => {
   });
 
   it("must accept borrow to variable defined in block", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -459,12 +480,13 @@ describe("borrow", () => {
   });
 
   it("must reject borrow to a not-yet defined variable in the block", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -474,12 +496,13 @@ describe("borrow", () => {
   });
 
   it("must reject dangling borrow on return", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"],
       ["return", "%2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -489,13 +512,14 @@ describe("borrow", () => {
   });
 
   it("must accept copy of a borrow", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["identity", ["copy", "%1"]]], // 'unary' instruction as a placeholder for 'copy'
       ["drop", "%1"],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], ["%0"]], // points-to sets are defined accordingly
@@ -509,13 +533,14 @@ describe("borrow", () => {
   });
 
   it("must reject drop of a borrowed variable, where the borrow was copied", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["identity", ["copy", "%1"]]],
       ["drop", "%0"],
       ["return", "%2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], ["%1"]],
@@ -527,11 +552,12 @@ describe("borrow", () => {
   // escape analysis must detect errors due to returning a pointer to a local
   // this analysis must permit returning a pointer if it is available
   it("must accept return of an available borrow", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -544,12 +570,13 @@ describe("borrow", () => {
   });
 
   it("must reject return of a dangling borrow", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"],
       ["return", "%1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -561,12 +588,13 @@ describe("borrow", () => {
 
 describe("load", () => {
   it("must reject borrow to Undefined variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -576,12 +604,13 @@ describe("load", () => {
   });
 
   it("must accept borrow to Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -595,12 +624,13 @@ describe("load", () => {
   });
 
   it("must reject borrow to Destroyed variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -610,12 +640,13 @@ describe("load", () => {
   });
 
   it("must reject borrow to Ambiguous variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -625,13 +656,14 @@ describe("load", () => {
   });
 
   it("must accept borrow to variable defined in the block", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -645,13 +677,14 @@ describe("load", () => {
   });
 
   it("must reject borrow to a variable not-yet defined in the block", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -661,14 +694,15 @@ describe("load", () => {
   });
 
   it("must reject dangling borrow", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -678,13 +712,14 @@ describe("load", () => {
   });
 
   it("must reject dropped borrow", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%1"],
       ["let", "%2", ["load", ["copy", "%1"]]],
       ["return", "%0"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -694,15 +729,16 @@ describe("load", () => {
   });
 
   it("must accept borrowed borrowed variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["identity", ["borrow", "%1"]]],
       ["let", "%3", ["load", ["copy", "%2"]]],
       ["let", "%4", ["load", ["copy", "%3"]]],
       ["return", "%4"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], ["%1"], ["%0"], []],
@@ -718,8 +754,9 @@ describe("load", () => {
   });
 
   it("must reject borrowed borrowed invalid variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["identity", ["borrow", "%1"]]],
@@ -727,7 +764,7 @@ describe("load", () => {
       ["let", "%4", ["load", ["copy", "%3"]]], // this is a copy of %0
       ["drop", "%0"],
       ["return", "%4"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], ["%1"], ["%0"], []],
@@ -737,11 +774,12 @@ describe("load", () => {
   });
 
   it("must accept a direct borrow of an Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["load", ["borrow", "%0"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -753,11 +791,12 @@ describe("load", () => {
   });
 
   it("must reject a direct borrow of a Destroyed variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["load", ["borrow", "%0"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -769,10 +808,11 @@ describe("load", () => {
 
 describe("goto", () => {
   it("must accept goto with any variable state", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], [], [], []],
@@ -787,10 +827,11 @@ describe("goto", () => {
   });
 
   it("must accept goto with borrow in any state", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], ["%0"], ["%0"], ["%0"]],
@@ -808,10 +849,11 @@ describe("goto", () => {
 
 describe("goto with arguments", () => {
   it("must accept a constant argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["literal", 42]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [],
@@ -821,10 +863,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject Undefined argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["copy", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -834,10 +877,11 @@ describe("goto with arguments", () => {
   });
 
   it("must accept Available argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["copy", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -848,10 +892,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject Destroyed argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["copy", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -861,10 +906,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject Ambiguous argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["copy", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -874,10 +920,11 @@ describe("goto with arguments", () => {
   });
 
   it("must accept Available moved argument", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["move", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -888,10 +935,11 @@ describe("goto with arguments", () => {
   });
 
   it("must accept multiple arguments", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["literal", 42], ["copy", "%0"], ["move", "%1"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -903,10 +951,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject a move and copy of the same variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["move", "%0"], ["copy", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -916,10 +965,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject borrows invalidated during the goto instruction (right-to-left)", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["copy", "%1"], ["move", "%0"]], // %0 is moved so %1 becomes dangling
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -929,10 +979,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject borrows invalidated during the goto instruction (left-to-right)", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["move", "%0"], ["copy", "%1"]], // %0 is moved so %1 becomes dangling
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -942,10 +993,11 @@ describe("goto with arguments", () => {
   });
 
   it("must accept a direct borrow of an Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["borrow", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -956,10 +1008,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject a direct borrow of a Destroyed variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["borrow", "%0"]],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -969,10 +1022,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject a direct borrow of a dangling borrow", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["borrow", "%1"]], // %1 points at %0, which is Destroyed
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"]],
@@ -982,10 +1036,11 @@ describe("goto with arguments", () => {
   });
 
   it("must reject a borrow and move of the same variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["goto", "^1", ["borrow", "%0"], ["move", "%0"]], // %0 is moved so the borrow becomes dangling
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -997,10 +1052,11 @@ describe("goto with arguments", () => {
 
 describe("branch", () => {
   it("must accept branch via a constant", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["branch", ["literal", 1], "^1", "^2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [],
@@ -1011,10 +1067,11 @@ describe("branch", () => {
   });
 
   it("must accept branch via a peeked Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["branch", ["copy", "%0"], "^1", "^2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -1025,10 +1082,11 @@ describe("branch", () => {
   });
 
   it("must accept branch via a moved Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["branch", ["move", "%0"], "^1", "^2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -1039,10 +1097,11 @@ describe("branch", () => {
   });
 
   it("must reject branch via an Undefined variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["branch", ["move", "%0"], "^1", "^2"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -1054,11 +1113,12 @@ describe("branch", () => {
 
 describe("block bindings", () => {
   it("must accept single binding", () => {
-    const code: Block = ["block", ["bindings", "%0"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings", "%0"],
       ["let", "%1", ["identity", ["copy", "%0"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -1071,11 +1131,12 @@ describe("block bindings", () => {
   });
 
   it("must accept multiple bindings", () => {
-    const code: Block = ["block", ["bindings", "%0", "%1"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings", "%0", "%1"],
       ["let", "%2", ["add", ["copy", "%0"], ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], [], []],
@@ -1091,11 +1152,12 @@ describe("block bindings", () => {
 
 describe("call", () => {
   it("must accept a constant", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["call", "@1", ["literal", 1], ["literal", 2]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[]],
@@ -1107,13 +1169,14 @@ describe("call", () => {
   });
 
   it("must accept Available arguments", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 0]]],
       ["let", "%1", ["identity", ["literal", 1]]],
       ["let", "%2", ["call", "@1", ["copy", "%0"], ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], [], []],
@@ -1127,14 +1190,15 @@ describe("call", () => {
   });
 
   it("must reject Unavailable arguments", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 0]]],
       ["drop", "%0"],
       ["let", "%1", ["identity", ["literal", 1]]],
       ["let", "%2", ["call", "@1", ["copy", "%0"], ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], [], []],
@@ -1144,13 +1208,14 @@ describe("call", () => {
   });
 
   it("must accept Available borrow arguments", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["call", "@1", ["copy", "%0"], ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -1164,14 +1229,15 @@ describe("call", () => {
   });
 
   it("must reject Unavailable borrow arguments", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%1"],
       ["let", "%2", ["call", "@1", ["copy", "%1"], ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -1181,14 +1247,15 @@ describe("call", () => {
   });
 
   it("must reject borrow to Unavailable variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"], // now the borrow '%1' is dangling, i.e. it points at nothing
       ["let", "%2", ["call", "@1", ["copy", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -1198,14 +1265,15 @@ describe("call", () => {
   });
 
   it("must reject moved borrow to Unavailable variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["drop", "%0"], // now the borrow '%1' is dangling, i.e. it points at nothing
       ["let", "%2", ["call", "@1", ["move", "%1"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -1215,13 +1283,14 @@ describe("call", () => {
   });
 
   it("must reject borrow which is invalidated during the call (left-to-right)", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["call", "@1", ["move", "%0"], ["copy", "%1"]]], // %1 becomes dangling due to this call
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -1231,13 +1300,14 @@ describe("call", () => {
   });
 
   it("must reject borrow which is invalidated during the call (right-to-left)", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%0", ["identity", ["literal", 42]]],
       ["let", "%1", ["identity", ["borrow", "%0"]]],
       ["let", "%2", ["call", "@1", ["copy", "%1"], ["move", "%0"]]], // %1 becomes dangling due to this call
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], ["%0"], []],
@@ -1247,11 +1317,12 @@ describe("call", () => {
   });
 
   it("must accept a direct borrow of an Available variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -1263,11 +1334,12 @@ describe("call", () => {
   });
 
   it("must reject a direct borrow of a Destroyed variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],
@@ -1277,11 +1349,12 @@ describe("call", () => {
   });
 
   it("must reject a borrow and move of the same variable", () => {
-    const code: Block = ["block", ["bindings"], [
-      "instructions",
+    const code: Block = [
+      "block",
+      ["bindings"],
       ["let", "%1", ["call", "@1", ["borrow", "%0"], ["move", "%0"]]], // %0 is moved so the borrow becomes dangling
       ["goto", "^1"],
-    ]];
+    ];
     const result: Result<VariableState[]> = linewise_availability(
       code,
       [[], []],

@@ -13,8 +13,7 @@ export function extract_flags(
   block: MIR.Block,
   variable_count: number,
 ): Result<BlockFlags> {
-  const instructions: MIR.Instructions = block[2];
-  const [, ...lines] = instructions;
+  const [, , ...lines] = block;
 
   // initialize results array, ensuring that each array entry is it's own javascript object
   const result: BlockFlags = [...Array(variable_count)].map(

@@ -17,9 +17,8 @@ export function linewise_availability(
     state.length === points_to_set.length,
     `Pre-condition: the number of variable states and points-to sets must be equal. ${state.length} != ${points_to_set.length}`,
   );
-  const [, tagged_bindings, tagged_instructions] = code;
+  const [, tagged_bindings, ...lines] = code;
   const [, ...bindings] = tagged_bindings;
-  const [, ...lines] = tagged_instructions;
 
   bindings.forEach((b) => (state[to_index(b)] = "Available"));
   for (let line_number: number = 0; line_number < lines.length; ++line_number) {

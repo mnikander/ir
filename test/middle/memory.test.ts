@@ -17,11 +17,10 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (borrow %0)))
-        (let %2 (load (copy %1)))
-        (return %2)))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (borrow %0)))
+      (let %2 (load (copy %1)))
+      (return %2))))
 `;
     const input: MIR.Program = [
       "program",
@@ -33,13 +32,10 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["borrow", "%0"]]],
-            ["let", "%2", ["load", ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["borrow", "%0"]]],
+          ["let", "%2", ["load", ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
     ];
@@ -61,15 +57,14 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (literal 13)))
-        (let %2 (identity (borrow %1)))
-        (let %3 (identity (borrow %0)))
-        (let %4 (load (copy %2)))
-        (let %5 (load (copy %3)))
-        (let %6 (subtract (copy %4) (copy %5)))
-        (return %6)))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (literal 13)))
+      (let %2 (identity (borrow %1)))
+      (let %3 (identity (borrow %0)))
+      (let %4 (load (copy %2)))
+      (let %5 (load (copy %3)))
+      (let %6 (subtract (copy %4) (copy %5)))
+      (return %6))))
 `;
     const input: MIR.Program = [
       "program",
@@ -90,17 +85,14 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["literal", 13]]],
-            ["let", "%2", ["identity", ["borrow", "%1"]]],
-            ["let", "%3", ["identity", ["borrow", "%0"]]],
-            ["let", "%4", ["load", ["copy", "%2"]]],
-            ["let", "%5", ["load", ["copy", "%3"]]],
-            ["let", "%6", ["subtract", ["copy", "%4"], ["copy", "%5"]]],
-            ["return", "%6"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["literal", 13]]],
+          ["let", "%2", ["identity", ["borrow", "%1"]]],
+          ["let", "%3", ["identity", ["borrow", "%0"]]],
+          ["let", "%4", ["load", ["copy", "%2"]]],
+          ["let", "%5", ["load", ["copy", "%3"]]],
+          ["let", "%6", ["subtract", ["copy", "%4"], ["copy", "%5"]]],
+          ["return", "%6"],
         ],
       ],
     ];
@@ -120,10 +112,9 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (load (borrow %0)))
-        (return %1)))))
+      (let %0 (identity (literal 11)))
+      (let %1 (load (borrow %0)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -135,12 +126,9 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["load", ["borrow", "%0"]]],
-            ["return", "%1"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["load", ["borrow", "%0"]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -160,10 +148,9 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 1)))
-        (let %1 (load (copy %0)))
-        (return %1)))))
+      (let %0 (identity (literal 1)))
+      (let %1 (load (copy %0)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -175,12 +162,9 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 1]]],
-            ["let", "%1", ["load", ["copy", "%0"]]],
-            ["return", "%1"],
-          ],
+          ["let", "%0", ["identity", ["literal", 1]]],
+          ["let", "%1", ["load", ["copy", "%0"]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -202,9 +186,8 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (load (literal 1)))
-        (return %0)))))
+      (let %0 (load (literal 1)))
+      (return %0))))
 `;
     const input: MIR.Program = [
       "program",
@@ -216,11 +199,8 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["load", ["literal", 1]]],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["load", ["literal", 1]]],
+          ["return", "%0"],
         ],
       ],
     ];
@@ -242,14 +222,12 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (goto ^1 (borrow %0))))
+      (let %0 (identity (literal 11)))
+      (goto ^1 (borrow %0)))
     (block
       (bindings %1)
-      (instructions
-        (let %2 (load (copy %1)))
-        (return %2)))))
+      (let %2 (load (copy %1)))
+      (return %2))))
 `;
     const input: MIR.Program = [
       "program",
@@ -261,20 +239,14 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["goto", "^1", ["borrow", "%0"]],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["goto", "^1", ["borrow", "%0"]],
         ],
         [
           "block",
           ["bindings", "%1"],
-          [
-            "instructions",
-            ["let", "%2", ["load", ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%2", ["load", ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
     ];
@@ -294,15 +266,13 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (goto ^1 (borrow %0))))
+      (let %0 (identity (literal 11)))
+      (goto ^1 (borrow %0)))
     (block
       (bindings %1)
-      (instructions
-        (drop %0)
-        (let %2 (load (copy %1)))
-        (return %2)))))
+      (drop %0)
+      (let %2 (load (copy %1)))
+      (return %2))))
 `;
     const input: MIR.Program = [
       "program",
@@ -314,21 +284,15 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["goto", "^1", ["borrow", "%0"]],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["goto", "^1", ["borrow", "%0"]],
         ],
         [
           "block",
           ["bindings", "%1"],
-          [
-            "instructions",
-            ["drop", "%0"],
-            ["let", "%2", ["load", ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["drop", "%0"],
+          ["let", "%2", ["load", ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
     ];
@@ -358,26 +322,22 @@ describe("MIR: pointers", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 1)))
-        (let %1 (identity (literal 42)))
-        (branch (copy %0) ^1 ^2)))
+      (let %0 (identity (literal 1)))
+      (let %1 (identity (literal 42)))
+      (branch (copy %0) ^1 ^2))
     (block
       (bindings)
-      (instructions
-        (drop %1)
-        (goto ^3)))
+      (drop %1)
+      (goto ^3))
     (block
       (bindings)
-      (instructions
-        (let %2 (identity (borrow %1)))
-        (drop %2)
-        (drop %1)
-        (goto ^3)))
+      (let %2 (identity (borrow %1)))
+      (drop %2)
+      (drop %1)
+      (goto ^3))
     (block
       (bindings)
-      (instructions
-        (return %0)))))
+      (return %0))))
 `;
 
     const input: MIR.Program = [
@@ -390,45 +350,28 @@ describe("MIR: pointers", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 1]]],
-            ["let", "%1", ["identity", ["literal", 42]]],
-            [
-              "branch",
-              ["copy", "%0"],
-              "^1",
-              "^2",
-            ],
-          ],
+          ["let", "%0", ["identity", ["literal", 1]]],
+          ["let", "%1", ["identity", ["literal", 42]]],
+          ["branch", ["copy", "%0"], "^1", "^2"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["drop", "%1"],
-            ["goto", "^3"],
-          ],
+          ["drop", "%1"],
+          ["goto", "^3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%2", ["identity", ["borrow", "%1"]]],
-            ["drop", "%2"],
-            ["drop", "%1"],
-            ["goto", "^3"],
-          ],
+          ["let", "%2", ["identity", ["borrow", "%1"]]],
+          ["drop", "%2"],
+          ["drop", "%1"],
+          ["goto", "^3"],
         ],
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["return", "%0"],
-          ],
+          ["return", "%0"],
         ],
       ],
     ];
@@ -451,10 +394,9 @@ describe("MIR: use-after-free", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 0)))
-        (drop %0)
-        (return %0)))))
+      (let %0 (identity (literal 0)))
+      (drop %0)
+      (return %0))))
 `;
     const input: MIR.Program = [
       "program",
@@ -466,12 +408,9 @@ describe("MIR: use-after-free", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 0]]],
-            ["drop", "%0"],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["drop", "%0"],
+          ["return", "%0"],
         ],
       ],
     ];
@@ -492,11 +431,10 @@ describe("MIR: use-after-free", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 0)))
-        (drop %0)
-        (let %1 (negate (copy %0)))
-        (return %1)))))
+      (let %0 (identity (literal 0)))
+      (drop %0)
+      (let %1 (negate (copy %0)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -508,13 +446,10 @@ describe("MIR: use-after-free", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 0]]],
-            ["drop", "%0"],
-            ["let", "%1", ["negate", ["copy", "%0"]]],
-            ["return", "%1"],
-          ],
+          ["let", "%0", ["identity", ["literal", 0]]],
+          ["drop", "%0"],
+          ["let", "%1", ["negate", ["copy", "%0"]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -535,12 +470,11 @@ describe("MIR: use-after-free", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (drop %0)
-        (drop %0)
-        (let %1 (identity (literal 11)))
-        (return %1)))))
+      (let %0 (identity (literal 11)))
+      (drop %0)
+      (drop %0)
+      (let %1 (identity (literal 11)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -552,14 +486,11 @@ describe("MIR: use-after-free", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["drop", "%0"],
-            ["drop", "%0"],
-            ["let", "%1", ["identity", ["literal", 11]]],
-            ["return", "%1"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["drop", "%0"],
+          ["drop", "%0"],
+          ["let", "%1", ["identity", ["literal", 11]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -580,10 +511,9 @@ describe("MIR: use-after-free", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (move %0)))
-        (return %0)))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (move %0)))
+      (return %0))))
 `;
     const input: MIR.Program = [
       "program",
@@ -595,12 +525,9 @@ describe("MIR: use-after-free", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["move", "%0"]]],
-            ["return", "%0"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["move", "%0"]]],
+          ["return", "%0"],
         ],
       ],
     ];
@@ -620,12 +547,11 @@ describe("MIR: use-after-free", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (borrow %0)))
-        (drop %0)
-        (let %2 (load (copy %1)))
-        (return %2)))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (borrow %0)))
+      (drop %0)
+      (let %2 (load (copy %1)))
+      (return %2))))
 `;
     const input: MIR.Program = [
       "program",
@@ -637,14 +563,11 @@ describe("MIR: use-after-free", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["borrow", "%0"]]],
-            ["drop", "%0"],
-            ["let", "%2", ["load", ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["borrow", "%0"]]],
+          ["drop", "%0"],
+          ["let", "%2", ["load", ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
     ];
@@ -664,12 +587,11 @@ describe("MIR: use-after-free", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (borrow %0)))
-        (let %2 (identity (move %0)))
-        (let %3 (load (copy %1)))
-        (return %3)))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (borrow %0)))
+      (let %2 (identity (move %0)))
+      (let %3 (load (copy %1)))
+      (return %3))))
 `;
     const input: MIR.Program = [
       "program",
@@ -681,14 +603,11 @@ describe("MIR: use-after-free", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["borrow", "%0"]]],
-            ["let", "%2", ["identity", ["move", "%0"]]],
-            ["let", "%3", ["load", ["copy", "%1"]]],
-            ["return", "%3"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["borrow", "%0"]]],
+          ["let", "%2", ["identity", ["move", "%0"]]],
+          ["let", "%3", ["load", ["copy", "%1"]]],
+          ["return", "%3"],
         ],
       ],
     ];
@@ -710,20 +629,18 @@ describe("MIR: pointers and functions", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (call @1 (borrow %0)))
-        (let %2 (add (copy %0) (copy %1)))
-        (return %2))))
+      (let %0 (identity (literal 11)))
+      (let %1 (call @1 (borrow %0)))
+      (let %2 (add (copy %0) (copy %1)))
+      (return %2)))
   (function
     (parameters (Borrowed Int))
     (locals Int)
     (result Int)
     (block
       (bindings %0)
-      (instructions
-        (let %1 (load (copy %0)))
-        (return %1)))))
+      (let %1 (load (copy %0)))
+      (return %1))))
 `;
     const input: MIR.Program = [
       "program",
@@ -735,13 +652,10 @@ describe("MIR: pointers and functions", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
-            ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["call", "@1", ["borrow", "%0"]]],
+          ["let", "%2", ["add", ["copy", "%0"], ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
       [
@@ -752,11 +666,8 @@ describe("MIR: pointers and functions", () => {
         [
           "block",
           ["bindings", "%0"],
-          [
-            "instructions",
-            ["let", "%1", ["load", ["copy", "%0"]]],
-            ["return", "%1"],
-          ],
+          ["let", "%1", ["load", ["copy", "%0"]]],
+          ["return", "%1"],
         ],
       ],
     ];
@@ -781,23 +692,21 @@ describe("MIR: pointers and functions", () => {
     (result Int)
     (block
       (bindings)
-      (instructions
-        (let %0 (identity (literal 11)))
-        (let %1 (identity (borrow %0)))
-        (let %2 (identity (borrow %1)))
-        (drop %0)
-        (let %3 (call @1 (copy %2)))
-        (return %3))))
+      (let %0 (identity (literal 11)))
+      (let %1 (identity (borrow %0)))
+      (let %2 (identity (borrow %1)))
+      (drop %0)
+      (let %3 (call @1 (copy %2)))
+      (return %3)))
   (function
     (parameters (Borrowed (Borrowed Int)))
     (locals (Borrowed Int) Int)
     (result Int)
     (block
       (bindings %0)
-      (instructions
-        (let %1 (load (copy %0)))
-        (let %2 (load (copy %1)))
-        (return %2)))))
+      (let %1 (load (copy %0)))
+      (let %2 (load (copy %1)))
+      (return %2))))
 `;
     const input: MIR.Program = [
       "program",
@@ -815,15 +724,12 @@ describe("MIR: pointers and functions", () => {
         [
           "block",
           ["bindings"],
-          [
-            "instructions",
-            ["let", "%0", ["identity", ["literal", 11]]],
-            ["let", "%1", ["identity", ["borrow", "%0"]]],
-            ["let", "%2", ["identity", ["borrow", "%1"]]],
-            ["drop", "%0"],
-            ["let", "%3", ["call", "@1", ["copy", "%2"]]],
-            ["return", "%3"],
-          ],
+          ["let", "%0", ["identity", ["literal", 11]]],
+          ["let", "%1", ["identity", ["borrow", "%0"]]],
+          ["let", "%2", ["identity", ["borrow", "%1"]]],
+          ["drop", "%0"],
+          ["let", "%3", ["call", "@1", ["copy", "%2"]]],
+          ["return", "%3"],
         ],
       ],
       [
@@ -834,12 +740,9 @@ describe("MIR: pointers and functions", () => {
         [
           "block",
           ["bindings", "%0"],
-          [
-            "instructions",
-            ["let", "%1", ["load", ["copy", "%0"]]],
-            ["let", "%2", ["load", ["copy", "%1"]]],
-            ["return", "%2"],
-          ],
+          ["let", "%1", ["load", ["copy", "%0"]]],
+          ["let", "%2", ["load", ["copy", "%1"]]],
+          ["return", "%2"],
         ],
       ],
     ];

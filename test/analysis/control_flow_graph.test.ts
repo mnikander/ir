@@ -17,7 +17,7 @@ describe("must compute control flow graphs for programs with one function", () =
       ["parameters", ["Int"]],
       ["locals"],
       ["result", ["Int"]],
-      ["block", ["bindings", "%0"], ["instructions"]],
+      ["block", ["bindings", "%0"]],
     ]];
 
     const expected: Graph = [
@@ -32,10 +32,11 @@ describe("must compute control flow graphs for programs with one function", () =
       ["parameters"],
       ["locals", ["Int"]],
       ["result", ["Int"]],
-      ["block", ["bindings"], [
-        "instructions",
+      [
+        "block",
+        ["bindings"],
         ["let", "%0", ["identity", ["literal", 11]]],
-      ]],
+      ],
     ]];
 
     expect(() => make_cfg(program[1])).toThrow();
@@ -47,15 +48,17 @@ describe("must compute control flow graphs for programs with one function", () =
       ["parameters"],
       ["locals", ["Int"]],
       ["result", ["Int"]],
-      ["block", ["bindings"], [
-        "instructions",
+      [
+        "block",
+        ["bindings"],
         ["branch", ["literal", 1], "^1", "^1"],
-      ]],
-      ["block", ["bindings"], [
-        "instructions",
+      ],
+      [
+        "block",
+        ["bindings"],
         ["let", "%0", ["identity", ["literal", 11]]],
         ["return", "%0"],
-      ]],
+      ],
     ]];
 
     const expected: Graph = [
@@ -74,11 +77,8 @@ describe("must compute control flow graphs for programs with one function", () =
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%0", ["identity", ["literal", 11]]],
-          ["return", "%0"],
-        ],
+        ["let", "%0", ["identity", ["literal", 11]]],
+        ["return", "%0"],
       ],
     ]];
 
@@ -96,19 +96,13 @@ describe("must compute control flow graphs for programs with one function", () =
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["goto", "^1"],
-        ],
+        ["goto", "^1"],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%0", ["identity", ["literal", 11]]],
-          ["return", "%0"],
-        ],
+        ["let", "%0", ["identity", ["literal", 11]]],
+        ["return", "%0"],
       ],
     ]];
     const expected: Graph = [
@@ -128,42 +122,25 @@ describe("must compute control flow graphs for programs with one function", () =
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%0", ["identity", ["literal", 10]]],
-          [
-            "branch",
-            ["literal", 0],
-            "^1",
-            "^2",
-          ],
-        ],
+        ["let", "%0", ["identity", ["literal", 10]]],
+        ["branch", ["literal", 0], "^1", "^2"],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%1", ["add", ["copy", "%0"], ["literal", 1]]],
-          ["goto", "^3", ["copy", "%1"]],
-        ],
+        ["let", "%1", ["add", ["copy", "%0"], ["literal", 1]]],
+        ["goto", "^3", ["copy", "%1"]],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%2", ["add", ["copy", "%0"], ["literal", 2]]],
-          ["goto", "^3", ["copy", "%2"]],
-        ],
+        ["let", "%2", ["add", ["copy", "%0"], ["literal", 2]]],
+        ["goto", "^3", ["copy", "%2"]],
       ],
       [
         "block",
         ["bindings", "%3"],
-        [
-          "instructions",
-          ["return", "%3"],
-        ],
+        ["return", "%3"],
       ],
     ]];
 
@@ -186,33 +163,19 @@ describe("must compute control flow graphs for programs with one function", () =
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          [
-            "branch",
-            ["literal", 0],
-            "^1",
-            "^2",
-          ],
-        ],
+        ["branch", ["literal", 0], "^1", "^2"],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%0", ["identity", ["literal", 11]]],
-          ["return", "%0"],
-        ],
+        ["let", "%0", ["identity", ["literal", 11]]],
+        ["return", "%0"],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%1", ["identity", ["literal", 13]]],
-          ["return", "%1"],
-        ],
+        ["let", "%1", ["identity", ["literal", 13]]],
+        ["return", "%1"],
       ],
     ]];
     const expected: Graph = [
@@ -233,42 +196,25 @@ describe("must compute control flow graphs for programs with one function", () =
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["let", "%0", ["identity", ["literal", 0]]],
-          ["goto", "^1", ["copy", "%0"]],
-        ],
+        ["let", "%0", ["identity", ["literal", 0]]],
+        ["goto", "^1", ["copy", "%0"]],
       ],
       [
         "block",
         ["bindings", "%1"],
-        [
-          "instructions",
-          ["let", "%2", ["add", ["copy", "%1"], ["literal", 1]]], // %2 = %1 + 1
-          ["let", "%3", ["less", ["copy", "%2"], ["literal", 5]]], // %3 = %2 < 5
-          [
-            "branch",
-            ["copy", "%3"],
-            "^3",
-            "^2",
-          ],
-        ],
+        ["let", "%2", ["add", ["copy", "%1"], ["literal", 1]]], // %2 = %1 + 1
+        ["let", "%3", ["less", ["copy", "%2"], ["literal", 5]]], // %3 = %2 < 5
+        ["branch", ["copy", "%3"], "^3", "^2"],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["return", "%1"],
-        ],
+        ["return", "%1"],
       ],
       [
         "block",
         ["bindings"],
-        [
-          "instructions",
-          ["goto", "^1", ["copy", "%2"]],
-        ],
+        ["goto", "^1", ["copy", "%2"]],
       ],
     ]];
 

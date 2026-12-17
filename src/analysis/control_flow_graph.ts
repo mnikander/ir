@@ -39,7 +39,7 @@ export function make_cfg(func: undefined | MIR.Function): Graph {
 }
 
 function extract_successors(block: MIR.Block): MIR.BlockId[] {
-  const [, , [, ...lines]] = block;
+  const [, , ...lines] = block;
   if (lines.length <= 0) {
     return [];
   } else {
