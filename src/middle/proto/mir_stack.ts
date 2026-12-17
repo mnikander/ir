@@ -47,3 +47,54 @@ export function top(stack: Stack): Frame {
 export function peek(stack: Stack): Frame {
   return valid(stack[stack.length - 2]);
 }
+
+export function create_frame(
+  program: MIR.Program,
+  functionId: MIR.FunctionId,
+  return_address: MIR.VariableId,
+  stack: Stack,
+): Stack {
+  const [, ...functions] = program;
+  const [, parameters, locals, _]: MIR.Function = valid(
+    functions[MIR.to_index(functionId)],
+  );
+  const [, ...ps] = parameters;
+  const [, ...ls] = locals;
+  const slot_count: number = ps.length + ls.length;
+  const slots: Slot[] = [];
+  const base_lock: number = top(stack).lock_counter;
+  ps.forEach((p, i) => slots.push(type_to_slot(p, i, base_lock)));
+  ls.forEach((l, i) => slots.push(type_to_slot(l, ps.length + i, base_lock)));
+
+  const frame: Frame = {
+    return_address: return_address,
+    cursor: [functionId, "^0", "%0"],
+    lock_counter: top(stack).lock_counter + slot_count,
+    slots: slots,
+  };
+  stack.push(frame);
+  return stack;
+}
+
+function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
+  if (is_integer(type)) {
+    return {
+      tag: "integer_slot",
+      id: `%${offset}`,
+      state: [true, false, false],
+      lock: base_lock + offset,
+      value: undefined,
+    };
+  } else if (is_borrowed(type)) {
+    return {
+      tag: "borrow_slot",
+      id: `%${offset}`,
+      state: [true, false, false],
+      lock: base_lock + offset,
+      key: undefined,
+      pointee: undefined,
+    };
+  } else {
+    throw Error(`type_to_slot(): expected an integer or borrow type`);
+  }
+}
