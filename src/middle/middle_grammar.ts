@@ -82,13 +82,13 @@ export function to_index(id: VariableId | FunctionId | BlockId): number {
 export type Cursor = [
   func:  FunctionId,
   block: BlockId,
-  line:  VariableId,
+  line:  number,
 ];
 
 export function get_line(program: Program, cursor: Cursor): Line {
     const [,...functions] = program;
     const [,,,,...blocks] = valid(functions)[to_index(cursor[0])];
     const [,,...lines] = valid(blocks)[to_index(cursor[1])];
-    const line: Line = valid(lines[to_index(cursor[2])]);
+    const line: Line = valid(lines[cursor[2]]);
     return line;
 }
