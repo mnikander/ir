@@ -4,11 +4,20 @@ import { valid } from "../../utility.ts";
 import * as MIR from "../middle_grammar.ts";
 import { is_borrowed, is_integer, Type } from "../types.ts";
 
-export type Stack = Frame[];
+export type Stack = [ExitFrame, ...Frame[]];
 
 export type Frame = {
+  tag: "frame";
   return_address: MIR.VariableId;
   cursor: MIR.Cursor;
+  lock_counter: number;
+  slots: Slot[];
+  note?: string;
+};
+
+// non-executable frame which only holds the program exit value
+export type ExitFrame = {
+  tag: "exit_frame";
   lock_counter: number;
   slots: Slot[];
   note?: string;
@@ -40,12 +49,36 @@ export type PowerState = [
   destroyed: boolean,
 ];
 
-export function top(stack: Stack): Frame {
+export function top(stack: Stack): ExitFrame | Frame {
   return valid(stack[stack.length - 1]);
 }
 
-export function peek(stack: Stack): Frame {
+export function peek(stack: Stack): ExitFrame | Frame {
   return valid(stack[stack.length - 2]);
+}
+
+export function is_exit_frame(frame: ExitFrame | Frame): frame is ExitFrame {
+  return frame.tag === "exit_frame";
+}
+
+export function is_frame(frame: ExitFrame | Frame): frame is Frame {
+  return frame.tag === "frame";
+}
+
+export function initialize_stack(stack: Stack): Stack {
+  const frame: ExitFrame = {
+    tag: "exit_frame",
+    lock_counter: 0,
+    slots: [{
+      tag: "integer_slot",
+      id: `%0`,
+      state: [true, false, false],
+      lock: -1,
+      value: undefined,
+    }],
+  };
+  stack.push(frame);
+  return stack;
 }
 
 export function create_frame(
@@ -67,8 +100,9 @@ export function create_frame(
   ls.forEach((l, i) => slots.push(type_to_slot(l, ps.length + i, base_lock)));
 
   const frame: Frame = {
+    tag: "frame",
     return_address: return_address,
-    cursor: [functionId, "^0", "%0"],
+    cursor: [functionId, "^0", 0],
     lock_counter: top(stack).lock_counter + slot_count,
     slots: slots,
   };
