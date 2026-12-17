@@ -33,6 +33,41 @@ export function peek(state: Stack): Frame {
   return valid(state.control[state.control.length - 2]);
 }
 
+export function is_executable(stack: Stack): boolean {
+  return stack.control.length > 1;
+}
+
+export function initialize_stack(): Stack {
+  return {
+    data: [
+      {
+        tag: "Value",
+        value: 0,
+        annotation: "placeholder for the return value of the main-function",
+      },
+    ],
+    control: [
+      {
+        tag: "Frame",
+        return_address: -1,
+        base_address: 0,
+        pc: -1,
+        generation_counter: 0,
+        note: "program return value",
+      },
+      {
+        tag: "Frame",
+        return_address: 0,
+        base_address: 1,
+        pc: 0,
+        generation_counter: 0,
+        note: "main function",
+      },
+    ],
+    generation: [-1], // will be over-written by main-return
+  };
+}
+
 export function assert_value(item: Data): Value {
   if (item.tag === "Value") {
     return item;
@@ -69,39 +104,4 @@ export function assert_not_dead(item: Data): Value | Pointer {
   } else {
     throw Error(`Expected a live data slot, got a '${item.tag}' value instead`);
   }
-}
-
-export function initialize_stack(): Stack {
-  return {
-    data: [
-      {
-        tag: "Value",
-        value: 0,
-        annotation: "placeholder for the return value of the main-function",
-      },
-    ],
-    control: [
-      {
-        tag: "Frame",
-        return_address: -1,
-        base_address: 0,
-        pc: -1,
-        generation_counter: 0,
-        note: "program return value",
-      },
-      {
-        tag: "Frame",
-        return_address: 0,
-        base_address: 1,
-        pc: 0,
-        generation_counter: 0,
-        note: "main function",
-      },
-    ],
-    generation: [-1], // will be over-written by main-return
-  };
-}
-
-export function is_executable(stack: Stack): boolean {
-  return stack.control.length > 1;
 }
