@@ -45,10 +45,10 @@ export type LessEqual    = [ tag: "less_equal",    Operand, Operand ];
 export type Greater      = [ tag: "greater",       Operand, Operand ];
 export type GreaterEqual = [ tag: "greater_equal", Operand, Operand ];
 
-export type Copy         = [ tag: "copy",          VariableId ]; // access a variable
-export type Move         = [ tag: "move",          VariableId ]; // access and destroy a variable
-export type Borrow       = [ tag: "borrow",        VariableId ]; // take the address of a variable and create a read-only pointer
-export type Literal      = [ tag: "literal",       value: number ];
+export type Copy         = [ tag: "copy",          VariableId ]; // create temporary value from a variable
+export type Move         = [ tag: "move",          VariableId ]; // create temporary value from a variable and then destroy the variable
+export type Borrow       = [ tag: "borrow",        VariableId ]; // create temporary read-only pointer to a variable
+export type Literal      = [ tag: "literal",       value: number ]; // create temporary value from a constant
 export type VariableId   = `%${number}`;
 export type FunctionId   = `@${number}`;
 export type BlockId      = `^${number}`;
