@@ -151,6 +151,48 @@ describe("MIR: pointers", () => {
     expect(evaluate(lower(input))).toBe(11);
   });
 
+  it("must report an error when loading from an integer", () => {
+    const text: string = `
+(program
+  (function
+    (parameters)
+    (locals Int Int)
+    (result Int)
+    (block
+      (bindings)
+      (instructions
+        (let %0 (identity (literal 1)))
+        (let %1 (load (copy %0)))
+        (return %1)))))
+`;
+    const input: MIR.Program = [
+      "program",
+      [
+        "function",
+        ["parameters"],
+        ["locals", ["Int"], ["Int"]],
+        ["result", ["Int"]],
+        [
+          "block",
+          ["bindings"],
+          [
+            "instructions",
+            ["let", "%0", ["identity", ["literal", 1]]],
+            ["let", "%1", ["load", ["copy", "%0"]]],
+            ["return", "%1"],
+          ],
+        ],
+      ],
+    ];
+    expect(input).toBeDefined();
+    expect(print(input)).toEqual(text);
+    // TODO: a type-checker should catch this error:
+    // const analysis: Result<undefined> = analyze(input[1]);
+    // expect(is_failure(analysis)).toBe(true);
+    const lowered = lower(input); // lowering must not reject this program
+    expect(() => evaluate(lowered)).toThrow(/Expected a Pointer/); // runtime must flag this as an error
+  });
+
   it("must support borrows as block arguments", () => {
     const text: string = `
 (program
