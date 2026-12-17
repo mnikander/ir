@@ -209,6 +209,7 @@ function translate_load(
   position: number,
 ): Op[] {
   const pointer: MIR.Operand = load[1];
+  if (pointer[0] === "literal") return []; // a literal has no variable and no pointees
   const pointer_ops: Op[] = translate_operand(pointer, points_to_set, position);
   const pointee_ops: Op[] = use_pointees(pointer[1], points_to_set, position);
   return [...pointer_ops, ...pointee_ops];
