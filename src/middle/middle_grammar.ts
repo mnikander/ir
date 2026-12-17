@@ -2,6 +2,7 @@
 
 // A middle intermediate representation (MIR) with MLIR-inspired block parameters.
 
+import { valid } from "../utility.ts";
 import { Type } from "./types.ts";
 export type { Type } from "./types.ts";
 
@@ -76,4 +77,20 @@ export function function_id(index: number): FunctionId {
 
 export function to_index(id: VariableId | FunctionId | BlockId): number {
     return Number(id.slice(1));
+}
+
+export type Cursor = [
+  func:  number,
+  block: number,
+  line:  number,
+];
+
+export function get_line(program: Program, cursor: Cursor): Line {
+    const function_index: undefined | number = valid(cursor[0]);
+    const block_index: undefined | number = valid(cursor[1]);
+    const line_index: undefined | number = valid(cursor[2]);
+    const [,...functions] = program;
+    const [,,,,...blocks] = valid(functions)[function_index];
+    const [,,...lines] = valid(blocks)[block_index];
+    return valid(lines[line_index]);
 }
