@@ -142,29 +142,26 @@ function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
   }
 }
 
-export function is_undefined(
-  id: MIR.VariableId,
-  stack: Stack,
-): boolean {
-  const powerstate: PowerState =
-    valid(top(stack).slots[MIR.to_index(id)]).state;
-  return powerstate[0];
+export function is_undefined(variable_state: PowerState): boolean {
+  return variable_state[0];
 }
 
-export function is_available(
-  id: MIR.VariableId,
-  stack: Stack,
-): boolean {
-  const powerstate: PowerState =
-    valid(top(stack).slots[MIR.to_index(id)]).state;
-  return powerstate[1];
+export function is_available(variable_state: PowerState): boolean {
+  return variable_state[1];
 }
 
-export function is_destroyed(
-  id: MIR.VariableId,
-  stack: Stack,
-): boolean {
-  const powerstate: PowerState =
-    valid(top(stack).slots[MIR.to_index(id)]).state;
-  return powerstate[2];
+export function is_destroyed(variable_state: PowerState): boolean {
+  return variable_state[2];
+}
+
+export function is_exactly_available(variable_state: PowerState): boolean {
+  return variable_state[1] && !variable_state[0] && !variable_state[2];
+}
+
+export function is_not_available(variable_state: PowerState): boolean {
+  return !variable_state[1] && (variable_state[0] || variable_state[2]);
+}
+
+export function get_powerstate(id: MIR.VariableId, frame: ExitFrame | Frame) {
+  return valid(frame.slots[MIR.to_index(id)]).state;
 }
