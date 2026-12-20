@@ -104,11 +104,11 @@ None of them are in the implementation.
 The following decisions have been revoked.
 This usually means they have been superceded by another decision, but are kept here for reference in case the Id is still mentioned somewhere.
 
-| YYYY-MM-DD | Id     | Tag     | Decision                                            | Rationale |
-| ---        | ---    | ---     | ---                                                 | --- |
-| 2025-12-14 | #ef4 | input   | ~~do not verify validity of input~~                 | ~~Less implementation work. Code snippets are small at the moment, so carefully writing them by hand is viable. It is practice in writing an assembly-like language.~~|
-| 2025-12-14 | #9e7 | LIR     |~~interpret Phi-nodes instead of translating to MOV~~| ~~Simpler to implement. I only have to store the current label and the preceeding label in order to implement this.~~|
-| 2025-12-14 | #f88 | machine | ~~explicit stack frames instead of a stack pointer~~| ~~Easier to debug and reason about the interpreter code when call frames and the call stack are explicit. Runtime-performance is not a concern right now.~~|
-| 2025-12-14 | #e6e | HIR     | ~~register names as strings instead of numbers~~    | ~~Makes input code easier to read. Makes it easier to differentiate arguments and temporary registers and allows giving similar names to different versions of a variable.~~|
-| 2026-01-04 | #d80 | IR, impl|~~phi-nodes require explicit block and variable IDs~~|~~Interpreter only needs to track the predecessor block, but can still merge registers from grandparent blocks. Simpler code for phi nodes. Insert labels during lowering.~~|
-| 2026-04-26 | #1b5 | HIR     | ~~in JSON form, the type annotation is after the tag~~|~~Easy access. Every instruction has a Destination and Tag field, with fixed offsets. Inserting the Type after that, before the arguments, makes access simple, via `Get`.~~|
+| YYYY-MM-DD | Id     | Tag     |
+| ---        | ---    | ---     |
+| 2025-12-14 | #ef4 | input   |
+| 2025-12-14 | #9e7 | LIR     |
+| 2025-12-14 | #f88 | machine |
+| 2025-12-14 | #e6e | HIR     |
+| 2026-01-04 | #d80 | IR, impl|
+| 2026-04-26 | #1b5 | HIR     |
