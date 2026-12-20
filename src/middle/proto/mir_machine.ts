@@ -3,6 +3,8 @@
 import { assert } from "@std/assert";
 import * as MIR from "../middle_grammar.ts";
 import {
+  available,
+  AvailableSlot,
   create_frame,
   initialize_stack,
   is_executable,
@@ -67,11 +69,10 @@ function valid_exit(stack: Stack): number {
     stack.length === 1,
     "Expect only the main return value to be on the stack.",
   );
-  const result: Slot = valid(top(stack).slots[0]);
-  const value: Value = valid(result.value);
-  if (value[0] !== "integer") {
-    throw Error(`Expected integer exit value, got '${value[0]}' instead.`);
+  const s: Slot = available("%0", stack);
+  if (s.value[0] !== "scalar") {
+    throw Error(`Expected a scalar exit value, got '${s.value[0]}' instead.`);
   } else {
-    return value[1];
+    return s.value[2];
   }
 }
