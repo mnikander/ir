@@ -141,3 +141,19 @@ function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
     throw Error(`type_to_slot(): expected an integer or borrow type`);
   }
 }
+
+export function assert_power_state(
+  id: MIR.VariableId,
+  expected: PowerState,
+  stack: Stack,
+) {
+  const actual: PowerState = valid(top(stack).slots[MIR.to_index(id)]).state;
+  if (
+    actual[0] !== expected[0] || actual[1] !== expected[1] ||
+    actual[2] === expected[2]
+  ) {
+    throw Error(
+      `expected '${id}' to be in state ${expected} but got ${actual}`,
+    );
+  }
+}
