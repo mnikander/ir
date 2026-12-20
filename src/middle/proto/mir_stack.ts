@@ -138,7 +138,8 @@ function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
       pointee: undefined,
     };
   } else {
-    throw Error(`type_to_slot(): expected an integer or borrow type`);
+    const _: never = type;
+    throw Error(`unhandled case`);
   }
 }
 
