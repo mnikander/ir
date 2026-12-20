@@ -22,3 +22,13 @@ export function contains_borrow(t: Type): boolean {
     return t as never;
   }
 }
+
+export function type_equal(left: Type, right: Type): boolean {
+  if (left[0] === "Int" && right[0] === "Int") {
+    return true;
+  } else if (left[0] === "Borrowed" && right[0] === "Borrowed") {
+    return type_equal(left[1], right[1]);
+  } else {
+    return false;
+  }
+}
