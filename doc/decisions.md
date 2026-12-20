@@ -76,6 +76,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #d53 | MIR     | all block arguments are passed simultaneously       | Ensures there is no aliasing between arguments. Allows swapping variables. Same ownership semantics regardless of parameter order.|
 | 2025-12-16 | #423 | MIR     | prefix variables, blocks, functions with `%`,`^`,`@`| Sigils make it easy to identify which kind of id is which. Code is much shorter than `(variable 0)`. Notation is consistent with MLIR.|
 | 2026-12-17 | #48a | MIR     | all MIR instructions take operands as arguments     | Keeps the grammar simple and uniform. Separation of concerns between grammar and type-checker. `load` on a Literal or `add` on a Borrow are type errors, not syntax errors.|
+| 2026-12-20 | #19a | vm_MIR  | store control and data in a dedicated stack frame   | Easy to debug and reason about. Stack frames can be inspected directly and individually in the debugger. Runtime-performance is not a concern right now.|
 |            |        |         |                                                     | |
 
 The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
