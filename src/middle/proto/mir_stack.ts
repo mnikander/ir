@@ -142,18 +142,29 @@ function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
   }
 }
 
-export function assert_power_state(
+export function is_undefined(
   id: MIR.VariableId,
-  expected: PowerState,
   stack: Stack,
-) {
-  const actual: PowerState = valid(top(stack).slots[MIR.to_index(id)]).state;
-  if (
-    actual[0] !== expected[0] || actual[1] !== expected[1] ||
-    actual[2] === expected[2]
-  ) {
-    throw Error(
-      `expected '${id}' to be in state ${expected} but got ${actual}`,
-    );
-  }
+): boolean {
+  const powerstate: PowerState =
+    valid(top(stack).slots[MIR.to_index(id)]).state;
+  return powerstate[0];
+}
+
+export function is_available(
+  id: MIR.VariableId,
+  stack: Stack,
+): boolean {
+  const powerstate: PowerState =
+    valid(top(stack).slots[MIR.to_index(id)]).state;
+  return powerstate[1];
+}
+
+export function is_destroyed(
+  id: MIR.VariableId,
+  stack: Stack,
+): boolean {
+  const powerstate: PowerState =
+    valid(top(stack).slots[MIR.to_index(id)]).state;
+  return powerstate[2];
 }
