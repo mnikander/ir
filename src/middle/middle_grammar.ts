@@ -86,9 +86,9 @@ export type Cursor = [
 ];
 
 export function get_line(program: Program, cursor: Cursor): Line {
-    const [,...functions] = program;
-    const [,,,,...blocks] = valid(functions)[to_index(cursor[0])];
-    const [,,...lines] = valid(blocks)[to_index(cursor[1])];
-    const line: Line = valid(lines[cursor[2]]);
-    return line;
+  const [,...functions] = program;
+  const [,,,,...blocks] = valid(functions)[to_index(cursor[0])];
+  const [,,...lines] = valid(blocks)[to_index(cursor[1])];
+  const line: Line = valid(lines[cursor[2]]);
+  return line;
 }
