@@ -3,13 +3,13 @@
 import { assert } from "@std/assert";
 import * as MIR from "../middle_grammar.ts";
 import {
-  BorrowSlot,
   create_frame,
   initialize_stack,
-  IntegerSlot,
   is_executable,
+  Slot,
   Stack,
   top,
+  Value,
 } from "./mir_stack.ts";
 import { valid } from "../../utility.ts";
 
@@ -26,7 +26,6 @@ export function evaluate(program: MIR.Program): number {
       `${top(stack).cursor}: ` + (error as Error).message, // prepend line-number to errors
     );
   }
-
   return valid_exit(stack);
 }
 
@@ -46,19 +45,20 @@ function eval_line(program: MIR.Program, stack: Stack): Stack {
       break;
     }
     case "goto": {
+      throw Error(`'goto' instruction not yet implemented`);
       // TODO
-      break;
+      // break;
     }
     case "branch": {
+      throw Error(`'branch' instruction not yet implemented`);
       // TODO
-      break;
+      // break;
     }
     default: {
       const _: never = line[0];
       throw Error(`unhandled case`);
     }
   }
-
   return stack; // TODO
 }
 
@@ -67,10 +67,11 @@ function valid_exit(stack: Stack): number {
     stack.length === 1,
     "Expect only the main return value to be on the stack.",
   );
-  const result: IntegerSlot | BorrowSlot = top(stack).slots[0];
-  if (result.tag !== "integer_slot") {
-    throw Error(`Expected integer exit value, got '${result.tag}' instead.`);
+  const result: Slot = valid(top(stack).slots[0]);
+  const value: Value = valid(result.value);
+  if (value[0] !== "integer") {
+    throw Error(`Expected integer exit value, got '${value[0]}' instead.`);
   } else {
-    return valid(result.value);
+    return value[1];
   }
 }

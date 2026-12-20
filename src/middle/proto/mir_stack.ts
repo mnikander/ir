@@ -23,23 +23,15 @@ export type ExitFrame = {
   note?: string;
 };
 
-export type Slot = IntegerSlot | BorrowSlot;
+export type Value = IntegerValue | PointerValue;
+export type PointerValue = ["pointer", pointee: MIR.VariableId, key: number];
+export type IntegerValue = ["integer", value: number];
 
-export type IntegerSlot = {
-  tag: "integer_slot";
+export type Slot = {
   id: MIR.VariableId;
   state: PowerState;
   lock: number;
-  value: undefined | number;
-  note?: string;
-};
-export type BorrowSlot = {
-  tag: "borrow_slot";
-  id: MIR.VariableId;
-  state: PowerState;
-  lock: number;
-  key: undefined | number;
-  pointee: undefined | MIR.VariableId;
+  value: undefined | Value;
   note?: string;
 };
 
@@ -79,7 +71,6 @@ export function initialize_stack(): Stack {
     tag: "exit_frame",
     lock_counter: 0,
     slots: [{
-      tag: "integer_slot",
       id: `%0`,
       state: [true, false, false],
       lock: -1,
@@ -122,7 +113,6 @@ export function create_frame(
 function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
   if (is_integer(type)) {
     return {
-      tag: "integer_slot",
       id: `%${offset}`,
       state: [true, false, false],
       lock: base_lock + offset,
@@ -130,12 +120,10 @@ function type_to_slot(type: Type, offset: number, base_lock: number): Slot {
     };
   } else if (is_borrowed(type)) {
     return {
-      tag: "borrow_slot",
       id: `%${offset}`,
       state: [true, false, false],
       lock: base_lock + offset,
-      key: undefined,
-      pointee: undefined,
+      value: undefined,
     };
   } else {
     const _: never = type;
@@ -163,6 +151,9 @@ export function is_not_available(variable_state: PowerState): boolean {
   return !variable_state[1] && (variable_state[0] || variable_state[2]);
 }
 
-export function get_powerstate(id: MIR.VariableId, frame: ExitFrame | Frame) {
+export function get_powerstate(
+  id: MIR.VariableId,
+  frame: ExitFrame | Frame,
+): PowerState {
   return valid(frame.slots[MIR.to_index(id)]).state;
 }
