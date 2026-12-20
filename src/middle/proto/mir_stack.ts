@@ -49,12 +49,21 @@ export type PowerState = [
   destroyed: boolean,
 ];
 
-export function top(stack: Stack): ExitFrame | Frame {
-  return valid(stack[stack.length - 1]);
+export function top(stack: Stack): Frame {
+  const result: ExitFrame | Frame = valid(stack[stack.length - 1]);
+  if (is_exit_frame(result)) {
+    throw Error(`Expected a non-exit frame at the top of the stack`);
+  } else {
+    return result;
+  }
 }
 
 export function peek(stack: Stack): ExitFrame | Frame {
   return valid(stack[stack.length - 2]);
+}
+
+export function is_executable(stack: Stack): boolean {
+  return is_exit_frame(valid(stack[stack.length - 1]));
 }
 
 export function is_exit_frame(frame: ExitFrame | Frame): frame is ExitFrame {
@@ -65,7 +74,7 @@ export function is_frame(frame: ExitFrame | Frame): frame is Frame {
   return frame.tag === "frame";
 }
 
-export function initialize_stack(stack: Stack): Stack {
+export function initialize_stack(): Stack {
   const frame: ExitFrame = {
     tag: "exit_frame",
     lock_counter: 0,
@@ -77,14 +86,14 @@ export function initialize_stack(stack: Stack): Stack {
       value: undefined,
     }],
   };
-  stack.push(frame);
+  const stack: Stack = [frame];
   return stack;
 }
 
 export function create_frame(
   program: MIR.Program,
-  functionId: MIR.FunctionId,
   return_address: MIR.VariableId,
+  functionId: MIR.FunctionId,
   stack: Stack,
 ): Stack {
   const [, ...functions] = program;
