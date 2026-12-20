@@ -19,7 +19,7 @@ export function evaluate(program: MIR.Program): number {
 
   try {
     while (is_executable(stack)) {
-      stack = eval_line(stack);
+      stack = eval_line(program, stack);
     }
   } catch (error) {
     throw Error(
@@ -30,7 +30,35 @@ export function evaluate(program: MIR.Program): number {
   return valid_exit(stack);
 }
 
-function eval_line(stack: Stack): Stack {
+function eval_line(program: MIR.Program, stack: Stack): Stack {
+  const line: MIR.Line = MIR.get_line(program, top(stack).cursor);
+  switch (line[0]) {
+    case "let": {
+      stack = eval_let(line, program, stack);
+      break;
+    }
+    case "drop": {
+      stack = eval_drop(line, program, stack);
+      break;
+    }
+    case "return": {
+      stack = eval_return(line, program, stack);
+      break;
+    }
+    case "goto": {
+      // TODO
+      break;
+    }
+    case "branch": {
+      // TODO
+      break;
+    }
+    default: {
+      const _: never = line[0];
+      throw Error(`unhandled case`);
+    }
+  }
+
   return stack; // TODO
 }
 
