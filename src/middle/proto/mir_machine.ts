@@ -6,11 +6,21 @@ import {
   available,
   AvailableSlot,
   create_frame,
+  define,
+  drop,
+  ExitFrame,
+  Frame,
   initialize_stack,
   is_executable,
+  is_exit_frame,
+  next_line,
+  PointerValue,
+  ScalarValue,
   Slot,
   Stack,
   top,
+  unavailable,
+  UnavailableSlot,
   Value,
 } from "./mir_stack.ts";
 import { valid } from "../../utility.ts";
@@ -20,19 +30,29 @@ export function evaluate(program: MIR.Program): number {
   stack = create_frame(program, "%0", "@0", stack); // frame for main function
 
   try {
-    while (is_executable(stack)) {
+    while (is_executable(program, stack)) {
       stack = eval_line(program, stack);
     }
   } catch (error) {
-    throw Error(
-      `${top(stack).cursor}: ` + (error as Error).message, // prepend line-number to errors
-    );
+    const frame: ExitFrame | Frame = top(stack);
+    if (is_exit_frame(frame)) {
+      throw Error(`exit frame:` + (error as Error).message);
+    } else {
+      throw Error(
+        `${frame.cursor}: ` + (error as Error).message, // prepend line-number to errors
+      );
+    }
   }
   return valid_exit(stack);
 }
 
 function eval_line(program: MIR.Program, stack: Stack): Stack {
-  const line: MIR.Line = MIR.get_line(program, top(stack).cursor);
+  const frame: ExitFrame | Frame = top(stack);
+  if (is_exit_frame(frame)) {
+    throw Error(`Expected non-exit frame`); // TODO: a linked-list as a call stack would be much better here, the type would encode it's not an exit frame
+  }
+
+  const line: MIR.Line = MIR.get_line(program, frame.cursor);
   switch (line[0]) {
     case "let": {
       stack = eval_let(line, program, stack);
@@ -62,6 +82,134 @@ function eval_line(program: MIR.Program, stack: Stack): Stack {
     }
   }
   return stack; // TODO
+}
+
+function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
+  // TODO: runtime type-checking
+  const id: MIR.VariableId = line[1];
+  const _: UnavailableSlot = unavailable(id, stack);
+  const op: MIR.Operation = line[2];
+  switch (op[0]) {
+    case "call": {
+      throw Error(`'${op[0]}' not yet implemented`);
+      // TODO
+      // break;
+    }
+    case "load": {
+      throw Error(`'${op[0]}' not yet implemented`);
+      // TODO
+      // break;
+    }
+    case "identity": {
+      stack = eval_let_identity(op, line, program, stack);
+      break;
+    }
+    case "add":
+    case "subtract":
+    case "multiply":
+    case "divide":
+    case "remainder":
+    case "minimum":
+    case "maximum":
+    case "negate":
+    case "equal":
+    case "unequal":
+    case "less":
+    case "less_equal":
+    case "greater":
+    case "greater_equal": {
+      throw Error(`'${op[0]}' not yet implemented`);
+      // TODO
+      // break;
+    }
+    default: {
+      const _: never = op;
+      throw Error(`unhandled case`);
+    }
+  }
+
+  stack = next_line(stack);
+  return stack;
+}
+
+function eval_drop(line: MIR.Drop, _program: MIR.Program, stack: Stack): Stack {
+  const id: MIR.VariableId = line[1];
+  stack = drop(id, stack);
+  return stack;
+}
+
+function eval_return(
+  line: MIR.Return,
+  _program: MIR.Program,
+  stack: Stack,
+): Stack {
+  // store information from the current frame
+  const id: MIR.VariableId = line[1];
+  const value: Value = available(id, stack).value;
+  const frame: ExitFrame | Frame = top(stack);
+
+  // verify all other slots are Unavailable
+  const other_slots: Slot[] = frame.slots.filter((s) => s.id !== id);
+  other_slots.forEach((s) => {
+    unavailable(s.id, stack);
+  });
+
+  if (is_exit_frame(frame)) {
+    throw Error(`Expected non-exit frame`);
+  } else {
+    const dest: MIR.VariableId = frame.return_address;
+    // return to the caller's frame
+    stack.pop();
+    stack = define(dest, value, stack);
+    return stack;
+  }
+}
+
+function eval_let_identity(
+  op: MIR.Identity,
+  line: MIR.Let,
+  program: MIR.Program,
+  stack: Stack,
+): Stack {
+  const id: MIR.VariableId = line[1];
+  let value: undefined | Value = undefined;
+  [value, stack] = eval_operand(op[1], program, stack);
+  stack = define(id, value, stack);
+  return stack;
+}
+
+// evaluates the Operand and returns a Value
+function eval_operand(
+  operand: MIR.Operand,
+  _program: MIR.Program,
+  stack: Stack,
+): [(ScalarValue | PointerValue), Stack] {
+  switch (operand[0]) {
+    case "copy": {
+      const id: MIR.VariableId = operand[1];
+      const s: AvailableSlot = available(id, stack);
+      return [s.value, stack];
+    }
+    case "move": {
+      const id: MIR.VariableId = operand[1];
+      const s: AvailableSlot = available(id, stack);
+      stack = drop(id, stack);
+      return [s.value, stack];
+    }
+    case "borrow": {
+      const id: MIR.VariableId = operand[1];
+      const s: AvailableSlot = available(id, stack);
+      const pointee_type: MIR.Type = valid(s.value)[1];
+      return [["pointer", ["Borrowed", pointee_type], s, s.lock], stack];
+    }
+    case "literal": {
+      return [["scalar", ["Int"], operand[1]], stack];
+    }
+    default: {
+      const _: never = operand;
+      throw Error(`unhandled case`);
+    }
+  }
 }
 
 function valid_exit(stack: Stack): number {

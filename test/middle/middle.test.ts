@@ -6,6 +6,7 @@ import { lower } from "../../src/middle_to_low/lower.ai.ts";
 import { evaluate } from "../../src/low/machine.ts";
 import { is_failure, is_ok, Result } from "../../src/availability/result.ts";
 import { analyze } from "../../src/analysis/analyze.ts";
+import * as PROTO from "../../src/middle/proto/mir_machine.ts";
 
 describe("MIR: literals and exit", () => {
   it("must evaluate assignment and return of a constant", () => {
@@ -40,6 +41,7 @@ describe("MIR: literals and exit", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
+    expect(PROTO.evaluate(input)).toBe(11);
   });
 
   it("must throw an error when re-assigning a variable", () => {

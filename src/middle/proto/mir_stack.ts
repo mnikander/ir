@@ -89,13 +89,8 @@ export type PowerState = [
   destroyed: boolean,
 ];
 
-export function top(stack: Stack): Frame {
-  const result: ExitFrame | Frame = valid(stack[stack.length - 1]);
-  if (is_exit_frame(result)) {
-    throw Error(`Expected a non-exit frame at the top of the stack`);
-  } else {
-    return result;
-  }
+export function top(stack: Stack): ExitFrame | Frame {
+  return valid(stack[stack.length - 1]);
 }
 
 export function peek(stack: Stack): ExitFrame | Frame {
@@ -106,8 +101,9 @@ export function slot(id: MIR.VariableId, stack: Stack): Slot {
   return valid(top(stack).slots[MIR.to_index(id)]);
 }
 
-export function is_executable(stack: Stack): boolean {
-  return is_exit_frame(valid(stack[stack.length - 1]));
+export function is_executable(program: MIR.Program, stack: Stack): boolean {
+  const f: Frame | ExitFrame = top(stack);
+  return is_frame(f) && (undefined !== MIR.get_line(program, f.cursor));
 }
 
 export function is_exit_frame(frame: ExitFrame | Frame): frame is ExitFrame {
@@ -143,20 +139,19 @@ export function create_frame(
   const [, ...ls] = locals;
   const slot_count: number = ps.length + ls.length;
   const slots: UnavailableSlot[] = [];
-  const base_lock: number = top(stack).lock_counter;
-  ps.forEach((p, i) => stack = declare(`%${i}`, p, base_lock, stack));
-  ls.forEach((l, i) =>
-    stack = declare(`%${ps.length + i}`, l, base_lock, stack)
-  );
-
+  const base_lock: number = valid(stack[stack.length - 1]).lock_counter;
   const frame: Frame = {
     tag: "frame",
     return_address: return_address,
     cursor: [functionId, "^0", 0],
-    lock_counter: top(stack).lock_counter + slot_count,
+    lock_counter: base_lock + slot_count,
     slots: slots,
   };
   stack.push(frame);
+  ps.forEach((p, i) => stack = declare(`%${i}`, p, base_lock, stack));
+  ls.forEach((l, i) =>
+    stack = declare(`%${ps.length + i}`, l, base_lock, stack)
+  );
   return stack;
 }
 
@@ -192,7 +187,7 @@ export function declare(
     lock: base_lock + MIR.to_index(id),
   };
   assert(
-    top(stack).slots.length === MIR.to_index(id),
+    stack[stack.length - 1].slots.length === MIR.to_index(id),
     "Expected variables to be declared in order",
   );
   stack[stack.length - 1].slots.push(fresh);
@@ -235,5 +230,15 @@ export function drop(id: MIR.VariableId, stack: Stack): Stack {
     note: s.note,
   };
   stack[stack.length - 1].slots[MIR.to_index(id)] = fresh;
+  return stack;
+}
+
+export function next_line(stack: Stack): Stack {
+  const frame: ExitFrame | Frame = top(stack);
+  if (is_exit_frame(frame)) {
+    throw Error(`Expected non-exit frame`);
+  }
+
+  frame.cursor[2]++;
   return stack;
 }
