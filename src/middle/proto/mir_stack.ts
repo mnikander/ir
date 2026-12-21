@@ -98,7 +98,7 @@ export function peek(stack: Stack): ExitFrame | Frame {
 }
 
 export function slot(id: MIR.VariableId, stack: Stack): Slot {
-  return valid(top(stack).slots[MIR.to_index(id)]);
+  return top(stack).slots[MIR.to_index(id)];
 }
 
 export function is_executable(program: MIR.Program, stack: Stack): boolean {
@@ -139,7 +139,7 @@ export function create_frame(
   const [, ...ls] = locals;
   const slot_count: number = ps.length + ls.length;
   const slots: UnavailableSlot[] = [];
-  const base_lock: number = valid(stack[stack.length - 1]).lock_counter;
+  const base_lock: number = top(stack).lock_counter;
   const frame: Frame = {
     tag: "frame",
     return_address: return_address,
@@ -187,10 +187,10 @@ export function declare(
     lock: base_lock + MIR.to_index(id),
   };
   assert(
-    stack[stack.length - 1].slots.length === MIR.to_index(id),
+    top(stack).slots.length === MIR.to_index(id),
     "Expected variables to be declared in order",
   );
-  stack[stack.length - 1].slots.push(fresh);
+  top(stack).slots.push(fresh);
   return stack;
 }
 
@@ -214,7 +214,7 @@ export function define(
       value: value,
       note: s.note,
     };
-    stack[stack.length - 1].slots[MIR.to_index(id)] = fresh;
+    top(stack).slots[MIR.to_index(id)] = fresh;
     return stack;
   }
 }
@@ -229,7 +229,7 @@ export function drop(id: MIR.VariableId, stack: Stack): Stack {
     lock: s.lock,
     note: s.note,
   };
-  stack[stack.length - 1].slots[MIR.to_index(id)] = fresh;
+  top(stack).slots[MIR.to_index(id)] = fresh;
   return stack;
 }
 
