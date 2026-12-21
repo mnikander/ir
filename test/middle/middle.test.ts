@@ -78,6 +78,7 @@ describe("MIR: literals and exit", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_failure(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
+    expect(() => PROTO.evaluate(input)).toThrow();
   });
 
   it("must throw error on empty input", () => {
@@ -102,6 +103,7 @@ describe("MIR: literals and exit", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
+    expect(() => PROTO.evaluate(input)).toThrow();
   });
 
   it("must throw an error when exiting with a pointer instead of a Value", () => {
@@ -138,6 +140,7 @@ describe("MIR: literals and exit", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
+    expect(() => PROTO.evaluate(input)).toThrow();
   });
 });
 
