@@ -127,7 +127,6 @@ function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
       throw Error(`unhandled case`);
     }
   }
-
   stack = next_line(stack);
   return stack;
 }
@@ -135,6 +134,7 @@ function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
 function eval_drop(line: MIR.Drop, _program: MIR.Program, stack: Stack): Stack {
   const id: MIR.VariableId = line[1];
   stack = drop(id, stack);
+  stack = next_line(stack);
   return stack;
 }
 

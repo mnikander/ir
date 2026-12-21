@@ -156,6 +156,7 @@ describe("MIR: copying of registers", () => {
       (bindings)
       (let %0 (identity (literal 11)))
       (let %1 (identity (copy %0)))
+      (drop %0)
       (return %1))))
 `;
     const input: MIR.Program = [
@@ -170,6 +171,7 @@ describe("MIR: copying of registers", () => {
           ["bindings"],
           ["let", "%0", ["identity", ["literal", 11]]],
           ["let", "%1", ["identity", ["copy", "%0"]]],
+          ["drop", "%0"],
           ["return", "%1"],
         ],
       ],
@@ -179,6 +181,7 @@ describe("MIR: copying of registers", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
+    expect(PROTO.evaluate(input)).toBe(11);
   });
 });
 
