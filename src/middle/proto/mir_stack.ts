@@ -169,7 +169,7 @@ export function unavailable(id: MIR.VariableId, stack: Stack): UnavailableSlot {
   if (s.tag === "unavailable_slot") {
     return s;
   } else {
-    throw Error(`Expected '${id}' to be Available, got ${s.state}`);
+    throw Error(`Expected '${id}' to be Unavailable, got ${s.state}`);
   }
 }
 
