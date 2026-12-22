@@ -77,6 +77,13 @@ The following decisions are reflected in the language concept, and most of them 
 | 2025-12-16 | #423 | MIR     | prefix variables, blocks, functions with `%`,`^`,`@`| Sigils make it easy to identify which kind of id is which. Code is much shorter than `(variable 0)`. Notation is consistent with MLIR.|
 | 2026-12-17 | #48a | MIR     | all MIR instructions take operands as arguments     | Keeps the grammar simple and uniform. Separation of concerns between grammar and type-checker. `load` on a Literal or `add` on a Borrow are type errors, not syntax errors.|
 | 2026-12-20 | #19a | vm_MIR  | store control and data in a dedicated stack frame   | Easy to debug and reason about. Stack frames can be inspected directly and individually in the debugger. Runtime-performance is not a concern right now.|
+| 2026-12-22 | #b3d | vm_MIR  | interpret MIR directly                              | Smaller codebase. Lowering pipeline and LIR can be deleted. Since #81e MIR has explicit edge-blocks. No pass to add edge blocks is needed and direct execution is practical.|
+| 2026-12-22 | #82a | vm_MIR  | interpret heap/stack memory opaquely                | MIR does not state how/where a variable is stored. The compiler makes that decision #3ab so a MIR interpreter must handle variable allocation generically.|
+| 2026-12-22 | #b83 | vm_MIR  | interpreter checks runtime types                    | Allows testing the type-checker against the interpreter.|
+| 2026-12-22 | #3b4 | vm_MIR  | interpreter has variable states and locks-and-keys  | Allows testing the borrow-checker against the interpreter. The lifecycle, linearity, and validity of references can be checked at runtime.|
+| 2026-12-22 | #28c | vm_MIR  | most functions are `(Program, Context) -> Context`  | Reduces boilerplate code. Functions like `(StackFrame, Id) -> Value` have better encapsulation but require much more unpacking/repacking of objects which clutters the code.|
+| 2026-12-22 | #012 | vm_MIR  | separate types for available and unavailable slots  | Fewer tests for `undefined` in the code. High-level type information flows through the program.| 
+| 2026-12-22 | #0f8 | vm_MIR  | helpers combine retrieval, assertion, type narrowing| Clean and simple code. If errors are non-recoverable, a function `available: (Available \| Unavailable) -> Available` which throws on 'Unavailable' is extremely useful.|
 |            |        |         |                                                     | | 
 
 ## Decisions for Upcoming Development
