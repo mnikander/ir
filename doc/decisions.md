@@ -15,7 +15,6 @@ The following decisions are reflected in the language concept, and most of them 
 | 2025-12-14 | #672 | MIR     | don't use LLVM IR directly                          | More flexibility to keep things simple, but also to add those things which I need, such as scope/lifetime annotations.|
 | 2025-12-14 | #dbc | AST     | input javascript arrays/objects directly            | Less implementation and maintenance work. Easier to move quickly. No need to implement / maintain a parser with every IR change. Smaller test surface.|
 | 2025-12-14 | #f0b | AST     | input tuples instead of objects                     | Compact input notation. Less work to input. Provides a regular structure. Enums or getter functions can do field access.|
-| 2025-12-14 | #309 | vm      | don't include a return register in the stack frame  | No necessary, since the return register can be looked up in the caller, i.e. the call instruction which called this function.|
 | 2025-12-14 | #cce | vm      | use exceptions for error reporting                  | Simple to implement. There is no need to recover from input errors in this project.|
 | 2025-12-14 | #9fc | vm      | rethrow-exceptions to add the line-number           | Avoid passing the program counter into every function. (1) throw where errors occur (2) catch in the main loop where `pc` is defined (3) pre-pend `pc` and (4) re-throw.|
 | 2025-12-14 | #12d | vm      | switch-case instead of pattern matching             | Easier to step through the interpreter with a debugger. Not being able to define local variables in the switch-case clauses is a real pain though.|
@@ -113,3 +112,4 @@ This usually means they have been superceded by another decision, but are kept h
 | 2025-12-14 | #e6e | HIR     |
 | 2026-01-04 | #d80 | IR, impl|
 | 2026-04-26 | #1b5 | HIR     |
+| 2025-12-14 | #309 | vm      |
