@@ -41,7 +41,6 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-04-11 | #7ee | LIR     | include a `Noop` instruction in the LIR             | With an optional 'note' field, the noop can be used to document function and block labels in the LIR code, for readability and debugging.|
 | 2026-04-11 | #bc5 |         | object types for constant values and line numbers   | Reduces confusion. Variable offsets are passed as plain numbers, since they are the most common. Primitives and LineNumbers introduce some type-safely.|
 | 2026-04-18 | #526 | MIR     | remove the `Update` instruction for now             | Not needed for now. Only makes sense for aggregates such as array, product, and sum-types. Those will be implemented much later.|
-| 2026-04-19 | #844 | MIR     | don't implement the heap memory via `Own`, yet      | Less implementation work for a proof of concept. Basic memory safety can be shown on stack memory. Avoids having to implement alloc and free right now.|
 | 2026-04-24 | #615 |         | use pretty-printer to validate JSON input           | Allows writing plain IR code in test-cases and then AI-generating the JSON confidently, since every unit test can check that `pretty_print(high_program) === input_code`.|
 | 2026-04-24 | #4b4 | MIR     | avoid lowering before analysis, tweak MIR instead   | Keep the code simple. Avoid extra lowering passes before analysis since those make reasoning and error-reporting more difficult. Optimize MIR for ease of analysis.|
 | 2026-04-26 | #cfc | MIR     | type annotations in MIR                             | Pointers must be distinguished from Integers during static analysis. Block bindings and `identity` may take either one, so implicit types are not an option.|
@@ -76,6 +75,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-12-16 | #d53 | MIR     | all block arguments are passed simultaneously       | Ensures there is no aliasing between arguments. Allows swapping variables. Same ownership semantics regardless of parameter order.|
 | 2025-12-16 | #423 | MIR     | prefix variables, blocks, functions with `%`,`^`,`@`| Sigils make it easy to identify which kind of id is which. Code is much shorter than `(variable 0)`. Notation is consistent with MLIR.|
 | 2026-12-17 | #48a | MIR     | all MIR instructions take operands as arguments     | Keeps the grammar simple and uniform. Separation of concerns between grammar and type-checker. `load` on a Literal or `add` on a Borrow are type errors, not syntax errors.|
+| 2026-11-29 | #3ab | MIR     | compiler will decide memory allocation              | Performance. Keeps IR simple. Provides room for aggressive compiler optimizations. Can use a 'ladder' of memory allocation strategies,similar to the Swift compiler.|
 | 2026-12-20 | #19a | vm_MIR  | store control and data in a dedicated stack frame   | Easy to debug and reason about. Stack frames can be inspected directly and individually in the debugger. Runtime-performance is not a concern right now.|
 | 2026-12-22 | #b3d | vm_MIR  | interpret MIR directly                              | Smaller codebase. Lowering pipeline and LIR can be deleted. Since #81e MIR has explicit edge-blocks. No pass to add edge blocks is needed and direct execution is practical.|
 | 2026-12-22 | #82a | vm_MIR  | interpret heap/stack memory opaquely                | MIR does not state how/where a variable is stored. The compiler makes that decision #3ab so a MIR interpreter must handle variable allocation generically.|
@@ -94,7 +94,6 @@ None of them are in the implementation.
 | 2026-11-29 | #0bc | MIR     | TODO: forbid re-`define` from Available state             | Soundness. Loops can re-`define` variables. `drop` must not be skipped. References must point to Available variables, not dangle to variables from the previous iteration.|
 | 2026-11-27 | #fe9 | MIR     | TODO: analyze transitive points-to set for Availability   | Soundness. This is unsafe: `%x = 42; %r = borrow x; %rr = borrow r; drop %x; y = call F %rr`. The transitive points-to set of `%rr` must be Available when `F` is called.|
 | 2026-11-29 | #9c3 | MIR     | TODO: variables must be dropped explicitly on all paths   | Clear semantics for `drop` and `return`. Linear IR is easy to check. Replaces `must_drop`. Surface language chooses how/where to `drop`. Allow RAII + tailcall optimization.|
-| 2026-11-29 | #3ab | MIR     | TODO: compiler decides memory allocation                  | Performance. Keeps IR simple. Provides room for aggressive compiler optimizations. Can use a 'ladder' of memory allocation strategies,similar to the Swift compiler.|
 | 2026-11-29 | #6ea | MIR     | TODO: there is only one kind of `let`                     | Simple. Since the compiler decides memory allocation, there is no need to distinguish heap and stack allocations.|
 | 2026-11-29 | #28d | MIR     | TODO: there is only one kind of `drop`                    | Simple. Since the compiler decides memory allocation, the user cannot know if/when `free()` is necessary. Only the compiler knows if a `free()` must be inserted on drop.|
 | 2026-11-29 | #aed | MIR     | TODO: `must_alloc` qualifier forces heap allocation       | Control over performance. Allows a programmer to make the stack frame smaller for cache performance, or to free a large static datastructure early.|
@@ -119,3 +118,4 @@ This usually means they have been superceded by another decision, but are kept h
 | 2026-01-04 | #d80 | IR, impl|
 | 2026-04-26 | #1b5 | HIR     |
 | 2025-12-14 | #309 | vm      |
+| 2026-04-19 | #844 | MIR     |
