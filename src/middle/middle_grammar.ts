@@ -15,11 +15,10 @@ export type Result       = [ tag: "result", Type ];
 export type Block        = [ tag: "block", Bindings, ...Line[] ];
 export type Bindings     = [ tag: "bindings", ...VariableId[] ];
 
-export type Line         = Let | Drop | Terminator;
+export type Line         = Let | Drop | Return | Goto | Branch;
 export type Operation    = Call | Load | Identity | Arithmetic | Comparison;
 export type Arithmetic   = Add | Subtract | Multiply | Divide | Remainder | Minimum | Maximum | Negative;
 export type Comparison   = Equal | Unequal | Less | LessEqual | Greater | GreaterEqual;
-export type Terminator   = Return | Goto | Branch;
 export type Operand      = Copy | Move | Borrow | Literal;
 
 export type Let          = [ tag: "let",           VariableId, value: Operation ]; // define a variable
@@ -30,6 +29,7 @@ export type Branch       = [ tag: "branch",        condition: Operand, thenBlock
 export type Call         = [ tag: "call",          function: FunctionId, ...Operand[] ];
 export type Load         = [ tag: "load",          Operand ]; // dereference a pointer and load the value
 export type Identity     = [ tag: "identity",      Operand ];
+
 export type Add          = [ tag: "add",           Operand, Operand ];
 export type Subtract     = [ tag: "subtract",      Operand, Operand ];
 export type Multiply     = [ tag: "multiply",      Operand, Operand ];

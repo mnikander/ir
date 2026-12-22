@@ -99,7 +99,7 @@ function validate_operation(
 }
 
 function validate_terminator(
-  line: MIR.Terminator,
+  line: MIR.Return | MIR.Goto | MIR.Branch,
   variables: number,
   blocks: IndexedBlock[],
 ): void {
