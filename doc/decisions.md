@@ -21,12 +21,13 @@ The following decisions are reflected in the language concept, and most of them 
 | 2026-04-06 | #022 | vm      | switch-case with function call                      | Keeps the switch-case simple, and allows creating local variables and writing clean code for each case individually.|
 | 2025-12-14 | #390 | MIR     | function parameters as an array                     | All information about a function is in its declaration. The alternative would be separate instruction for each argument, like WASM, which is kind of like an `alloca`.|
 | 2025-12-14 | #628 | LIR     | do not support immediate values in LIR              | Simplifies interpreter. The code would always have to check if an argument is a Register or a Constant though.|
-| 2025-12-17 | #982 | build   | create deno.json file instead of direct imports     | Needed for CI pipeline via Github Actions. Deno automatically checks for a deno.json or package.json and installs the necessary dependencies on the system.|
+| 2025-12-17 | #982 | impl    | create deno.json file instead of direct imports     | Needed for CI pipeline via Github Actions. Deno automatically checks for a deno.json or package.json and installs the necessary dependencies on the system.|
 | 2025-12-30 | #8e9 | vm      | execution state stored in an object                 | Easier testing and debugging with pure functions. Interpreter is a state monad with `(Program, Context) -> Context` run to a fixed point. Enables use of match-expressions.|
 | 2025-12-30 | #1ac | vm      | keep the program and the state separate             | Separation of concerns. There are functions which only need the state or only need the program.|
 | 2026-01-01 | #60c | LIR, vm | `addressOf` and `load` as explicit instructions     | Keeps the grammar and machine implementation simple, albeit more verbose. Allowing them inline, such as `%z = ADD (deref %r) b` would complicate things.|
 | 2026-04-05 | #b66 | AST     | define entire grammar using TypeScript type-system  | Validate inputs with very low implementation effort. For a linear IR with fixed-depth nesting, maximum recursion-depth of the TypeScript type-checker is not a problem.|
-| 2026-04-05 | #043 | input   | check validity of the input                         | Validations are a form of documentation. Avoids needless debugging due to invalid inputs. Structure the static analysis as micro-passes.|
+| 2026-04-05 | #043 | impl    | check validity of the input                         | Validations are a form of documentation. Avoids needless debugging due to invalid inputs.|
+| 2026-12-22 | #d87 | impl    | micro-passes for validation                         | Easy to debug and maintain. Each pass checks exactly one property.|
 | 2026-04-05 | #e28 | LIR,MIR | support integers only, at first                     | Keep things simple. Booleans can be represented as 1-bit integers. Eliminates the need for boolean operations. No type mismatches to worry about.|
 | 2026-04-05 | #1e6 | MIR     | support literal (immediate value) arguments         | Convenience and expressiveness. Makes IR programs much shorter. Example: `%x = add a 2`. Enables direct compilation to assembly code with immediate values.|
 | 2026-04-05 | #a0c | vm      | use a stack pointer instead of stack frames         | Makes it easy to implement pointers to stack values, since all of stack memory can be modelled as an array, and a pointer is just an index into that array.|
@@ -76,9 +77,7 @@ The following decisions are reflected in the language concept, and most of them 
 | 2025-12-16 | #423 | MIR     | prefix variables, blocks, functions with `%`,`^`,`@`| Sigils make it easy to identify which kind of id is which. Code is much shorter than `(variable 0)`. Notation is consistent with MLIR.|
 | 2026-12-17 | #48a | MIR     | all MIR instructions take operands as arguments     | Keeps the grammar simple and uniform. Separation of concerns between grammar and type-checker. `load` on a Literal or `add` on a Borrow are type errors, not syntax errors.|
 | 2026-12-20 | #19a | vm_MIR  | store control and data in a dedicated stack frame   | Easy to debug and reason about. Stack frames can be inspected directly and individually in the debugger. Runtime-performance is not a concern right now.|
-|            |        |         |                                                     | |
-
-The instruction `identity (copy %0)` looks a bit weird at first, but it is correct and structurally consistent with the IR.
+|            |        |         |                                                     | | 
 
 ## Decisions for Upcoming Development
 
