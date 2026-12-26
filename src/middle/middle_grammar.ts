@@ -85,10 +85,34 @@ export type Cursor = [
   line:  number,
 ];
 
-export function get_line(program: Program, cursor: Cursor): Line {
+export function get_function(program: Program, cursor: Cursor): Function {
+  const function_id: FunctionId = cursor[0];
   const [,...functions] = program;
-  const [,,,,...blocks] = valid(functions)[to_index(cursor[0])];
-  const [,,...lines] = valid(blocks)[to_index(cursor[1])];
-  const line: Line = valid(lines[cursor[2]]);
+  const index: number = to_index(function_id);
+  if (index < 0 || functions.length < index) {
+    throw Error(`FunctionId '${function_id}' is out of bounds`);
+  }
+  return valid(functions)[index];
+}
+
+export function get_block(program: Program, cursor: Cursor): Block {
+  const func: Function = get_function(program, cursor);
+  const [, block_id, _] = cursor;
+  const [,,,,...blocks] = func;
+  const index: number = to_index(block_id);
+  if (index < 0 || blocks.length < index) {
+    throw Error(`BlockId '${block_id}' is out of bounds`);
+  }
+  return valid(blocks[ to_index(block_id)]);
+}
+
+export function get_line(program: Program, cursor: Cursor): Line {
+  const block: Block = get_block(program, cursor);
+  const [,,...lines] = block;
+  const index: number = cursor[2]; // no 'to_index' conversion needed
+  if (index < 0 || lines.length < index) {
+    throw Error(`Line number '${index}' is out of bounds`);
+  }
+  const line: Line = valid(lines[index]);
   return line;
 }
