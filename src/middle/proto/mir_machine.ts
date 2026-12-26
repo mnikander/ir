@@ -67,9 +67,8 @@ function eval_line(program: MIR.Program, stack: Stack): Stack {
       break;
     }
     case "goto": {
-      throw Error(`'goto' instruction not yet implemented`);
-      // TODO
-      // break;
+      stack = eval_goto(line, program, stack);
+      break;
     }
     case "branch": {
       throw Error(`'branch' instruction not yet implemented`);
@@ -81,11 +80,11 @@ function eval_line(program: MIR.Program, stack: Stack): Stack {
       throw Error(`unhandled case`);
     }
   }
-  return stack; // TODO
+  return stack;
 }
 
 function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
-  // TODO: runtime type-checking
+  // TODO: runtime type-checking in each of the eval_RHS functions
   const id: MIR.VariableId = line[1];
   const _: UnavailableSlot = unavailable(id, stack);
   const op: MIR.Operation = line[2];
@@ -163,6 +162,35 @@ function eval_return(
     stack = define(dest, value, stack);
     return stack;
   }
+}
+
+function eval_goto(
+  line: MIR.Goto,
+  program: MIR.Program,
+  stack: Stack,
+): Stack {
+  const frame: ExitFrame | Frame = top(stack);
+  if (is_exit_frame(frame)) {
+    throw Error(`Expected non-exit frame`);
+  } else {
+    const [, new_block_id, ...args] = line;
+    const new_cursor: MIR.Cursor = [frame.cursor[0], new_block_id, 0];
+    const [, [, ...bindings]]: MIR.Block = MIR.get_block(program, new_cursor);
+
+    if (bindings.length !== args.length) {
+      throw Error(
+        `Expected ${bindings.length} arguments, but got ${args.length}`,
+      );
+    }
+
+    args.forEach((o, i) => {
+      let value: Value = ["scalar", ["Int"], 0];
+      [value, stack] = eval_operand(o, program, stack);
+      stack = define(bindings[i], value, stack);
+    });
+    frame.cursor = new_cursor;
+  }
+  return stack;
 }
 
 function eval_let_identity(

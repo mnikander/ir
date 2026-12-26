@@ -6,6 +6,7 @@ import { lower } from "../../src/middle_to_low/lower.ai.ts";
 import { evaluate } from "../../src/low/machine.ts";
 import { analyze } from "../../src/analysis/analyze.ts";
 import { is_ok, Result } from "../../src/availability/result.ts";
+import * as PROTO from "../../src/middle/proto/mir_machine.ts";
 
 describe("MIR: goto", () => {
   it("must execute the correct line of code after an unconditional goto", () => {
@@ -59,6 +60,7 @@ describe("MIR: goto", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
+    expect(PROTO.evaluate(input)).toBe(13);
   });
 });
 
