@@ -242,3 +242,20 @@ export function next_line(stack: Stack): Stack {
   frame.cursor[2]++;
   return stack;
 }
+
+export function update_cursor(
+  cursor: MIR.Cursor,
+  stack: Stack,
+  program: MIR.Program,
+): Stack {
+  const frame: ExitFrame | Frame = top(stack);
+  if (is_exit_frame(frame)) {
+    throw Error(`Expected non-exit frame`);
+  } else {
+    const _func: MIR.Function = MIR.get_function(program, cursor);
+    const _block: MIR.Block = MIR.get_block(program, cursor);
+    const _line: MIR.Line = MIR.get_line(program, cursor);
+    frame.cursor = cursor;
+    return stack;
+  }
+}

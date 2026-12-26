@@ -21,6 +21,7 @@ import {
   top,
   unavailable,
   UnavailableSlot,
+  update_cursor,
   Value,
 } from "./mir_stack.ts";
 import { valid } from "../../utility.ts";
@@ -188,7 +189,7 @@ function eval_goto(
       [value, stack] = eval_operand(o, program, stack);
       stack = define(bindings[i], value, stack);
     });
-    frame.cursor = new_cursor;
+    stack = update_cursor(new_cursor, stack, program);
   }
   return stack;
 }
