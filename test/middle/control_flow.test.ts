@@ -116,6 +116,7 @@ describe("MIR: branch", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
+    expect(PROTO.evaluate(input)).toBe(11);
   });
 
   it("must execute second branch if the condition is false", () => {
@@ -169,6 +170,7 @@ describe("MIR: branch", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
+    expect(PROTO.evaluate(input)).toBe(13);
   });
 
   it("must perform computations inside of branches", () => {

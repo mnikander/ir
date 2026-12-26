@@ -72,9 +72,8 @@ function eval_line(program: MIR.Program, stack: Stack): Stack {
       break;
     }
     case "branch": {
-      throw Error(`'branch' instruction not yet implemented`);
-      // TODO
-      // break;
+      stack = eval_branch(line, program, stack);
+      break;
     }
     default: {
       const _: never = line[0];
@@ -180,7 +179,7 @@ function eval_goto(
 
     if (bindings.length !== args.length) {
       throw Error(
-        `Expected ${bindings.length} arguments, but got ${args.length}`,
+        `Block '${new_block_id}' expects ${bindings.length} arguments, but goto only passed ${args.length}`,
       );
     }
 
@@ -194,6 +193,41 @@ function eval_goto(
   return stack;
 }
 
+function eval_branch(
+  line: MIR.Branch,
+  program: MIR.Program,
+  stack: Stack,
+): Stack {
+  const frame: ExitFrame | Frame = top(stack);
+  if (is_exit_frame(frame)) {
+    throw Error(`Expected non-exit frame`);
+  } else {
+    const [, operand, left_block_id, right_block_id] = line;
+    let value: Value = ["scalar", ["Int"], 0];
+    [value, stack] = eval_operand(operand, program, stack);
+
+    if (
+      value[0] !== "scalar" || value[1][0] !== "Int" || value[2] < 0 ||
+      1 < value[2]
+    ) {
+      throw Error(`Branch expected boolean argument, but got ${value} instead`);
+    }
+
+    const new_block_id: MIR.BlockId = value[2] === 1
+      ? left_block_id
+      : right_block_id;
+    const new_cursor: MIR.Cursor = [frame.cursor[0], new_block_id, 0];
+    const [, [, ...bindings]]: MIR.Block = MIR.get_block(program, new_cursor);
+
+    if (bindings.length !== 0) {
+      throw Error(
+        `Block '${new_block_id}' expects ${bindings.length} arguments, but branch cannot pass any arguments`,
+      );
+    }
+    stack = update_cursor(new_cursor, stack, program);
+    return stack;
+  }
+}
 function eval_let_identity(
   op: MIR.Identity,
   line: MIR.Let,
