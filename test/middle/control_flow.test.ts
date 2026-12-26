@@ -306,11 +306,11 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (let %0 (identity (literal 11)))
-      (goto ^3 (copy %0)))
+      (goto ^3 (move %0)))
     (block
       (bindings)
       (let %1 (identity (literal 13)))
-      (goto ^3 (copy %1)))
+      (goto ^3 (move %1)))
     (block
       (bindings %2)
       (return %2))))
@@ -331,13 +331,13 @@ describe("MIR: block parameters (control flow join)", () => {
           "block",
           ["bindings"],
           ["let", "%0", ["identity", ["literal", 11]]],
-          ["goto", "^3", ["copy", "%0"]],
+          ["goto", "^3", ["move", "%0"]],
         ],
         [
           "block",
           ["bindings"],
           ["let", "%1", ["identity", ["literal", 13]]],
-          ["goto", "^3", ["copy", "%1"]],
+          ["goto", "^3", ["move", "%1"]],
         ],
         [
           "block",
@@ -351,6 +351,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
+    expect(PROTO.evaluate(input)).toEqual(13);
   });
 
   it("block bindings must assign from the correct register when executing a loop", () => {
