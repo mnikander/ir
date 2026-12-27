@@ -4,7 +4,7 @@ import { assert } from "@std/assert";
 import * as MIR from "../middle_grammar.ts";
 import {
   available,
-  AvailableSlot,
+  AvailableVariable,
   create_frame,
   define,
   drop,
@@ -16,13 +16,13 @@ import {
   next_line,
   PointerValue,
   ScalarValue,
-  Slot,
   Stack,
   top,
   unavailable,
-  UnavailableSlot,
+  UnavailableVariable,
   update_cursor,
   Value,
+  Variable,
 } from "./mir_stack.ts";
 import { valid } from "../../utility.ts";
 
@@ -86,7 +86,7 @@ function eval_line(program: MIR.Program, stack: Stack): Stack {
 function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
   // TODO: runtime type-checking in each of the eval_RHS functions
   const id: MIR.VariableId = line[1];
-  const _: UnavailableSlot = unavailable(id, stack);
+  const _: UnavailableVariable = unavailable(id, stack);
   const op: MIR.Operation = line[2];
   switch (op[0]) {
     case "call": {
@@ -147,9 +147,11 @@ function eval_return(
   const value: Value = available(id, stack).value;
   const frame: ExitFrame | Frame = top(stack);
 
-  // verify all other slots are Unavailable
-  const other_slots: Slot[] = frame.slots.filter((s) => s.id !== id);
-  other_slots.forEach((s) => {
+  // verify all other variables are Unavailable
+  const other_variables: Variable[] = frame.variables.filter((s) =>
+    s.id !== id
+  );
+  other_variables.forEach((s) => {
     unavailable(s.id, stack);
   });
 
@@ -250,18 +252,18 @@ function eval_operand(
   switch (operand[0]) {
     case "copy": {
       const id: MIR.VariableId = operand[1];
-      const s: AvailableSlot = available(id, stack);
+      const s: AvailableVariable = available(id, stack);
       return [s.value, stack];
     }
     case "move": {
       const id: MIR.VariableId = operand[1];
-      const s: AvailableSlot = available(id, stack);
+      const s: AvailableVariable = available(id, stack);
       stack = drop(id, stack);
       return [s.value, stack];
     }
     case "borrow": {
       const id: MIR.VariableId = operand[1];
-      const s: AvailableSlot = available(id, stack);
+      const s: AvailableVariable = available(id, stack);
       const pointee_type: MIR.Type = valid(s.value)[1];
       return [["pointer", ["Borrowed", pointee_type], s, s.lock], stack];
     }
@@ -280,7 +282,7 @@ function valid_exit(stack: Stack): number {
     stack.length === 1,
     "Expect only the main return value to be on the stack.",
   );
-  const s: Slot = available("%0", stack);
+  const s: Variable = available("%0", stack);
   if (s.value[0] !== "scalar") {
     throw Error(`Expected a scalar exit value, got '${s.value[0]}' instead.`);
   } else {

@@ -15,7 +15,7 @@ export type Frame = {
   return_address: MIR.VariableId;
   cursor: MIR.Cursor;
   lock_counter: number;
-  slots: Slot[];
+  variables: Variable[];
   // caller: Frame | ExitFrame;
   note?: string;
 };
@@ -24,7 +24,7 @@ export type Frame = {
 export type ExitFrame = {
   tag: "exit_frame";
   lock_counter: number;
-  slots: Slot[];
+  variables: Variable[];
   note?: string;
 };
 
@@ -32,15 +32,15 @@ export type Value = ScalarValue | PointerValue;
 export type PointerValue = [
   tag: "pointer",
   type: Borrowed,
-  target: Slot, // a borrowed variable may lie in another stack frame, so a borrow must literally hold onto the slot, not just the ID
+  target: Variable, // a borrowed variable may lie in another stack frame, so a borrow must literally hold onto the variable, not just the ID
   key: number,
 ];
 export type ScalarValue = [tag: "scalar", type: Int, value: number];
 
-export type Slot = UnavailableSlot | AvailableSlot;
+export type Variable = UnavailableVariable | AvailableVariable;
 
-export type UnavailableSlot = {
-  tag: "unavailable_slot";
+export type UnavailableVariable = {
+  tag: "unavailable_variable";
   id: MIR.VariableId;
   type: Type;
   state: "Declared" | "Destroyed";
@@ -48,8 +48,8 @@ export type UnavailableSlot = {
   note?: string;
 };
 
-export type AvailableSlot = {
-  tag: "available_slot";
+export type AvailableVariable = {
+  tag: "available_variable";
   id: MIR.VariableId;
   type: Type;
   state: "Defined";
@@ -66,8 +66,8 @@ export function peek(stack: Stack): ExitFrame | Frame {
   return valid(stack[stack.length - 2]);
 }
 
-export function slot(id: MIR.VariableId, stack: Stack): Slot {
-  return top(stack).slots[MIR.to_index(id)];
+export function variable(id: MIR.VariableId, stack: Stack): Variable {
+  return top(stack).variables[MIR.to_index(id)];
 }
 
 export function is_executable(program: MIR.Program, stack: Stack): boolean {
@@ -87,7 +87,7 @@ export function initialize_stack(): Stack {
   const frame: ExitFrame = {
     tag: "exit_frame",
     lock_counter: 0,
-    slots: [],
+    variables: [],
   };
   let stack: Stack = [frame];
   stack = declare("%0", ["Int"], -1, stack);
@@ -106,15 +106,15 @@ export function create_frame(
   );
   const [, ...ps] = parameters;
   const [, ...ls] = locals;
-  const slot_count: number = ps.length + ls.length;
-  const slots: UnavailableSlot[] = [];
+  const variable_count: number = ps.length + ls.length;
+  const variables: UnavailableVariable[] = [];
   const base_lock: number = top(stack).lock_counter;
   const frame: Frame = {
     tag: "frame",
     return_address: return_address,
     cursor: [functionId, "^0", 0],
-    lock_counter: base_lock + slot_count,
-    slots: slots,
+    lock_counter: base_lock + variable_count,
+    variables: variables,
   };
   stack.push(frame);
   ps.forEach((p, i) => stack = declare(`%${i}`, p, base_lock, stack));
@@ -124,18 +124,21 @@ export function create_frame(
   return stack;
 }
 
-export function available(id: MIR.VariableId, stack: Stack): AvailableSlot {
-  const s: Slot = slot(id, stack);
-  if (s.tag === "available_slot") {
+export function available(id: MIR.VariableId, stack: Stack): AvailableVariable {
+  const s: Variable = variable(id, stack);
+  if (s.tag === "available_variable") {
     return s;
   } else {
     throw Error(`Expected '${id}' to be Defined, got ${s.state}`);
   }
 }
 
-export function unavailable(id: MIR.VariableId, stack: Stack): UnavailableSlot {
-  const s: Slot = slot(id, stack);
-  if (s.tag === "unavailable_slot") {
+export function unavailable(
+  id: MIR.VariableId,
+  stack: Stack,
+): UnavailableVariable {
+  const s: Variable = variable(id, stack);
+  if (s.tag === "unavailable_variable") {
     return s;
   } else {
     throw Error(`Expected '${id}' to be Declared or Destroyed, got ${s.state}`);
@@ -148,18 +151,18 @@ export function declare(
   base_lock: number,
   stack: Stack,
 ): Stack {
-  const fresh: UnavailableSlot = {
-    tag: "unavailable_slot",
+  const fresh: UnavailableVariable = {
+    tag: "unavailable_variable",
     id: id,
     type: type,
     state: "Declared",
     lock: base_lock + MIR.to_index(id),
   };
   assert(
-    top(stack).slots.length === MIR.to_index(id),
+    top(stack).variables.length === MIR.to_index(id),
     "Expected variables to be declared in order",
   );
-  top(stack).slots.push(fresh);
+  top(stack).variables.push(fresh);
   return stack;
 }
 
@@ -168,14 +171,14 @@ export function define(
   value: Value,
   stack: Stack,
 ): Stack {
-  const s: UnavailableSlot = unavailable(id, stack);
+  const s: UnavailableVariable = unavailable(id, stack);
   if (!type_equal(s.type, value[1])) {
     throw Error(
       `type error: expected '${s.type}', but got '${value[1]}' `,
     );
   } else {
-    const fresh: AvailableSlot = {
-      tag: "available_slot",
+    const fresh: AvailableVariable = {
+      tag: "available_variable",
       id: s.id,
       type: s.type,
       state: "Defined",
@@ -183,22 +186,22 @@ export function define(
       value: value,
       note: s.note,
     };
-    top(stack).slots[MIR.to_index(id)] = fresh;
+    top(stack).variables[MIR.to_index(id)] = fresh;
     return stack;
   }
 }
 
 export function drop(id: MIR.VariableId, stack: Stack): Stack {
-  const s: AvailableSlot = available(id, stack);
-  const fresh: UnavailableSlot = {
-    tag: "unavailable_slot",
+  const s: AvailableVariable = available(id, stack);
+  const fresh: UnavailableVariable = {
+    tag: "unavailable_variable",
     id: s.id,
     type: s.type,
     state: "Destroyed",
     lock: s.lock,
     note: s.note,
   };
-  top(stack).slots[MIR.to_index(id)] = fresh;
+  top(stack).variables[MIR.to_index(id)] = fresh;
   return stack;
 }
 
