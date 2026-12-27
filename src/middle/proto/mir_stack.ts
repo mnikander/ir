@@ -60,15 +60,7 @@ export type UnavailableSlot = {
   tag: "unavailable_slot";
   id: MIR.VariableId;
   type: Type;
-  state:
-    // | [false, false, false]
-    | [false, false, true] // Destroyed
-    // [false, true, false] // Available
-    // | [false, true, true]
-    | [true, false, false] // Undefined
-    | [true, false, true]; // Undefined OR Destroyed
-  // | [true, true, false]
-  // | [true, true, true];
+  state: "Declared" | "Destroyed";
   lock: number;
   note?: string;
 };
@@ -77,17 +69,11 @@ export type AvailableSlot = {
   tag: "available_slot";
   id: MIR.VariableId;
   type: Type;
-  state: [false, true, false]; // Available
+  state: "Defined";
   lock: number;
   value: Value;
   note?: string;
 };
-
-export type PowerState = [
-  undefined: boolean,
-  available: boolean,
-  destroyed: boolean,
-];
 
 export function top(stack: Stack): ExitFrame | Frame {
   return valid(stack[stack.length - 1]);
@@ -160,7 +146,7 @@ export function available(id: MIR.VariableId, stack: Stack): AvailableSlot {
   if (s.tag === "available_slot") {
     return s;
   } else {
-    throw Error(`Expected '${id}' to be Available, got ${s.state}`);
+    throw Error(`Expected '${id}' to be Defined, got ${s.state}`);
   }
 }
 
@@ -169,7 +155,7 @@ export function unavailable(id: MIR.VariableId, stack: Stack): UnavailableSlot {
   if (s.tag === "unavailable_slot") {
     return s;
   } else {
-    throw Error(`Expected '${id}' to be Unavailable, got ${s.state}`);
+    throw Error(`Expected '${id}' to be Declared or Destroyed, got ${s.state}`);
   }
 }
 
@@ -183,7 +169,7 @@ export function declare(
     tag: "unavailable_slot",
     id: id,
     type: type,
-    state: [true, false, false],
+    state: "Declared",
     lock: base_lock + MIR.to_index(id),
   };
   assert(
@@ -209,7 +195,7 @@ export function define(
       tag: "available_slot",
       id: s.id,
       type: s.type,
-      state: [false, true, false],
+      state: "Defined",
       lock: s.lock,
       value: value,
       note: s.note,
@@ -225,7 +211,7 @@ export function drop(id: MIR.VariableId, stack: Stack): Stack {
     tag: "unavailable_slot",
     id: s.id,
     type: s.type,
-    state: [false, false, true],
+    state: "Destroyed",
     lock: s.lock,
     note: s.note,
   };
