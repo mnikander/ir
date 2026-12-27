@@ -238,6 +238,7 @@ describe("MIR: branch", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13 + 281);
+    // expect(PROTO.evaluate(input)).toBe(13 + 281);
   });
 
   it("must throw an error when condition is not a boolean", () => {
@@ -291,6 +292,7 @@ describe("MIR: branch", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow();
+    expect(() => PROTO.evaluate(input)).toThrow();
   });
 });
 
@@ -435,6 +437,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(3);
+    // expect(PROTO.evaluate(input)).toBe(3);
   });
 
   it("block bindings must allow assignment from dominator blocks which are not the immediate dominator", () => {
@@ -523,6 +526,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13 + 281);
+    // expect(PROTO.evaluate(input)).toBe(13 + 281);
   });
 
   it("block bindings must allow assignment when both inputs are available", () => {
@@ -549,17 +553,18 @@ describe("MIR: block parameters (control flow join)", () => {
       (bindings)
       (let %0 (identity (literal 11)))
       (let %1 (identity (literal 1)))
-      (branch (copy %1) ^2 ^4))
+      (branch (move %1) ^2 ^4))
     (block
       (bindings)
       (let %2 (identity (literal 13)))
-      (goto ^3 (copy %2)))
+      (drop %0)
+      (goto ^3 (move %2)))
     (block
       (bindings %3)
       (return %3))
     (block
       (bindings)
-      (goto ^3 (copy %0)))))
+      (goto ^3 (move %0)))))
 `;
     const input: MIR.Program = [
       "program",
@@ -578,13 +583,14 @@ describe("MIR: block parameters (control flow join)", () => {
           ["bindings"],
           ["let", "%0", ["identity", ["literal", 11]]],
           ["let", "%1", ["identity", ["literal", 1]]],
-          ["branch", ["copy", "%1"], "^2", "^4"],
+          ["branch", ["move", "%1"], "^2", "^4"],
         ],
         [
           "block",
           ["bindings"],
           ["let", "%2", ["identity", ["literal", 13]]],
-          ["goto", "^3", ["copy", "%2"]],
+          ["drop", "%0"],
+          ["goto", "^3", ["move", "%2"]],
         ],
         [
           "block",
@@ -594,7 +600,7 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          ["goto", "^3", ["copy", "%0"]],
+          ["goto", "^3", ["move", "%0"]],
         ],
       ],
     ];
@@ -603,6 +609,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
+    expect(PROTO.evaluate(input)).toBe(13);
   });
 
   it("must move a variable in an explicit edge block", () => {
@@ -661,6 +668,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
+    expect(PROTO.evaluate(input)).toBe(11);
   });
 
   it("must not move a variable when the edge block is not taken", () => {
@@ -682,6 +690,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (return %1))
     (block
       (bindings)
+      (drop %0)
       (goto ^2 (literal 13)))))
 `;
     const input: MIR.Program = [
@@ -710,6 +719,7 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
+          ["drop", "%0"],
           ["goto", "^2", ["literal", 13]],
         ],
       ],
@@ -719,6 +729,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
+    expect(PROTO.evaluate(input)).toBe(13);
   });
 
   it("must allow assignment when three inputs are available", () => {
@@ -745,6 +756,7 @@ describe("MIR: block parameters (control flow join)", () => {
     (block
       (bindings)
       (let %1 (identity (literal 1)))
+      (drop %0)
       (branch (copy %1) ^2 ^5))
     (block
       (bindings)
@@ -755,7 +767,7 @@ describe("MIR: block parameters (control flow join)", () => {
       (return %3))
     (block
       (bindings)
-      (goto ^3 (copy %0)))
+      (goto ^3 (move %0)))
     (block
       (bindings)
       (goto ^3 (copy %1)))))
@@ -777,6 +789,7 @@ describe("MIR: block parameters (control flow join)", () => {
           "block",
           ["bindings"],
           ["let", "%1", ["identity", ["literal", 1]]],
+          ["drop", "%0"],
           ["branch", ["copy", "%1"], "^2", "^5"],
         ],
         [
@@ -793,7 +806,7 @@ describe("MIR: block parameters (control flow join)", () => {
         [
           "block",
           ["bindings"],
-          ["goto", "^3", ["copy", "%0"]],
+          ["goto", "^3", ["move", "%0"]],
         ],
         [
           "block",
@@ -807,6 +820,7 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(evaluate(lower(input))).toBe(0);
+    expect(PROTO.evaluate(input)).toBe(0);
   });
 
   it("must throw when a block argument is missing", () => {
@@ -887,5 +901,6 @@ describe("MIR: block parameters (control flow join)", () => {
     const analysis: Result<undefined> = analyze(input[1]);
     expect(is_ok(analysis)).toBe(true);
     expect(() => evaluate(lower(input))).toThrow(); // runtime must flag this as an error
+    expect(() => PROTO.evaluate(input)).toThrow(); // runtime must flag this as an error
   });
 });
