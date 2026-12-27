@@ -82,17 +82,18 @@ function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
   const op: MIR.Operation = line[2];
   switch (op[0]) {
     case "call": {
-      throw Error(`'${op[0]}' not yet implemented`);
-      // TODO
-      // break;
+      stack = eval_let_call(op, line, program, stack);
+      break;
     }
     case "load": {
       throw Error(`'${op[0]}' not yet implemented`);
       // TODO
+      // stack = next_line(stack);
       // break;
     }
     case "identity": {
       stack = eval_let_identity(op, line, program, stack);
+      stack = next_line(stack);
       break;
     }
     case "add":
@@ -111,6 +112,7 @@ function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
     case "greater_equal": {
       throw Error(`'${op[0]}' not yet implemented`);
       // TODO
+      // stack = next_line(stack);
       // break;
     }
     default: {
@@ -118,7 +120,6 @@ function eval_let(line: MIR.Let, program: MIR.Program, stack: Stack): Stack {
       throw Error(`unhandled case`);
     }
   }
-  stack = next_line(stack);
   return stack;
 }
 
@@ -127,6 +128,39 @@ function eval_drop(line: MIR.Drop, _program: MIR.Program, stack: Stack): Stack {
   stack = drop(id, stack);
   stack = next_line(stack);
   return stack;
+}
+
+function eval_let_call(
+  operation: MIR.Call,
+  line: MIR.Let,
+  program: MIR.Program,
+  stack: Stack,
+): Stack {
+  const [, function_id, ...args]: MIR.Call = operation;
+  const [, return_address]: MIR.Let = line;
+  const target: MIR.Cursor = [function_id, "^0", 0];
+  const [, [, ...parameters]]: MIR.Function = MIR.get_function(program, target);
+
+  let updated: Stack = create_frame(
+    program,
+    return_address,
+    function_id,
+    stack,
+  );
+
+  if (parameters.length !== args.length) {
+    throw Error(
+      `Function '${function_id}' expects ${parameters.length} arguments, but call only passed ${args.length}`,
+    );
+  }
+  args.forEach((o, i) => {
+    let value: Value = ["scalar", ["Int"], 0];
+    [value, stack] = eval_operand(o, program, stack);
+    updated = define(`%${i}`, value, updated);
+  });
+  stack = next_line(stack);
+
+  return updated;
 }
 
 function eval_return(

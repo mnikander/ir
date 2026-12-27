@@ -6,6 +6,7 @@ import { lower } from "../../src/middle_to_low/lower.ai.ts";
 import { evaluate } from "../../src/low/machine.ts";
 import { is_ok, Result } from "../../src/availability/result.ts";
 import { analyze } from "../../src/analysis/analyze.ts";
+import * as PROTO from "../../src/middle/proto/mir_machine.ts";
 
 describe("MIR: function call", () => {
   it("must support calling the identity function", () => {
@@ -19,7 +20,8 @@ describe("MIR: function call", () => {
       (bindings)
       (let %0 (identity (literal 11)))
       (let %1 (identity (literal 13)))
-      (let %2 (call @1 (copy %1)))
+      (let %2 (call @1 (move %1)))
+      (drop %0)
       (return %2)))
   (function
     (parameters Int)
@@ -41,7 +43,8 @@ describe("MIR: function call", () => {
           ["bindings"],
           ["let", "%0", ["identity", ["literal", 11]]],
           ["let", "%1", ["identity", ["literal", 13]]],
-          ["let", "%2", ["call", "@1", ["copy", "%1"]]],
+          ["let", "%2", ["call", "@1", ["move", "%1"]]],
+          ["drop", "%0"],
           ["return", "%2"],
         ],
       ],
@@ -64,6 +67,7 @@ describe("MIR: function call", () => {
     const analysis_1: Result<undefined> = analyze(input[2]);
     expect(is_ok(analysis_1)).toBe(true);
     expect(evaluate(lower(input))).toBe(13);
+    expect(PROTO.evaluate(input)).toBe(13);
   });
 
   it("must support calling a binary function", () => {
