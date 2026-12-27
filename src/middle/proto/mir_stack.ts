@@ -17,6 +17,8 @@ export type Frame = {
   lock_counter: number;
   variables: Variable[];
   // caller: Frame | ExitFrame;
+  height: number;
+  parent: ExitFrame | Frame;
   note?: string;
 };
 
@@ -25,6 +27,7 @@ export type ExitFrame = {
   tag: "exit_frame";
   lock_counter: number;
   variables: Variable[];
+  height: 0;
   note?: string;
 };
 
@@ -87,6 +90,7 @@ export function initialize_stack(): Stack {
   const frame: ExitFrame = {
     tag: "exit_frame",
     lock_counter: 0,
+    height: 0,
     variables: [],
   };
   let stack: Stack = [frame];
@@ -115,6 +119,8 @@ export function create_frame(
     cursor: [functionId, "^0", 0],
     lock_counter: base_lock + variable_count,
     variables: variables,
+    height: top(stack).height + 1,
+    parent: top(stack),
   };
   stack.push(frame);
   ps.forEach((p, i) => stack = declare(`%${i}`, p, base_lock, stack));
