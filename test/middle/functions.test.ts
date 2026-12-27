@@ -81,7 +81,7 @@ describe("MIR: function call", () => {
       (bindings)
       (let %0 (identity (literal 11)))
       (let %1 (identity (literal 13)))
-      (let %2 (call @1 (copy %0) (copy %1)))
+      (let %2 (call @1 (move %0) (move %1)))
       (return %2)))
   (function
     (parameters Int Int)
@@ -89,6 +89,7 @@ describe("MIR: function call", () => {
     (result Int)
     (block
       (bindings %0 %1)
+      (drop %1)
       (return %0))))
 `;
     const input: MIR.Program = [
@@ -103,7 +104,7 @@ describe("MIR: function call", () => {
           ["bindings"],
           ["let", "%0", ["identity", ["literal", 11]]],
           ["let", "%1", ["identity", ["literal", 13]]],
-          ["let", "%2", ["call", "@1", ["copy", "%0"], ["copy", "%1"]]],
+          ["let", "%2", ["call", "@1", ["move", "%0"], ["move", "%1"]]],
           ["return", "%2"],
         ],
       ],
@@ -115,6 +116,7 @@ describe("MIR: function call", () => {
         [
           "block",
           ["bindings", "%0", "%1"],
+          ["drop", "%1"],
           ["return", "%0"],
         ],
       ],
@@ -126,6 +128,7 @@ describe("MIR: function call", () => {
     const analysis_1: Result<undefined> = analyze(input[2]);
     expect(is_ok(analysis_1)).toBe(true);
     expect(evaluate(lower(input))).toBe(11);
+    expect(PROTO.evaluate(input)).toBe(11);
   });
 
   it("must evaluate tail-recursive functions", () => {
@@ -222,5 +225,6 @@ describe("MIR: function call", () => {
     const analysis_1: Result<undefined> = analyze(input[2]);
     expect(is_ok(analysis_1)).toBe(true);
     expect(evaluate(lower(input))).toBe(120);
+    // expect(PROTO.evaluate(input)).toBe(120);
   });
 });
