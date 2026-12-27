@@ -37,24 +37,7 @@ export type PointerValue = [
 ];
 export type ScalarValue = [tag: "scalar", type: Int, value: number];
 
-export type Slot = UnavailableSlot | AvailableSlot | InvalidSlot;
-
-export type InvalidSlot = {
-  tag: "invalid_slot";
-  id: MIR.VariableId;
-  type: Type;
-  state:
-    | [false, false, false]
-    // | [false, false, true] // Destroyed
-    // [false, true, false] // Available
-    | [false, true, true]
-    // | [true, false, false] // Undefined
-    // | [true, false, true] // Undefined OR Destroyed
-    | [true, true, false]
-    | [true, true, true];
-  lock: number;
-  note?: string;
-};
+export type Slot = UnavailableSlot | AvailableSlot;
 
 export type UnavailableSlot = {
   tag: "unavailable_slot";
