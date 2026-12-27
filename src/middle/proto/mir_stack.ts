@@ -5,25 +5,19 @@ import { valid } from "../../utility.ts";
 import * as MIR from "../middle_grammar.ts";
 import { Borrowed, Int, Type, type_equal } from "../types.ts";
 
-export type Stack = [ExitFrame, ...Frame[]];
-
-// TODO: I could change the stack to a linked list, with the exit-frame as its
-// terminating 'nil'. Type narrowing and getting the top frame would be trivial
-// It would make sense to rename the type from 'Frame' to 'CallStack' then.
-export type Frame = {
+export type Stack = {
   tag: "frame";
   return_address: MIR.VariableId;
   cursor: MIR.Cursor;
   lock_counter: number;
   variables: Variable[];
-  // caller: Frame | ExitFrame;
   height: number;
-  parent: ExitFrame | Frame;
+  parent: Exit | Stack;
   note?: string;
 };
 
 // non-executable frame which only holds the program exit value
-export type ExitFrame = {
+export type Exit = {
   tag: "exit_frame";
   lock_counter: number;
   variables: Variable[];
@@ -61,48 +55,37 @@ export type AvailableVariable = {
   note?: string;
 };
 
-export function top(stack: Stack): ExitFrame | Frame {
-  return valid(stack[stack.length - 1]);
+export function variable(
+  id: MIR.VariableId,
+  stack: Stack | Exit,
+): Variable {
+  return stack.variables[MIR.to_index(id)];
 }
 
-export function peek(stack: Stack): ExitFrame | Frame {
-  return valid(stack[stack.length - 2]);
-}
-
-export function variable(id: MIR.VariableId, stack: Stack): Variable {
-  return top(stack).variables[MIR.to_index(id)];
-}
-
-export function is_executable(program: MIR.Program, stack: Stack): boolean {
-  const f: Frame | ExitFrame = top(stack);
-  return is_frame(f) && (undefined !== MIR.get_line(program, f.cursor));
-}
-
-export function is_exit_frame(frame: ExitFrame | Frame): frame is ExitFrame {
+export function is_exit_frame(frame: Exit | Stack): frame is Exit {
   return frame.tag === "exit_frame";
 }
 
-export function is_frame(frame: ExitFrame | Frame): frame is Frame {
+export function is_frame(frame: Exit | Stack): frame is Stack {
   return frame.tag === "frame";
 }
 
-export function initialize_stack(): Stack {
-  const frame: ExitFrame = {
+export function create_exit_frame(): Exit {
+  let frame: Exit = {
     tag: "exit_frame",
     lock_counter: 0,
     height: 0,
     variables: [],
   };
-  let stack: Stack = [frame];
-  stack = declare("%0", ["Int"], -1, stack);
-  return stack;
+  frame = declare("%0", ["Int"], -1, frame);
+  return frame;
 }
 
 export function create_frame(
   program: MIR.Program,
   return_address: MIR.VariableId,
   functionId: MIR.FunctionId,
-  stack: Stack,
+  stack: Stack | Exit,
 ): Stack {
   const [, ...functions] = program;
   const [, parameters, locals, _]: MIR.Function = valid(
@@ -112,25 +95,27 @@ export function create_frame(
   const [, ...ls] = locals;
   const variable_count: number = ps.length + ls.length;
   const variables: UnavailableVariable[] = [];
-  const base_lock: number = top(stack).lock_counter;
-  const frame: Frame = {
+  const base_lock: number = stack.lock_counter;
+  let updated: Stack = {
     tag: "frame",
     return_address: return_address,
     cursor: [functionId, "^0", 0],
     lock_counter: base_lock + variable_count,
     variables: variables,
-    height: top(stack).height + 1,
-    parent: top(stack),
+    height: stack.height + 1,
+    parent: stack,
   };
-  stack.push(frame);
-  ps.forEach((p, i) => stack = declare(`%${i}`, p, base_lock, stack));
+  ps.forEach((p, i) => updated = declare(`%${i}`, p, base_lock, updated));
   ls.forEach((l, i) =>
-    stack = declare(`%${ps.length + i}`, l, base_lock, stack)
+    updated = declare(`%${ps.length + i}`, l, base_lock, updated)
   );
-  return stack;
+  return updated;
 }
 
-export function available(id: MIR.VariableId, stack: Stack): AvailableVariable {
+export function available(
+  id: MIR.VariableId,
+  stack: Stack | Exit,
+): AvailableVariable {
   const s: Variable = variable(id, stack);
   if (s.tag === "available_variable") {
     return s;
@@ -141,7 +126,7 @@ export function available(id: MIR.VariableId, stack: Stack): AvailableVariable {
 
 export function unavailable(
   id: MIR.VariableId,
-  stack: Stack,
+  stack: Stack | Exit,
 ): UnavailableVariable {
   const s: Variable = variable(id, stack);
   if (s.tag === "unavailable_variable") {
@@ -151,12 +136,12 @@ export function unavailable(
   }
 }
 
-export function declare(
+export function declare<S extends Stack | Exit>(
   id: MIR.VariableId,
   type: Type,
   base_lock: number,
-  stack: Stack,
-): Stack {
+  stack: S,
+): S {
   const fresh: UnavailableVariable = {
     tag: "unavailable_variable",
     id: id,
@@ -165,18 +150,18 @@ export function declare(
     lock: base_lock + MIR.to_index(id),
   };
   assert(
-    top(stack).variables.length === MIR.to_index(id),
+    stack.variables.length === MIR.to_index(id),
     "Expected variables to be declared in order",
   );
-  top(stack).variables.push(fresh);
+  stack.variables.push(fresh);
   return stack;
 }
 
-export function define(
+export function define<S extends Stack | Exit>(
   id: MIR.VariableId,
   value: Value,
-  stack: Stack,
-): Stack {
+  stack: S,
+): S {
   const s: UnavailableVariable = unavailable(id, stack);
   if (!type_equal(s.type, value[1])) {
     throw Error(
@@ -192,7 +177,7 @@ export function define(
       value: value,
       note: s.note,
     };
-    top(stack).variables[MIR.to_index(id)] = fresh;
+    stack.variables[MIR.to_index(id)] = fresh;
     return stack;
   }
 }
@@ -207,17 +192,12 @@ export function drop(id: MIR.VariableId, stack: Stack): Stack {
     lock: s.lock,
     note: s.note,
   };
-  top(stack).variables[MIR.to_index(id)] = fresh;
+  stack.variables[MIR.to_index(id)] = fresh;
   return stack;
 }
 
 export function next_line(stack: Stack): Stack {
-  const frame: ExitFrame | Frame = top(stack);
-  if (is_exit_frame(frame)) {
-    throw Error(`Expected non-exit frame`);
-  }
-
-  frame.cursor[2]++;
+  stack.cursor[2]++;
   return stack;
 }
 
@@ -226,14 +206,9 @@ export function update_cursor(
   stack: Stack,
   program: MIR.Program,
 ): Stack {
-  const frame: ExitFrame | Frame = top(stack);
-  if (is_exit_frame(frame)) {
-    throw Error(`Expected non-exit frame`);
-  } else {
-    const _func: MIR.Function = MIR.get_function(program, cursor);
-    const _block: MIR.Block = MIR.get_block(program, cursor);
-    const _line: MIR.Line = MIR.get_line(program, cursor);
-    frame.cursor = cursor;
-    return stack;
-  }
+  const _func: MIR.Function = MIR.get_function(program, cursor);
+  const _block: MIR.Block = MIR.get_block(program, cursor);
+  const _line: MIR.Line = MIR.get_line(program, cursor);
+  stack.cursor = cursor;
+  return stack;
 }
