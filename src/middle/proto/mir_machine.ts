@@ -138,7 +138,11 @@ function eval_let_call(
 ): Stack {
   const [, function_id, ...args]: MIR.Call = operation;
   const [, return_address]: MIR.Let = line;
-  const target: MIR.Cursor = [function_id, "^0", 0];
+  const target: MIR.Cursor = {
+    function_id: function_id,
+    block_id: "^0",
+    line_number: 0,
+  };
   const [, [, ...parameters]]: MIR.Function = MIR.get_function(program, target);
 
   let updated: Stack = create_frame(
@@ -193,7 +197,11 @@ function eval_goto(
   stack: Stack,
 ): Stack {
   const [, new_block_id, ...args] = line;
-  const new_cursor: MIR.Cursor = [stack.cursor[0], new_block_id, 0];
+  const new_cursor: MIR.Cursor = {
+    function_id: stack.cursor.function_id,
+    block_id: new_block_id,
+    line_number: 0,
+  };
   const [, [, ...bindings]]: MIR.Block = MIR.get_block(program, new_cursor);
 
   if (bindings.length !== args.length) {
@@ -230,7 +238,11 @@ function eval_branch(
   const new_block_id: MIR.BlockId = value[2] === 1
     ? left_block_id
     : right_block_id;
-  const new_cursor: MIR.Cursor = [stack.cursor[0], new_block_id, 0];
+  const new_cursor: MIR.Cursor = {
+    function_id: stack.cursor.function_id,
+    block_id: new_block_id,
+    line_number: 0,
+  };
   const [, [, ...bindings]]: MIR.Block = MIR.get_block(program, new_cursor);
 
   if (bindings.length !== 0) {

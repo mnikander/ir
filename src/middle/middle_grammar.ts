@@ -79,37 +79,35 @@ export function to_index(id: VariableId | FunctionId | BlockId): number {
     return Number(id.slice(1));
 }
 
-export type Cursor = [
-  func:  FunctionId,
-  block: BlockId,
-  line:  number,
-];
+export type Cursor = {
+  function_id: FunctionId,
+  block_id: BlockId,
+  line_number: number,
+};
 
 export function get_function(program: Program, cursor: Cursor): Function {
-  const function_id: FunctionId = cursor[0];
   const [,...functions] = program;
-  const index: number = to_index(function_id);
+  const index: number = to_index(cursor.function_id);
   if (index < 0 || functions.length < index) {
-    throw Error(`FunctionId '${function_id}' is out of bounds`);
+    throw Error(`FunctionId '${cursor.function_id}' is out of bounds`);
   }
   return valid(functions)[index];
 }
 
 export function get_block(program: Program, cursor: Cursor): Block {
   const func: Function = get_function(program, cursor);
-  const [, block_id, _] = cursor;
   const [,,,,...blocks] = func;
-  const index: number = to_index(block_id);
+  const index: number = to_index(cursor.block_id);
   if (index < 0 || blocks.length < index) {
-    throw Error(`BlockId '${block_id}' is out of bounds`);
+    throw Error(`BlockId '${cursor.block_id}' is out of bounds`);
   }
-  return valid(blocks[ to_index(block_id)]);
+  return valid(blocks[ to_index(cursor.block_id)]);
 }
 
 export function get_line(program: Program, cursor: Cursor): Line {
   const block: Block = get_block(program, cursor);
   const [,,...lines] = block;
-  const index: number = cursor[2]; // no 'to_index' conversion needed
+  const index: number = cursor.line_number; 
   if (index < 0 || lines.length < index) {
     throw Error(`Line number '${index}' is out of bounds`);
   }

@@ -84,12 +84,12 @@ export function create_exit_frame(): Exit {
 export function create_frame(
   program: MIR.Program,
   return_address: MIR.VariableId,
-  functionId: MIR.FunctionId,
+  function_id: MIR.FunctionId,
   stack: Stack | Exit,
 ): Stack {
   const [, ...functions] = program;
   const [, parameters, locals, _]: MIR.Function = valid(
-    functions[MIR.to_index(functionId)],
+    functions[MIR.to_index(function_id)],
   );
   const [, ...ps] = parameters;
   const [, ...ls] = locals;
@@ -99,7 +99,7 @@ export function create_frame(
   let updated: Stack = {
     tag: "frame",
     return_address: return_address,
-    cursor: [functionId, "^0", 0],
+    cursor: { function_id: function_id, block_id: "^0", line_number: 0 },
     lock_counter: base_lock + variable_count,
     variables: variables,
     height: stack.height + 1,
@@ -197,7 +197,7 @@ export function drop(id: MIR.VariableId, stack: Stack): Stack {
 }
 
 export function next_line(stack: Stack): Stack {
-  stack.cursor[2]++;
+  stack.cursor.line_number++;
   return stack;
 }
 
