@@ -24,7 +24,7 @@ export function is_equal(left: BlockState, right: BlockState): boolean {
     return true;
   } else if (left[0] === "Known" && right[0] === "Known") {
     assert(
-      left[0].length === right[0].length,
+      left[1].length === right[1].length,
       "Arrays must be of equal length.",
     );
     const mismatch: undefined | VariableState = left[1].find((_, i) =>
