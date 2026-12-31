@@ -81,6 +81,10 @@ export function create_exit_frame(): Exit {
   return frame;
 }
 
+// KNOWN ISSUE / TODO:
+// Currently, locks are assigned to variables when the variables are declared.
+// It would be safer to assign the lock when a variable is defined. Ideally,
+// only the type for the defined (available) variable slot has a lock at all.
 export function create_frame(
   program: MIR.Program,
   return_address: MIR.VariableId,
@@ -182,6 +186,11 @@ export function define<S extends Stack | Exit>(
   }
 }
 
+// KNOWN ISSUE / TODO:
+// Currently, the lock is kept after dropping the variable. This is not good.
+// When dropping the variable, the lock should be set to 'undefined', a magic
+// value such as -1, or best of all would be if the Variable slot had separate
+// types for Declared, Defined, and Dropped variables.
 export function drop(id: MIR.VariableId, stack: Stack): Stack {
   const s: AvailableVariable = available(id, stack);
   const fresh: UnavailableVariable = {

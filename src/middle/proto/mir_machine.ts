@@ -130,6 +130,10 @@ function eval_drop(line: MIR.Drop, _program: MIR.Program, stack: Stack): Stack {
   return stack;
 }
 
+// KNOWN ISSUE / TODO:
+// This implementation passes parameters sequentially, which is incorrect.
+// All parameters must be passed simultaneously, so that moving a variable and
+// a reference to that (now moved-from) variable is detected as an error.
 function eval_let_call(
   operation: MIR.Call,
   line: MIR.Let,
@@ -191,6 +195,10 @@ function eval_return(
   return updated;
 }
 
+// KNOWN ISSUE / TODO:
+// This implementation passes parameters sequentially, which is incorrect.
+// All parameters must be passed simultaneously, so that moving a variable and
+// a reference to that (now moved-from) variable is detected as an error.
 function eval_goto(
   line: MIR.Goto,
   program: MIR.Program,
