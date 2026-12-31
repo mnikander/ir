@@ -29,10 +29,7 @@ export function cfg_availability(
   if (cfg.length >= 1) {
     states[0] = entry_state;
   }
-  const worklist: Array<MIR.BlockId> = Array.from(
-    { length: cfg.length },
-    (_, i) => MIR.block_id(i),
-  );
+  const worklist: Array<MIR.BlockId> = cfg.length >= 1 ? [MIR.block_id(0)] : [];
   const workset: Set<MIR.BlockId> = new Set(worklist); // helps avoid enqueing stuff which is already in the worklist
 
   for (const w of worklist) {
